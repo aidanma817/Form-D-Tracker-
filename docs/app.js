@@ -281,7 +281,7 @@ const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort',
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
-  history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+  try { history.replaceState(null, '', p.toString() ? '?' + p : location.pathname); } catch (e) { /* some embedded viewers block this */ }
 }
 function loadUrl() {
   const p = new URLSearchParams(location.search);
