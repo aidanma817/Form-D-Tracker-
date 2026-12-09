@@ -1,0 +1,34 @@
+# Rebuild the data every weekday morning and publish it with the site.
+name: Daily refresh
+on:
+  schedule:
+    - cron: "30 11 * * 1-6"   # 11:30 UTC, after EDGAR's overnight daily index
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Download quarterly data sets
+        run: python pipeline/fetch_quarterly.py
+        env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
+      - name: Add any new quarters to the 2019+ filing history
+        run: python pipeline/fetch_history.py
+        env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
+      - name: Download new filings from the daily index
+        run: python pipeline/fetch_daily.py
+        env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
+      - name: Build the site data
+        run: python pipeline/build.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "form-d-tracker bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/daily data/history docs/data
+          git diff --cached --quiet || git commit -m "Daily data refresh"
+          git push
