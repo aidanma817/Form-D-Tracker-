@@ -1,0 +1,17 @@
+/* Source for docs/site.css (built by Tailwind, see tailwind.config.js). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .fd-select { @apply w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-[16px] md:text-body-sm py-gutter-sm pl-gutter-md pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none; }
+    .fd-tab { @apply inline-flex items-center gap-gutter-sm pb-gutter-sm pt-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg -mb-px whitespace-nowrap min-h-[40px]; }
+    .fd-tab[aria-selected="true"] { @apply border-light-primary text-light-primary; }
+    .fd-count { @apply inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums; }
+    .fd-btn { @apply inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low min-h-[40px]; }
+    .fd-btn-sm { @apply inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low; }
+    .fd-link { @apply inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:bg-light-surface-container-low whitespace-nowrap; }
+}
+
+[hidden] { display: none !important; }
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }

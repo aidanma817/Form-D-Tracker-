@@ -30,6 +30,13 @@ python pipeline/build.py
 python -m http.server -d docs 8000
 ```
 
+## Changing the site's look
+The site is plain HTML and JavaScript in `docs/`, styled with Tailwind. `docs/site.css` is prebuilt and committed, so nothing needs to run in the browser or in the daily refresh. If you change classes in `docs/index.html` or `docs/app.js`, rebuild it:
+```
+npm install
+npm run build:css
+```
+
 ## Noise rules
 SPV / feeder / parallel fund vehicles, "series" vehicles, companies with 10+ filings in a year (e.g. bank structured-note issuers), banking / insurance / investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. Rules use names and SEC codes, so expect some mistakes both ways. See `pipeline/build.sql`.
 

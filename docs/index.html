@@ -1,139 +1,260 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Form D Tracker: who just raised money</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
   <meta name="description" content="Search companies and funds that just raised private money, from SEC Form D filings. Updated daily. Built for job hunters.">
-  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main class="wrap">
-  <header>
-    <h1>Form D Tracker</h1>
-    <p class="lede">Who just raised private money, from SEC filings. A fresh raise often means hiring. <span id="updated" class="muted"></span></p>
-  </header>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
 
-  <nav class="tabs" role="tablist" aria-label="What to show">
-    <button role="tab" data-view="companies" aria-selected="true">Companies that raised</button>
-    <button role="tab" data-view="funds" aria-selected="false">New VC &amp; PE funds</button>
-    <button role="tab" data-view="all" aria-selected="false">Every filing</button>
-  </nav>
-
-  <section class="filters" aria-label="Filters">
-    <label class="grow">Search
-      <input id="f-q" type="search" placeholder="Company, city or industry">
-    </label>
-    <label>Location
-      <select id="f-state"><option value="">All states</option></select>
-    </label>
-    <label id="wrap-sector">Sector
-      <select id="f-sector"><option value="">All sectors</option></select>
-    </label>
-    <label id="wrap-fund" hidden>Fund type
-      <select id="f-fund">
-        <option value="">All fund types</option>
-        <option value="Venture Capital Fund">Venture capital</option>
-        <option value="Private Equity Fund">Private equity</option>
-        <option value="Hedge Fund">Hedge fund</option>
-        <option value="Other Investment Fund">Other investment fund</option>
-      </select>
-    </label>
-    <label>Filed in
-      <select id="f-days">
-        <option value="7">Last 7 days</option>
-        <option value="30" selected>Last 30 days</option>
-        <option value="90">Last 90 days</option>
-        <option value="365">Last 12 months</option>
-      </select>
-    </label>
-    <button id="f-more" type="button" class="btn" aria-expanded="false" aria-controls="more-filters">More filters</button>
-  </section>
-  <section class="more-filters" id="more-filters" aria-label="More filters" hidden>
-    <label><span id="min-label">Raised at least</span>
-      <select id="f-min">
-        <option value="0">Any amount</option>
-        <option value="1000000" selected>$1M</option>
-        <option value="10000000">$10M</option>
-        <option value="50000000">$50M</option>
-        <option value="100000000">$100M</option>
-      </select>
-    </label>
-    <label class="check" id="wrap-again">
-      <span><input type="checkbox" id="f-again"> Raised before (filed an earlier Form D)</span>
-    </label>
-    <label class="check" id="wrap-noise">
-      <span><input type="checkbox" id="f-noise"> Include likely noise (SPVs, fund vehicles, $0 raises)</span>
-    </label>
-    <button id="f-clear" type="button" class="btn">Reset all filters</button>
-  </section>
-
-  <section class="list">
-    <div class="row-head">
-      <p class="summary" id="summary" aria-live="polite">Loading…</p>
-      <div class="row-tools">
-        <label>Sort
-          <select id="f-sort">
-            <option value="date">Newest first</option>
-            <option value="amount">Largest first</option>
-            <option value="again">Most past raises</option>
-            <option value="fundno">Highest fund number</option>
-          </select>
-        </label>
-        <button id="download" type="button" class="btn">Download CSV</button>
+    <!-- Masthead -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1200px] mx-auto px-4 md:px-page-margin py-gutter-lg flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-light-on-surface tracking-tight">Form D Tracker</h1>
+            <span id="badge-range" class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">Last 12 months</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">
+            Companies and funds that just told the SEC they raised private money. A fresh raise often means hiring.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+            <span role="status" aria-label="Daily refresh active" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span id="updated" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Loading…</span>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="tablewrap">
-      <table id="table">
-        <thead><tr>
-          <th>Filed</th><th>Company</th><th>Location</th><th id="th-industry">Industry</th>
-          <th class="num" id="th-amount">Raised</th><th>Contact named in filing</th><th>Links</th>
-        </tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="cards" id="cards"></div>
-    <button id="more" type="button" class="btn" hidden>Show more</button>
-    <p class="muted small" id="table-note"></p>
-  </section>
+    </header>
 
-  <section>
-    <h2>Filings per week</h2>
-    <div class="chart" id="chart-week"></div>
-  </section>
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-4 md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
 
-  <div class="grid">
-    <section>
-      <h2 id="h-mix">By sector</h2>
-      <p class="muted small">Click a bar to filter.</p>
-      <div class="chart" id="chart-mix"></div>
-    </section>
-    <section>
-      <h2>Top states</h2>
-      <p class="muted small">Click a bar to filter.</p>
-      <div class="chart" id="chart-state"></div>
-    </section>
+      <!-- Stat strip -->
+      <section aria-label="Summary" class="hidden md:grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span id="stat-companies-label" class="font-label text-label-sm text-light-on-surface-variant">Companies raising $1M+, last 30 days</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span id="stat-companies" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</span>
+            <span id="stat-companies-week" class="font-mono text-mono-sm text-light-primary tabular-nums"></span>
+          </div>
+        </div>
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">New VC &amp; PE funds, last 30 days</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span id="stat-funds" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</span>
+            <span class="font-mono text-mono-sm text-light-secondary">Ranked by fund #</span>
+          </div>
+        </div>
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Likely noise hidden, last 30 days</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span id="stat-noise" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-right">SPVs, bank notes &amp; shells</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & filters -->
+      <section aria-label="Search and filters" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-2 lg:grid-cols-12 gap-gutter-md items-end">
+          <div class="col-span-2 lg:col-span-4 flex flex-col gap-gutter-xs">
+            <label for="f-q" class="font-label text-label-sm text-light-on-surface-variant">Search company, city, industry or contact</label>
+            <form id="search-form" role="search" class="relative flex items-center w-full">
+              <input id="f-q" type="search" placeholder="e.g. Robotics, Austin, Khosla…" class="w-full pl-gutter-md pr-10 py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-[16px] md:text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <span class="material-symbols-outlined absolute right-3 text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+            </form>
+          </div>
+          <label class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Location</span>
+            <select id="f-state" class="fd-select"><option value="">All locations</option></select>
+          </label>
+          <label id="wrap-sector" class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Sector</span>
+            <select id="f-sector" class="fd-select"><option value="">All sectors</option></select>
+          </label>
+          <label id="wrap-fund" class="lg:col-span-2 flex flex-col gap-gutter-xs w-full" hidden>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Fund type</span>
+            <select id="f-fund" class="fd-select">
+              <option value="">All fund types</option>
+              <option value="Venture Capital Fund">Venture capital</option>
+              <option value="Private Equity Fund">Private equity</option>
+              <option value="Hedge Fund">Hedge fund</option>
+              <option value="Other Investment Fund">Other investment fund</option>
+            </select>
+          </label>
+          <label class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Date filed</span>
+            <select id="f-days" class="fd-select">
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last 12 months</option>
+            </select>
+          </label>
+          <label class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+            <span id="min-label" class="font-label text-label-sm text-light-on-surface-variant">Amount raised</span>
+            <select id="f-min" class="fd-select">
+              <option value="0">Any amount</option>
+              <option value="1000000">$1M+</option>
+              <option value="5000000">$5M+</option>
+              <option value="25000000">$25M+</option>
+              <option value="100000000">$100M+</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+          <label id="wrap-again" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-again" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Raised before (filed an earlier Form D)
+          </label>
+          <label id="wrap-noise" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-noise" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Include likely noise
+          </label>
+        </div>
+      </section>
+
+      <!-- Tabs + table -->
+      <section aria-label="Form D filings" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md border-b border-light-outline-variant">
+          <div role="tablist" aria-label="What to show" class="flex items-center gap-gutter-lg overflow-x-auto [scrollbar-width:none]">
+            <button role="tab" data-view="companies" class="fd-tab"><span>Companies</span><span id="count-companies" class="fd-count">—</span></button>
+            <button role="tab" data-view="funds" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
+            <button role="tab" data-view="all" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
+          </div>
+          <div class="flex items-center gap-gutter-md pb-gutter-sm">
+            <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
+            <button id="reset-btn" type="button" class="hidden fd-btn-sm">Reset filters</button>
+          </div>
+        </div>
+
+        <p id="view-hint" class="font-body text-body-sm text-light-on-surface-variant -mt-gutter-sm"></p>
+
+        <div id="panel" role="tabpanel" class="flex flex-col gap-gutter-md">
+          <!-- Desktop table -->
+          <div id="tablewrap" class="hidden md:block w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Company / Fund</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Location &amp; Sector</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-right" data-sortcol="amount">
+                    <button type="button" class="fd-sort inline-flex items-center gap-gutter-xs hover:underline text-label-sm" data-sort="amount"><span id="th-amount">Raised</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true"></span></button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label" data-sortcol="date">
+                    <button type="button" class="fd-sort inline-flex items-center gap-gutter-xs hover:underline text-label-sm" data-sort="date"><span>Filed</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true"></span></button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Named contact</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Links</th>
+                </tr>
+              </thead>
+              <tbody id="tbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
+          </div>
+
+          <!-- Phone cards -->
+          <div id="phonewrap" class="md:hidden flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <label for="f-sort" class="font-label text-label-sm text-light-on-surface-variant">Sort</label>
+              <select id="f-sort" class="fd-select flex-1">
+                <option value="date">Newest first</option>
+                <option value="amount">Largest first</option>
+                <option value="fundno">Highest fund number</option>
+              </select>
+            </div>
+            <ul id="cards" class="flex flex-col gap-gutter-sm"></ul>
+          </div>
+
+          <!-- Empty state -->
+          <div id="empty-state" class="hidden rounded border border-light-outline-variant bg-light-surface-container-lowest py-gutter-xl px-gutter-lg text-center flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">filter_alt_off</span>
+            <p class="font-title text-title-md text-light-on-surface">No Form D filings match those filters</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Try widening your location, sector, date or amount.</p>
+            <div class="flex flex-wrap justify-center gap-gutter-sm mt-gutter-xs">
+              <button id="empty-year-btn" type="button" class="fd-btn">Search the last 12 months</button>
+              <button id="empty-reset-btn" type="button" class="fd-btn">Reset all filters</button>
+            </div>
+          </div>
+
+          <button id="more" type="button" class="fd-btn self-center" hidden>Load more</button>
+        </div>
+      </section>
+
+      <details class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md font-body text-body-sm text-light-on-surface-variant">
+        <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">How this works and what the numbers mean</summary>
+        <ul class="list-disc pl-5 mt-gutter-sm flex flex-col gap-gutter-xs">
+          <li><b>Form D</b> is the notice a company or fund files with the SEC within 15 days of first selling securities in a private raise. Only first-time filings are shown, not amendments.</li>
+          <li><b>Raised</b> for companies is the amount sold so far, not the round's target. For funds it is the target fund size, because new funds usually report $0 sold at first. "Open-ended" means the fund gave no target.</li>
+          <li><b>Companies</b> shows corporations (Inc., Corp.) only, one row per company, with likely noise hidden.</li>
+          <li><b>Likely noise</b> is flagged by simple rules: SPVs, feeder and parallel fund vehicles, "series" vehicles, companies with 10+ filings a year (such as bank structured-note issuers), banking, insurance and investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. The rules use names and SEC codes, so they make mistakes both ways.</li>
+          <li><b>Raised before</b> means the same company filed a new Form D at least 60 days earlier. Click a row to see every earlier Form D back to January 2019.</li>
+          <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, IV-A and so on), and ranked by fund number ("Fund IV" is 4).</li>
+          <li><b>Named contact</b> is the first executive officer, director or general partner on the filing. Form D has no emails or websites, so <b>Website</b> opens the top web result for the company's name and city, which is usually its homepage.</li>
+          <li><b>Locations</b> are the address on the filing. Some filers use a registered agent's address (Dover and Claymont, DE are common).</li>
+        </ul>
+      </details>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-auto">
+      <div class="max-w-[1200px] mx-auto px-4 md:px-page-margin py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-light-on-surface-variant">Source: SEC EDGAR Form D filings. Refreshed every morning.</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Open source on GitHub.</p>
+      </div>
+    </footer>
   </div>
 
-  <details class="notes">
-    <summary>How this works and what the numbers mean</summary>
-    <ul>
-      <li><b>Form D</b> is the notice a company or fund files with the SEC within 15 days of first selling securities in a private raise. Only first-time filings are shown, not amendments.</li>
-      <li><b>Data</b> comes from the SEC's quarterly Form D data sets plus EDGAR's daily filing index for the weeks since the last quarterly release. It refreshes every day.</li>
-      <li><b>Raised</b> for companies is the amount sold so far, not the round's target. For funds it is the target fund size ("offering amount"), because new funds usually report $0 sold at first. "Open-ended" means the fund gave no target.</li>
-      <li><b>Companies that raised</b> shows corporations (Inc., Corp.) only, one row per company, and hides likely noise. Turn on "Include likely noise" to see everything.</li>
-      <li><b>Likely noise</b> is flagged by simple rules: SPVs, feeder and parallel fund vehicles, "series" vehicles, companies with 10+ filings a year (such as bank structured-note issuers), banking/insurance/investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. The rules are based on names and codes, so they make mistakes both ways.</li>
-      <li><b>Contact named in filing</b> is the first executive officer (or director or general partner) listed on the Form D. Form D has no emails or websites, so "Website" opens the top web result for the company.</li>
-      <li><b>Raised before</b> means the same company (same SEC CIK number) filed a new Form D at least 60 days earlier, so it is a separate round, not paperwork for the same one. "See earlier Form Ds" lists every earlier filing back to January 2019, with amount sold and a link.</li>
-      <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, (US), IV-A and so on), and ranked by fund number ("Fund IV" is 4). Funds without a number rank last.</li>
-      <li>Locations are the address on the filing. Places outside the US show the country (SEC filings use codes such as E9 for the Cayman Islands). Some companies and funds use a registered agent or lawyer's address (Dover and Claymont, DE are common), not where the team works.</li>
-    </ul>
-    <p>Open source. Data: U.S. Securities and Exchange Commission, EDGAR.</p>
-  </details>
-</main>
-<div id="tip" class="tip" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="places.js"></script>
-<script src="app.js"></script>
+  <!-- Detail drawer -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-light-inverse-surface/30 z-40" aria-hidden="true"></div>
+  <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="hidden fixed top-0 right-0 bottom-0 w-full max-w-md bg-light-surface-container-lowest border-l border-light-outline-variant z-50 flex-col shadow-xl overflow-y-auto">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <span id="drawer-badge" class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm font-label text-label-sm"></span>
+          <span id="drawer-cik" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums"></span>
+        </div>
+        <h2 id="drawer-title" class="font-headline text-headline-lg text-light-on-surface"></h2>
+        <p id="drawer-subtitle" class="font-body text-body-sm text-light-on-surface-variant"></p>
+      </div>
+      <button id="drawer-close" type="button" aria-label="Close" class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="p-gutter-lg flex flex-col gap-gutter-lg flex-1">
+      <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Latest Form D filing</span>
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <span id="drawer-amount" class="font-headline text-headline-lg text-light-on-surface tabular-nums"></span>
+          <span id="drawer-date" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <a id="drawer-sec" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span><span>View SEC Form D</span>
+          </a>
+          <a id="drawer-web" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span><span>Company website</span>
+          </a>
+        </div>
+        <p id="drawer-flag" class="hidden font-body text-body-sm text-accent"></p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Named contact</span>
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs">
+          <span id="drawer-contact" class="font-title text-title-md text-light-on-surface"></span>
+          <span id="drawer-role" class="font-body text-body-sm text-light-on-surface-variant"></span>
+          <span id="drawer-place" class="font-body text-body-sm text-light-on-surface-variant"></span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <span id="drawer-hist-heading" class="font-label text-label-sm text-light-on-surface-variant">Other Form D filings (2019 to now)</span>
+        <ul id="drawer-hist" class="divide-y divide-light-outline-variant rounded border border-light-outline-variant bg-light-surface-container-lowest"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="places.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
