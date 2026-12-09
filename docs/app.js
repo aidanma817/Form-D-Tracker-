@@ -4,8 +4,8 @@
 const SECTORS = ['Technology', 'Health care', 'Energy', 'Manufacturing', 'Business Services', 'Retail & restaurants',
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
-  companies: 'Corporations (Inc., Corp.) that sold $1M or more, one row per company, with likely noise hidden. A green "Raised before" tag means the company filed an earlier Form D, a strong sign it is growing.',
-  funds: 'New venture, private equity and other funds, one row per fund (parallel and offshore vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. "Raised" is the target size.',
+  companies: 'Corporations only, one row per company, likely noise hidden. A green "Raised before" tag means an earlier Form D, a sign the company is growing.',
+  funds: 'One row per fund, ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.'
 };
 const PAGE = 100;
@@ -19,6 +19,19 @@ const $ = (id) => document.getElementById(id);
 const money = (v) => v == null || isNaN(v) ? '—' : (v === 0 ? '$0' : '$' + d3.format('.3~s')(v).replace('G', 'B'));
 const count = (v) => v == null ? '—' : d3.format(',')(v);
 const titleCase = (s) => (s || '').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+// ALL-CAPS names become Title Case; legal suffixes, roman numerals and vowel-less acronyms stay as-is
+const KEEP = new Set(['LLC', 'LP', 'LLP', 'LLLP', 'L.P.', 'L.L.C.', 'GP', 'USA', 'US', 'U.S.', 'AI', 'REIT', 'SPV', 'BDC', 'NA', 'N.A.', 'PBC', 'SA', 'AG', 'NV', 'BV', 'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'I', 'V', 'X']);
+function readable(name) {
+  if (!name || name !== name.toUpperCase() || !/[A-Z]{2}/.test(name)) return name;
+  return name.replace(/[A-Z0-9.&'-]+/g, (w) => {
+    if (KEEP.has(w) || !/[AEIOUY]/.test(w) || /\d/.test(w)) return w === 'INC' ? 'Inc' : w;
+    return w[0] + w.slice(1).toLowerCase();
+  });
+}
+// Contacts look like "DAVID SMITH (Executive Officer)": fix the name part only
+const readableContact = (c) => c.replace(/^[^(]+/, (n) => readable(n.trim()) + ' ');
+// US places keep the state code ("Austin, TX"); elsewhere show the country ("Lagos, Nigeria")
+const placeName = (code) => PLACES[code] || code;
 const fmtDate = (s) => d3.utcFormat('%b %-d, %Y')(new Date(s + 'T00:00:00Z'));
 const secUrl = (cik, acc) => `https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}/${acc}-index.htm`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -85,9 +98,9 @@ function extras(r) {
     if (bits.length) box.appendChild(el('small', null, bits.join(' · ')));
   } else if (r.history) {
     const items = r.history.split(';').map((h) => h.split('|'));
-    if (r.past_raises > 0) box.appendChild(el('span', 'again', `Raised before (${r.past_raises}x)`));
+    if (r.past_raises > 0) box.appendChild(el('span', 'again', 'Raised before'));
     const det = el('details', 'hist');
-    det.appendChild(el('summary', null, `${items.length} other Form D${items.length > 1 ? 's' : ''} since 2019`));
+    det.appendChild(el('summary', null, `See ${items.length} earlier Form D${items.length > 1 ? 's' : ''}`));
     const ul = el('ul');
     for (const [d, amt, acc] of items.slice(0, 12)) {
       const li = el('li');
@@ -100,13 +113,26 @@ function extras(r) {
   return box;
 }
 
+// Nothing matched: say so and offer one-click ways out
+function emptyState() {
+  const box = el('div', 'empty');
+  box.appendChild(el('p', null, 'Nothing matches these filters.'));
+  if (state.days !== '365') {
+    const b = el('button', 'btn', 'Search the last 12 months'); b.type = 'button';
+    b.onclick = () => set('days', '365'); box.appendChild(b);
+  }
+  const r = el('button', 'btn', 'Reset all filters'); r.type = 'button';
+  r.onclick = () => { state = { ...defaults(), view: state.view }; render(); }; box.appendChild(r);
+  return box;
+}
+
 function drawList(rows) {
   const tb = $('table').querySelector('tbody'), cards = $('cards');
   tb.replaceChildren(); cards.replaceChildren();
   if (!rows.length) {
     const td = tb.insertRow().insertCell(); td.colSpan = 7; td.className = 'empty';
-    td.textContent = 'Nothing matches these filters. Try a longer date range or a lower amount.';
-    cards.appendChild(el('p', 'empty', td.textContent));
+    td.appendChild(emptyState());
+    cards.appendChild(emptyState());
   }
   for (const r of rows.slice(0, state.limit)) {
     const url = secUrl(r.cik, r.accession);
@@ -199,7 +225,6 @@ function render() {
   const view = state.view, funds = view === 'funds';
   // Sync the controls with the state
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
-  $('view-hint').textContent = HINTS[view];
   $('wrap-sector').hidden = funds; $('wrap-fund').hidden = !funds;
   $('wrap-noise').hidden = view === 'all'; $('wrap-again').hidden = funds;
   $('f-q').value = state.q; $('f-days').value = state.days; $('f-sector').value = state.sector;
@@ -209,16 +234,17 @@ function render() {
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-sort').querySelector('[value=again]').hidden = funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
+  // Show how many of the tucked-away filters are changed from the default
+  const extra = (state.min != null) + state.again + state.noise;
+  $('f-more').textContent = extra ? `More filters (${extra})` : 'More filters';
+  $('f-more').classList.toggle('active', extra > 0);
   $('th-amount').textContent = funds ? 'Target' : 'Raised';
 
   const rows = sorted(filtered());
   const amts = rows.map((r) => r.amount).filter((a) => a != null && a > 0);
   const top = d3.greatest(d3.rollups(rows, (v) => v.length, (r) => r.state), (d) => d[1]);
-  $('k-count').textContent = count(rows.length);
-  $('k-total').textContent = money(d3.sum(amts));
-  $('k-median').textContent = amts.length ? money(d3.median(amts)) : '—';
-  $('k-state').textContent = top ? top[0] : '—';
-  $('k2-sub').textContent = funds ? 'target fund sizes' : 'amount sold, as reported';
+  drawSummary(rows, top);
+  saveUrl();
 
   drawList(rows);
   weekChart($('chart-week'), rows);
@@ -233,7 +259,35 @@ function render() {
   hbar($('chart-state'), states, 'state', (r) => set('state', state.state === r.state ? '' : r.state), state.state);
 }
 
+// One line instead of stat cards: how many, what they are, over what window
+function drawSummary(rows, top) {
+  const view = state.view, n = rows.length;
+  const min = state.min != null ? Number(state.min) : (view === 'companies' ? 1e6 : 0);
+  const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
+  const noun = view === 'companies' ? (n === 1 ? 'company' : 'companies') : view === 'funds' ? (n === 1 ? 'new fund' : 'new funds') : (n === 1 ? 'filing' : 'filings');
+  const what = view === 'companies' ? (min ? `raised ${money(min)}+` : 'raised money') : view === 'funds' ? (min ? `targeting ${money(min)}+` : 'launched') : 'were filed';
+  const where = state.state ? ` in ${placeName(state.state)}` : (top && n ? `. Most in ${placeName(top[0])}` : '');
+  const box = $('summary'); box.replaceChildren();
+  const b = el('b', null, `${count(n)} ${noun}`);
+  box.append(b, ` ${what} in the ${days}${where}.`);
+  box.appendChild(el('br'));
+  box.appendChild(el('span', 'muted', HINTS[view]));
+}
+
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
+
+// Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again'];
+function saveUrl() {
+  const d = defaults(), p = new URLSearchParams();
+  for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
+  history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+}
+function loadUrl() {
+  const p = new URLSearchParams(location.search);
+  for (const k of URL_KEYS) if (p.has(k)) state[k] = (k === 'noise' || k === 'again') ? p.get(k) === '1' : p.get(k);
+  if (!['companies', 'funds', 'all'].includes(state.view)) state.view = 'companies';
+}
 
 // ---------- controls ----------
 function wire() {
@@ -248,6 +302,10 @@ function wire() {
   $('f-noise').addEventListener('change', (e) => set('noise', e.target.checked));
   $('f-again').addEventListener('change', (e) => set('again', e.target.checked));
   $('f-clear').addEventListener('click', () => { state = defaults(); render(); });
+  $('f-more').addEventListener('click', () => {
+    const open = $('more-filters').hidden;
+    $('more-filters').hidden = !open; $('f-more').setAttribute('aria-expanded', String(open));
+  });
   $('more').addEventListener('click', () => { state.limit += PAGE; render(); });
   // Load more automatically when the button scrolls into view
   new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !$('more').hidden) $('more').click(); }, { rootMargin: '300px' }).observe($('more'));
@@ -271,7 +329,11 @@ async function main() {
       amount: fund ? (r.offering_amt === '' ? null : Number(r.offering_amt)) : (Number(r.amount_sold) || 0),
       past_raises: Number(r.past_raises) || 0,
       fund_no: r.fund_no === '' ? null : Number(r.fund_no),
-      place: titleCase(r.city) + (r.state ? ', ' + r.state : ''),
+      company: readable(r.company),
+      // SEC labels like "Other Technology" read better as "Technology"
+      industry: r.industry.replace(/^Other (?=\S)/, ''),
+      contact: r.contact ? readableContact(r.contact).trim() : '',
+      place: titleCase(r.city) + (r.state ? ', ' + placeName(r.state) : ''),
       // DuckDuckGo's "\" prefix jumps straight to the top result, usually the company's homepage
       website_url: 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + r.company + ' ' + titleCase(r.city) + ' official site')
     };
@@ -279,8 +341,17 @@ async function main() {
   $('updated').textContent = 'Filings through ' + fmtDate(meta.latest_filed) + '.';
   for (const s of SECTORS) $('f-sector').add(new Option(s, s));
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
-  for (const [s, n] of byState) $('f-state').add(new Option(`${s} (${count(n)})`, s));
+  // US states first by count, then other countries
+  const us = byState.filter(([s]) => !PLACES[s]), abroad = byState.filter(([s]) => PLACES[s]);
+  for (const [s, n] of us) $('f-state').add(new Option(`${s} (${count(n)})`, s));
+  if (abroad.length) {
+    const g = document.createElement('optgroup'); g.label = 'Outside the US';
+    for (const [s, n] of abroad.sort((a, b) => d3.ascending(PLACES[a[0]], PLACES[b[0]]))) g.appendChild(new Option(`${PLACES[s]} (${count(n)})`, s));
+    $('f-state').appendChild(g);
+  }
   $('table-note').textContent = 'Company names open the SEC filing. "Website" jumps to the top web result for the company, usually its homepage. More rows load as you scroll.';
+  loadUrl();
+  if (state.min != null || state.again || state.noise) { $('more-filters').hidden = false; $('f-more').setAttribute('aria-expanded', 'true'); }
   wire();
   render();
 }

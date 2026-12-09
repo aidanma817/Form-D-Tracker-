@@ -11,8 +11,7 @@
 <main class="wrap">
   <header>
     <h1>Form D Tracker</h1>
-    <p class="lede">Companies and funds that just told the SEC they raised private money. A fresh raise often means hiring.
-      <span id="updated" class="muted"></span></p>
+    <p class="lede">Who just raised private money, from SEC filings. A fresh raise often means hiring. <span id="updated" class="muted"></span></p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="What to show">
@@ -20,11 +19,25 @@
     <button role="tab" data-view="funds" aria-selected="false">New VC &amp; PE funds</button>
     <button role="tab" data-view="all" aria-selected="false">Every filing</button>
   </nav>
-  <p class="hint" id="view-hint"></p>
 
   <section class="filters" aria-label="Filters">
-    <label>Search
+    <label class="grow">Search
       <input id="f-q" type="search" placeholder="Company, city or industry">
+    </label>
+    <label>Location
+      <select id="f-state"><option value="">All states</option></select>
+    </label>
+    <label id="wrap-sector">Sector
+      <select id="f-sector"><option value="">All sectors</option></select>
+    </label>
+    <label id="wrap-fund" hidden>Fund type
+      <select id="f-fund">
+        <option value="">All fund types</option>
+        <option value="Venture Capital Fund">Venture capital</option>
+        <option value="Private Equity Fund">Private equity</option>
+        <option value="Hedge Fund">Hedge fund</option>
+        <option value="Other Investment Fund">Other investment fund</option>
+      </select>
     </label>
     <label>Filed in
       <select id="f-days">
@@ -34,21 +47,9 @@
         <option value="365">Last 12 months</option>
       </select>
     </label>
-    <label id="wrap-sector">Sector
-      <select id="f-sector"><option value="">All sectors</option></select>
-    </label>
-    <label id="wrap-fund" hidden>Fund type
-      <select id="f-fund">
-        <option value="">All fund types</option>
-        <option>Venture Capital Fund</option>
-        <option>Private Equity Fund</option>
-        <option>Hedge Fund</option>
-        <option>Other Investment Fund</option>
-      </select>
-    </label>
-    <label>State
-      <select id="f-state"><option value="">All states</option></select>
-    </label>
+    <button id="f-more" type="button" class="btn" aria-expanded="false" aria-controls="more-filters">More filters</button>
+  </section>
+  <section class="more-filters" id="more-filters" aria-label="More filters" hidden>
     <label><span id="min-label">Raised at least</span>
       <select id="f-min">
         <option value="0">Any amount</option>
@@ -59,24 +60,17 @@
       </select>
     </label>
     <label class="check" id="wrap-again">
-      <span><input type="checkbox" id="f-again"> Raised before</span>
+      <span><input type="checkbox" id="f-again"> Raised before (filed an earlier Form D)</span>
     </label>
     <label class="check" id="wrap-noise">
-      <span><input type="checkbox" id="f-noise"> Include likely noise</span>
+      <span><input type="checkbox" id="f-noise"> Include likely noise (SPVs, fund vehicles, $0 raises)</span>
     </label>
-    <button id="f-clear" type="button" class="btn">Reset</button>
+    <button id="f-clear" type="button" class="btn">Reset all filters</button>
   </section>
 
-  <section class="kpis">
-    <div class="card"><h3 id="k1-label">Organizations</h3><b id="k-count">…</b><p id="k1-sub">matching your filters</p></div>
-    <div class="card"><h3 id="k2-label">Total raised</h3><b id="k-total">…</b><p id="k2-sub">amount sold, as reported</p></div>
-    <div class="card"><h3>Median</h3><b id="k-median">…</b><p id="k3-sub">among those reporting an amount</p></div>
-    <div class="card"><h3>Top state</h3><b id="k-state">…</b><p id="k-state-sub"></p></div>
-  </section>
-
-  <section>
+  <section class="list">
     <div class="row-head">
-      <h2>Recent raises</h2>
+      <p class="summary" id="summary" aria-live="polite">Loading…</p>
       <div class="row-tools">
         <label>Sort
           <select id="f-sort">
@@ -89,7 +83,6 @@
         <button id="download" type="button" class="btn">Download CSV</button>
       </div>
     </div>
-    <p class="muted small" id="table-note"></p>
     <div class="tablewrap">
       <table id="table">
         <thead><tr>
@@ -101,6 +94,7 @@
     </div>
     <div class="cards" id="cards"></div>
     <button id="more" type="button" class="btn" hidden>Show more</button>
+    <p class="muted small" id="table-note"></p>
   </section>
 
   <section>
@@ -130,15 +124,16 @@
       <li><b>Companies that raised</b> shows corporations (Inc., Corp.) only, one row per company, and hides likely noise. Turn on "Include likely noise" to see everything.</li>
       <li><b>Likely noise</b> is flagged by simple rules: SPVs, feeder and parallel fund vehicles, "series" vehicles, companies with 10+ filings a year (such as bank structured-note issuers), banking/insurance/investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. The rules are based on names and codes, so they make mistakes both ways.</li>
       <li><b>Contact named in filing</b> is the first executive officer (or director or general partner) listed on the Form D. Form D has no emails or websites, so "Website" opens the top web result for the company.</li>
-      <li><b>Raised before</b> means the same company (same SEC CIK number) filed a new Form D at least 60 days earlier. History goes back to January 2019. Click "other Form Ds" under a company to see each one.</li>
+      <li><b>Raised before</b> means the same company (same SEC CIK number) filed a new Form D at least 60 days earlier, so it is a separate round, not paperwork for the same one. "See earlier Form Ds" lists every earlier filing back to January 2019, with amount sold and a link.</li>
       <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, (US), IV-A and so on), and ranked by fund number ("Fund IV" is 4). Funds without a number rank last.</li>
-      <li>Locations are the address on the filing. Some companies and funds use a registered agent or lawyer's address (Dover and Claymont, DE are common), not where the team works.</li>
+      <li>Locations are the address on the filing. Places outside the US show the country (SEC filings use codes such as E9 for the Cayman Islands). Some companies and funds use a registered agent or lawyer's address (Dover and Claymont, DE are common), not where the team works.</li>
     </ul>
     <p>Open source. Data: U.S. Securities and Exchange Commission, EDGAR.</p>
   </details>
 </main>
 <div id="tip" class="tip" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="places.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
