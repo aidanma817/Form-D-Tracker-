@@ -1,0 +1,12 @@
+{
+  "name": "form-d-tracker-site",
+  "private": true,
+  "description": "Builds docs/site.css from the Tailwind classes used in docs/. Not needed for the data pipeline.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i site.src.css -o docs/site.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.9",
+    "tailwindcss": "^3.4.17"
+  }
+}
