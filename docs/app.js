@@ -6,8 +6,10 @@ const SECTORS = ['Technology', 'Health care', 'Energy', 'Manufacturing', 'Busine
 const HINTS = {
   companies: 'Corporations only, one row per company, likely noise hidden. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
-  all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.'
+  all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
+  people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners). LinkedIn links are searches, so check the match.'
 };
+const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
@@ -15,7 +17,8 @@ const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund
 let state = defaults();
 let filings = [];
 let latest = '';
-let current = [];   // rows currently listed, so a click can find its row
+let current = [];
+let shownRows = []; // every row in the current view, for Download CSV   // rows currently listed, so a click can find its row
 
 const $ = (id) => document.getElementById(id);
 const money = (v) => v == null || isNaN(v) ? '—' : (v === 0 ? '$0' : '$' + d3.format('.3~s')(v).replace('G', 'B'));
@@ -35,6 +38,12 @@ function readable(name) {
     return w[0] + w.slice(1).toLowerCase();
   });
 }
+// People's names: fix ALL-CAPS and all-lowercase words ("john SMITH" -> "John Smith"), leave mixed case alone
+const personName = (n) => (n || '').split(/\s+/).map((w) =>
+  (w === w.toLowerCase() || (w === w.toUpperCase() && w.length > 2)) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w).join(' ');
+// LinkedIn people search for "name + company" (Form D has no profile links). Legal suffixes only add noise to the search.
+const shortCompany = (c) => c.replace(/[,.]?\s+(inc|corp|corporation|llc|l\.?l\.?c|l\.?p|lp|ltd|co|company|holdings)\.?$/i, '').replace(/,$/, '');
+const linkedinUrl = (name, company) => 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(name + ' ' + shortCompany(company));
 // US places keep the state code ("Austin, TX"); elsewhere show the country ("Lagos, Nigeria")
 const placeName = (code) => PLACES[code] || code;
 
@@ -51,12 +60,15 @@ function filterRows(view) {
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
-    (!min || (r.amount ?? 0) >= min) &&
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
     (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
     (!state.state || r.state === state.state) &&
     (!q || r.search.includes(q)))
     .map((r) => ({ ...r, vehicles: 1 }));
+  if (view !== 'funds') {
+    // Two new Form Ds from one company on the same day are one raise: add the amounts up
+    rows = Array.from(d3.group(rows, (r) => r.cik + '|' + r.filed).values(), (g) => g.length === 1 ? g[0] : mergeDay(g));
+  }
   if (view === 'companies') {
     // One row per company, at its latest filing
     const seen = new Set();
@@ -70,7 +82,23 @@ function filterRows(view) {
       return { ...main, vehicles: g.length, amount: amts.length ? d3.max(amts) : null };
     });
   }
-  return rows;
+  // Open-ended funds (no target given) stay in the funds list whatever the minimum
+  return min ? rows.filter((r) => (r.amount == null && r.kind === 'Fund' && view === 'funds') || (r.amount ?? 0) >= min) : rows;
+}
+
+function mergeDay(g) {
+  const main = g.slice().sort((a, b) => (b.amount || 0) - (a.amount || 0))[0];
+  const people = [];
+  for (const r of g) for (const p of r.people) if (!people.some((q) => q.name === p.name)) people.push(p);
+  const inv = g.map((r) => r.investors).filter((v) => v != null);
+  return { ...main, amount: d3.sum(g, (r) => r.amount || 0), investors: inv.length ? d3.sum(inv) : null,
+    people, same_day: g.map((r) => r.accession), total_raised: d3.max(g, (r) => r.total_raised) };
+}
+
+// People view: one row per person per filing, from the companies and funds that match the filters
+function peopleRows() {
+  const orgs = [...filterRows('companies'), ...filterRows('funds')].sort((a, b) => d3.descending(a.filed, b.filed));
+  return orgs.flatMap((o) => o.people.map((p) => ({ ...p, org: o })));
 }
 
 const sortKey = () => state.sort || (state.view === 'funds' ? 'fundno' : 'date');
@@ -86,6 +114,9 @@ function sorted(rows) {
 
 // ---------- drawing ----------
 const amountText = (r) => r.amount == null ? 'Open-ended' : money(r.amount);
+// Under the amount: running total since 2019, when the company has raised before
+const totalLine = (r) => r.kind === 'Company' && r.total_raised > (r.amount || 0)
+  ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(money(r.total_raised))} total</span>` : '';
 const contactParts = (c) => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(c || ''); return m ? [m[1], m[2]] : [c || '—', '']; };
 
 function badge(r) {
@@ -103,15 +134,44 @@ const links = (r) => `
   <a href="${esc(secUrl(r.cik, r.accession))}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>SEC Form D</a>
   <a href="${esc(r.website_url)}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-on-surface"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">language</span>Website</a>`;
 
-function drawList(rows) {
-  const shown = rows.slice(0, state.limit);
-  current = shown;
-  const empty = !rows.length;
+function drawEmpty(empty, lists) {
   $('empty-state').classList.toggle('hidden', !empty);
   $('empty-state').classList.toggle('flex', empty);
   $('empty-year-btn').hidden = state.days === '365';
-  $('tablewrap').hidden = empty;
-  $('cards').hidden = empty;
+  // A search like "Khosla" can match nothing here but plenty in another tab: offer to jump there
+  $('empty-other').innerHTML = !empty ? '' : Object.keys(lists).filter((v) => v !== state.view && lists[v].length)
+    .map((v) => `<button type="button" class="fd-btn" data-goto="${v}">See ${esc(count(lists[v].length))} in ${esc(VIEW_NAMES[v])}</button>`).join(' ');
+}
+
+function drawPeople(rows) {
+  const shown = rows.slice(0, state.limit);
+  current = shown.map((p) => p.org);
+  const li = (p) => `<a href="${esc(linkedinUrl(p.name, p.org.company))}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-primary" title="LinkedIn search, may match the wrong person"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_search</span>LinkedIn</a>`;
+  $('ptbody').innerHTML = shown.map((p, i) => `<tr data-i="${i}" tabindex="0" class="hover:bg-light-surface-container-low focus:bg-light-surface-container-low cursor-pointer">
+      <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
+        <span class="font-title text-title-md text-light-on-surface">${esc(p.name)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span></div></td>
+      <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
+        <span class="font-body text-body-md text-light-on-surface">${esc(p.org.company)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(amountText(p.org))} · ${esc(p.org.kind === 'Fund' ? (p.org.fund_type || 'Fund') : p.org.industry)}</span></div></td>
+      <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-light-on-surface">${esc(p.org.place)}</td>
+      <td class="px-gutter-md py-gutter-md align-top"><span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(fmtDate(p.org.filed))}</span></td>
+      <td class="px-gutter-md py-gutter-md align-top text-right">${li(p)}</td>
+    </tr>`).join('');
+  $('pcards').innerHTML = shown.map((p, i) => `<li data-i="${i}" tabindex="0" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs cursor-pointer">
+      <span class="font-title text-title-md text-light-on-surface">${esc(p.name)}</span>
+      <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span>
+      <span class="font-body text-body-sm text-light-on-surface">${esc(p.org.company)} · ${esc(amountText(p.org))}</span>
+      <span class="font-body text-body-sm text-light-on-surface-variant">${esc(fmtDate(p.org.filed) + ' · ' + p.org.place)}</span>
+      <div class="pt-gutter-xs">${li(p)}</div>
+    </li>`).join('');
+  $('more').hidden = rows.length <= state.limit;
+  $('more').textContent = `Showing ${count(shown.length)} of ${count(rows.length)} · Load more`;
+}
+
+function drawList(rows) {
+  const shown = rows.slice(0, state.limit);
+  current = shown;
 
   $('tbody').innerHTML = shown.map((r, i) => {
     const [name, role] = contactParts(r.contact);
@@ -121,7 +181,10 @@ function drawList(rows) {
         <span class="font-body text-body-md text-light-on-surface">${esc(r.place)}</span>
         <span class="font-body text-body-sm text-light-on-surface-variant">${esc(r.kind === 'Fund' ? (r.fund_type || 'Fund') : r.industry)}</span>
       </div></td>
-      <td class="px-gutter-md py-gutter-md align-top text-right"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span></td>
+      <td class="px-gutter-md py-gutter-md align-top text-right"><div class="flex flex-col gap-gutter-xs items-end">
+        <span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>
+        ${totalLine(r)}
+      </div></td>
       <td class="px-gutter-md py-gutter-md align-top"><span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(fmtDate(r.filed))}</span></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
         <span class="font-body text-body-md text-light-on-surface">${esc(name)}</span>
@@ -137,7 +200,7 @@ function drawList(rows) {
     return `<li data-i="${i}" tabindex="0" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs cursor-pointer">
       <div class="flex items-start justify-between gap-gutter-sm">
         <span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>
-        <span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>
+        <span class="flex flex-col items-end"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>${totalLine(r)}</span>
       </div>
       <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : r.industry].filter(Boolean).join(' · '))}</span>
       ${r.contact ? `<span class="font-body text-body-sm text-light-on-surface">${esc(name)}${role ? ` <span class="text-light-on-surface-variant">· ${esc(role)}</span>` : ''}</span>` : ''}
@@ -151,7 +214,6 @@ function drawList(rows) {
 }
 
 function openDrawer(r) {
-  const [name, role] = contactParts(r.contact);
   const fund = r.kind === 'Fund';
   $('drawer-title').textContent = r.company;
   $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : r.industry].filter(Boolean).join(' · ');
@@ -160,9 +222,20 @@ function openDrawer(r) {
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
   $('drawer-sec').href = secUrl(r.cik, r.accession);
   $('drawer-web').href = r.website_url;
-  $('drawer-contact').textContent = name;
-  $('drawer-role').textContent = role;
-  $('drawer-place').textContent = r.place;
+  const facts = [
+    r.same_day && r.same_day.length > 1 ? ['Form Ds that day', `${r.same_day.length} (amounts added up)`] : null,
+    !fund && r.total_raised ? ['Total raised since 2019', money(r.total_raised)] : null,
+    r.investors != null ? ['Investors so far', count(r.investors)] : null,
+    r.first_sale ? ['First sale', r.first_sale === 'yet to occur' ? 'Not yet' : fmtDate(r.first_sale)] : null
+  ].filter(Boolean);
+  $('drawer-facts').innerHTML = facts.map(([k, v]) => `<div class="flex flex-col"><dt class="text-light-on-surface-variant">${esc(k)}</dt><dd class="font-mono text-mono-md tabular-nums text-light-on-surface">${esc(v)}</dd></div>`).join('');
+  $('drawer-people-heading').textContent = r.people.length > 1 ? `${r.people.length} people on this Form D` : 'People on this Form D';
+  $('drawer-people').innerHTML = r.people.length ? r.people.map((p) => `
+    <li class="p-gutter-md flex items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs"><span class="font-title text-title-md text-light-on-surface">${esc(p.name)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span></div>
+      <a href="${esc(linkedinUrl(p.name, r.company))}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary shrink-0" title="LinkedIn search, may match the wrong person"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_search</span>LinkedIn</a>
+    </li>`).join('') : '<li class="p-gutter-md font-body text-body-sm text-light-on-surface-variant">No people listed on this filing.</li>';
   $('drawer-flag').classList.toggle('hidden', !r.flag);
   $('drawer-flag').textContent = r.flag ? 'Likely noise: ' + r.flag : '';
 
@@ -173,7 +246,7 @@ function openDrawer(r) {
     : r.past_raises > 0 ? `${r.past_raises} prior ${r.past_raises === 1 ? 'raise' : 'raises'}` : 'First Form D since 2019';
 
   // Earlier Form Ds from the same company (same CIK), newest first: "date|amount|accession;..."
-  const items = r.history ? r.history.split(';').map((h) => h.split('|')) : [];
+  const items = (r.history ? r.history.split(';').map((h) => h.split('|')) : []).filter(([, , acc]) => !(r.same_day || []).includes(acc));
   $('drawer-hist-heading').textContent = fund ? 'Earlier Form Ds' : 'Other Form D filings (2019 to now)';
   $('drawer-hist').innerHTML = items.length ? items.map(([d, amt, acc]) => `
     <li class="p-gutter-md flex items-center justify-between gap-gutter-md">
@@ -192,12 +265,14 @@ function closeDrawer() {
 }
 
 function render() {
-  const view = state.view, funds = view === 'funds';
+  const view = state.view, funds = view === 'funds', people = view === 'people';
   // Sync the controls with the state
   document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
   $('view-hint').textContent = HINTS[view];
   $('wrap-sector').hidden = funds; $('wrap-fund').hidden = !funds;
-  $('wrap-noise').hidden = view === 'all'; $('wrap-again').hidden = funds;
+  $('wrap-noise').hidden = view === 'all' || people; $('wrap-again').hidden = funds || people;
+  $('tablewrap').hidden = people; $('phonewrap').hidden = people;
+  $('ptablewrap').hidden = !people; $('pcards').hidden = !people;
   if (document.activeElement !== $('f-q')) $('f-q').value = state.q;
   $('f-days').value = state.days; $('f-sector').value = state.sector;
   $('f-fund').value = state.fund; $('f-state').value = state.state;
@@ -214,15 +289,18 @@ function render() {
     b.closest('th').setAttribute('aria-sort', on ? 'descending' : 'none');
   });
 
-  const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all') };
+  const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows() };
   for (const v in lists) $('count-' + v).textContent = count(lists[v].length);
-  const rows = sorted(lists[view]);
+  const rows = people ? lists.people : sorted(lists[view]);
+  shownRows = rows;
   const d = defaults();
   const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || state.min != null || state.again || state.noise;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   $('results-summary').textContent = `${count(rows.length)} in the ${days}${state.state ? ' in ' + placeName(state.state) : ''}`;
-  drawList(rows);
+  drawEmpty(!rows.length, lists);
+  if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
+  else { $('tablewrap').hidden = $('phonewrap').hidden = !rows.length; drawList(rows); }
   saveUrl();
 }
 
@@ -252,7 +330,24 @@ function saveUrl() {
 function loadUrl() {
   const p = new URLSearchParams(location.search);
   for (const k of URL_KEYS) if (p.has(k)) state[k] = (k === 'noise' || k === 'again') ? p.get(k) === '1' : p.get(k);
-  if (!['companies', 'funds', 'all'].includes(state.view)) state.view = 'companies';
+  if (!['companies', 'funds', 'all', 'people'].includes(state.view)) state.view = 'companies';
+}
+
+// Everything in the current view (not just the rows on screen) as a CSV file
+function download() {
+  const people = state.view === 'people';
+  const out = people
+    ? shownRows.map((p) => ({ person: p.name, role: p.role, linkedin_search: linkedinUrl(p.name, p.org.company), company: p.org.company,
+        kind: p.org.kind, location: p.org.place, filed: p.org.filed, amount: p.org.amount ?? '', sec_filing: secUrl(p.org.cik, p.org.accession) }))
+    : shownRows.map((r) => ({ filed: r.filed, company: r.company, kind: r.kind, location: r.place,
+        industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? 'target size' : 'sold',
+        total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
+        fund_number: r.fund_no ?? '', people: r.people.map((p) => `${p.name} (${p.role})`).join('; '), noise_flag: r.flag || '',
+        sec_filing: secUrl(r.cik, r.accession), website_search: r.website_url }));
+  const blob = new Blob([d3.csvFormat(out)], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `form-d-${state.view}-${latest}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 // ---------- controls ----------
@@ -282,7 +377,9 @@ function wire() {
     const el = e.target.closest('[data-i]');
     if (el && (e.type === 'click' || e.key === 'Enter')) openDrawer(current[Number(el.dataset.i)]);
   };
-  for (const id of ['tbody', 'cards']) { $(id).addEventListener('click', open); $(id).addEventListener('keydown', open); }
+  $('empty-other').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { state = { ...state, view: b.dataset.goto, sort: null, limit: PAGE }; render(); } });
+  $('download').addEventListener('click', download);
+  for (const id of ['tbody', 'cards', 'ptbody', 'pcards']) { $(id).addEventListener('click', open); $(id).addEventListener('keydown', open); }
   $('drawer-close').addEventListener('click', closeDrawer);
   $('drawer-backdrop').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
@@ -294,16 +391,20 @@ async function main() {
   filings = rows.map((r) => {
     const fund = r.kind === 'Fund';
     const company = readable(r.company);
-    const contact = r.contact ? r.contact.replace(/^[^(]+/, (n) => readable(n.trim()) + ' ').trim() : '';
+    const people = r.people ? r.people.split(';').map((x) => { const [n, role] = x.split('|'); return { name: personName(readable(n)), role: role || '' }; }) : [];
+    if (!people.length && r.contact) { const [n, role] = contactParts(r.contact); people.push({ name: personName(readable(n)), role }); }
+    const contact = people.length ? `${people[0].name} (${people[0].role.slice(0, 40)})` : '';
     const industry = r.industry.replace(/^Other (?=\S)/, '');   // "Other Technology" reads better as "Technology"
     const place = titleCase(r.city) + (r.state ? ', ' + placeName(r.state) : '');
     return {
-      ...r, company, contact, industry, place,
+      ...r, company, contact, industry, place, people,
+      investors: r.investors === '' ? null : Number(r.investors),
+      total_raised: r.total_raised === '' ? null : Number(r.total_raised),
       // Companies: amount sold. Funds: target size, since new funds usually report $0 sold.
       amount: fund ? (r.offering_amt === '' ? null : Number(r.offering_amt)) : (Number(r.amount_sold) || 0),
       past_raises: Number(r.past_raises) || 0,
       fund_no: r.fund_no === '' ? null : Number(r.fund_no),
-      search: [company, r.city, industry, contact].join(' ').toLowerCase(),
+      search: [company, r.city, industry, ...people.map((p) => p.name)].join(' ').toLowerCase(),
       // DuckDuckGo's "\" prefix jumps straight to the top result, usually the company's homepage
       website_url: 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + company + ' ' + titleCase(r.city) + ' official site')
     };

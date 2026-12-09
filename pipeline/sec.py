@@ -32,7 +32,7 @@ def get(url, retries=4, missing=(404,)):
         except urllib.error.HTTPError as e:
             if e.code in missing:
                 return None
-            if e.code in (403, 429, 500, 502, 503) and attempt < retries - 1:
+            if e.code in (403, 429, 500, 502, 503, 504) and attempt < retries - 1:
                 # 403 here usually means "slow down": SEC rate limiting
                 time.sleep(30 * (attempt + 1))  # back off and try again
                 continue

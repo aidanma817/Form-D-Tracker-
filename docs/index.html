@@ -123,10 +123,12 @@
             <button role="tab" data-view="companies" class="fd-tab"><span>Companies</span><span id="count-companies" class="fd-count">—</span></button>
             <button role="tab" data-view="funds" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
             <button role="tab" data-view="all" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
+            <button role="tab" data-view="people" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
             <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
             <button id="reset-btn" type="button" class="hidden fd-btn-sm">Reset filters</button>
+            <button id="download" type="button" class="fd-btn-sm"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>Download CSV</button>
           </div>
         </div>
 
@@ -167,6 +169,23 @@
             <ul id="cards" class="flex flex-col gap-gutter-sm"></ul>
           </div>
 
+          <!-- People view -->
+          <div id="ptablewrap" class="hidden md:block w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Person</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Company / Fund</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Location</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Filed</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Contact</th>
+                </tr>
+              </thead>
+              <tbody id="ptbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
+          </div>
+          <ul id="pcards" class="md:hidden flex flex-col gap-gutter-sm"></ul>
+
           <!-- Empty state -->
           <div id="empty-state" class="hidden rounded border border-light-outline-variant bg-light-surface-container-lowest py-gutter-xl px-gutter-lg text-center flex-col items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">filter_alt_off</span>
@@ -175,6 +194,7 @@
             <div class="flex flex-wrap justify-center gap-gutter-sm mt-gutter-xs">
               <button id="empty-year-btn" type="button" class="fd-btn">Search the last 12 months</button>
               <button id="empty-reset-btn" type="button" class="fd-btn">Reset all filters</button>
+              <span id="empty-other"></span>
             </div>
           </div>
 
@@ -191,7 +211,9 @@
           <li><b>Likely noise</b> is flagged by simple rules: SPVs, feeder and parallel fund vehicles, "series" vehicles, companies with 10+ filings a year (such as bank structured-note issuers), banking, insurance and investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. The rules use names and SEC codes, so they make mistakes both ways.</li>
           <li><b>Raised before</b> means the same company filed a new Form D at least 60 days earlier. Click a row to see every earlier Form D back to January 2019.</li>
           <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, IV-A and so on), and ranked by fund number ("Fund IV" is 4).</li>
-          <li><b>Named contact</b> is the first executive officer, director or general partner on the filing. Form D has no emails or websites, so <b>Website</b> opens the top web result for the company's name and city, which is usually its homepage.</li>
+          <li><b>Named contact</b> is the first executive officer, director or general partner on the filing; click a row to see everyone listed. Form D has names and roles only, so the <b>LinkedIn</b> link is a LinkedIn people search for the name and company, and can land on the wrong person.</li>
+          <li><b>Total raised</b> adds up every amount a company reported selling on its new Form Ds since 2019. <b>Investors</b> is the number who had already invested when the form was filed. Two Form Ds filed the same day are shown as one raise.</li>
+          <li><b>Contact details:</b> Form D has no emails or websites, so <b>Website</b> opens the top web result for the company's name and city, which is usually its homepage.</li>
           <li><b>Locations</b> are the address on the filing. Some filers use a registered agent's address (Dover and Claymont, DE are common).</li>
         </ul>
       </details>
@@ -236,15 +258,13 @@
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span><span>Company website</span>
           </a>
         </div>
+        <dl id="drawer-facts" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs font-body text-body-sm"></dl>
         <p id="drawer-flag" class="hidden font-body text-body-sm text-accent"></p>
       </div>
       <div class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-light-on-surface-variant">Named contact</span>
-        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs">
-          <span id="drawer-contact" class="font-title text-title-md text-light-on-surface"></span>
-          <span id="drawer-role" class="font-body text-body-sm text-light-on-surface-variant"></span>
-          <span id="drawer-place" class="font-body text-body-sm text-light-on-surface-variant"></span>
-        </div>
+        <span id="drawer-people-heading" class="font-label text-label-sm text-light-on-surface-variant">People on this Form D</span>
+        <ul id="drawer-people" class="divide-y divide-light-outline-variant rounded border border-light-outline-variant bg-light-surface-container-lowest"></ul>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Form D lists names and roles only. "LinkedIn" runs a LinkedIn search for the name and company, so check it's the right person.</p>
       </div>
       <div class="flex flex-col gap-gutter-sm">
         <span id="drawer-hist-heading" class="font-label text-label-sm text-light-on-surface-variant">Other Form D filings (2019 to now)</span>

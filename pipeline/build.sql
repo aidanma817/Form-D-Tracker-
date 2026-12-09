@@ -8,18 +8,25 @@ CREATE OR REPLACE TABLE q_iss AS SELECT * FROM read_csv('data/raw/*/ISSUERS.tsv'
 CREATE OR REPLACE TABLE q_off AS SELECT * FROM read_csv('data/raw/*/OFFERING.tsv',        delim='\t', header=true, all_varchar=true, quote='');
 CREATE OR REPLACE TABLE q_rp  AS SELECT * FROM read_csv('data/raw/*/RELATEDPERSONS.tsv',  delim='\t', header=true, all_varchar=true, quote='');
 
--- 3b. One contact per filing: the first executive officer, else the first person listed
+-- 3b. People named on each filing. contact = the first executive officer (else the first person);
+--     people = everyone, executives first: "Name|Role;Name|Role" (up to 12)
+CREATE OR REPLACE TABLE q_named AS
+SELECT ACCESSIONNUMBER AS accession,
+       -- keep the filer's capitalization; just drop placeholder first names like "N/A"
+       ltrim(trim(concat_ws(' ', CASE WHEN lower(trim(FIRSTNAME)) IN ('n/a', '-', 'none') THEN NULL ELSE trim(FIRSTNAME) END, trim(LASTNAME))), '- ') AS name,
+       coalesce(nullif(left(trim(RELATIONSHIPCLARIFICATION), 60), ''), concat_ws(', ', RELATIONSHIP_1, RELATIONSHIP_2, RELATIONSHIP_3)) AS role,
+       row_number() OVER (PARTITION BY ACCESSIONNUMBER
+                          ORDER BY (RELATIONSHIP_1 = 'Executive Officer') DESC,
+                                   TRY_CAST(RELATEDPERSON_SEQ_KEY AS INT)) AS rn
+FROM q_rp
+WHERE trim(concat_ws(' ', FIRSTNAME, LASTNAME)) NOT IN ('', 'N/A', 'n/a', '-');
+
 CREATE OR REPLACE TABLE q_contact AS
-WITH ranked AS (
-  SELECT ACCESSIONNUMBER AS accession,
-         ltrim(trim(concat_ws(' ', nullif(lower(FIRSTNAME), 'n/a'), LASTNAME)), '- ') AS name,
-         coalesce(nullif(left(trim(RELATIONSHIPCLARIFICATION), 40), ''), RELATIONSHIP_1) AS role,
-         row_number() OVER (PARTITION BY ACCESSIONNUMBER
-                            ORDER BY (RELATIONSHIP_1 = 'Executive Officer') DESC,
-                                     TRY_CAST(RELATEDPERSON_SEQ_KEY AS INT)) AS rn
-  FROM q_rp
-  WHERE trim(concat_ws(' ', FIRSTNAME, LASTNAME)) NOT IN ('', 'N/A', 'n/a', '-'))
-SELECT accession, name || ' (' || role || ')' AS contact FROM ranked WHERE rn = 1;
+SELECT accession,
+       max(CASE WHEN rn = 1 THEN name || ' (' || left(role, 40) || ')' END) AS contact,
+       string_agg(replace(replace(name, '|', '/'), ';', ',') || '|' || replace(replace(role, '|', '/'), ';', ','), ';' ORDER BY rn)
+         FILTER (WHERE rn <= 12) AS people
+FROM q_named GROUP BY accession;
 
 -- 3c. New (not amended) filings from the quarterly sets, in the same shape as the daily cache
 CREATE OR REPLACE TABLE quarterly AS
@@ -34,7 +41,10 @@ SELECT s.ACCESSIONNUMBER AS accession,
        o.INVESTMENTFUNDTYPE AS fund_type,
        TRY_CAST(o.TOTALOFFERINGAMOUNT AS DOUBLE) AS offering_amt,
        TRY_CAST(o.TOTALAMOUNTSOLD AS DOUBLE) AS amount_sold,
-       c.contact
+       c.contact,
+       c.people,
+       TRY_CAST(o.TOTALNUMBERALREADYINVESTED AS INT) AS investors,
+       CASE WHEN o.YETTOOCCUR = 'true' THEN 'yet to occur' ELSE o.SALE_DATE END AS first_sale
 FROM q_sub s
 JOIN q_iss i ON i.ACCESSIONNUMBER = s.ACCESSIONNUMBER AND i.IS_PRIMARYISSUER_FLAG = 'YES'
 JOIN q_off o ON o.ACCESSIONNUMBER = s.ACCESSIONNUMBER
@@ -46,8 +56,9 @@ CREATE OR REPLACE TABLE daily AS
 SELECT accession, filed::DATE AS filed, cik, company, city, state, entity_type,
        nullif(industry, '') AS industry, nullif(fund_type, '') AS fund_type,
        TRY_CAST(offering_amt AS DOUBLE) AS offering_amt, TRY_CAST(amount_sold AS DOUBLE) AS amount_sold,
-       nullif(contact, '') AS contact
-FROM read_csv('data/daily/filings.csv', header=true, all_varchar=true);
+       nullif(contact, '') AS contact, nullif(people, '') AS people,
+       TRY_CAST(investors AS INT) AS investors, nullif(first_sale, '') AS first_sale
+FROM read_csv('data/daily/filings.csv', header=true, all_varchar=true, union_by_name=true);
 
 CREATE OR REPLACE TABLE all_new AS
 SELECT * FROM quarterly
@@ -123,12 +134,14 @@ SELECT strftime(filed, '%Y-%m-%d') AS filed, company, city, state, kind,
                         WHEN 'Limited Partnership' THEN 'LP' ELSE 'Other' END AS entity,
        sector, coalesce(industry, 'Not given') AS industry, fund_type,
        amount_sold::BIGINT AS amount_sold, offering_amt::BIGINT AS offering_amt,
-       cik, accession, contact, n_filings,
+       cik, accession, contact, people, investors, first_sale, n_filings,
        fund_key, CASE WHEN NOT deal_series THEN fund_no END AS fund_no,
        -- Earlier raises (new Form Ds at least 60 days before this one), newest first: date|amount|accession;...
        (SELECT count(*) FROM hist h WHERE h.cik = labeled.cik AND h.filed < labeled.filed - INTERVAL 60 DAY) AS past_raises,
        (SELECT string_agg(strftime(h.filed, '%Y-%m-%d') || '|' || coalesce(h.amount_sold::BIGINT::VARCHAR, '') || '|' || h.accession, ';' ORDER BY h.filed DESC)
           FROM hist h WHERE h.cik = labeled.cik AND h.accession <> labeled.accession AND kind = 'Company') AS history,
+       -- Everything this company has reported selling on new Form Ds since 2019, this filing included
+       CASE WHEN kind = 'Company' THEN (SELECT sum(h.amount_sold)::BIGINT FROM hist h WHERE h.cik = labeled.cik AND h.filed <= labeled.filed) END AS total_raised,
        -- Why a filing is probably not a place that's hiring (empty = looks real)
        CASE
          WHEN kind = 'Fund' AND deal_series THEN 'Deal-by-deal series'
