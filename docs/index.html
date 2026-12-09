@@ -86,16 +86,17 @@
               <option value="Other Investment Fund">Other investment fund</option>
             </select>
           </label>
-          <label class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+          <label id="wrap-days" class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
             <span class="font-label text-label-sm text-light-on-surface-variant">Date filed</span>
             <select id="f-days" class="fd-select">
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
               <option value="365">Last 12 months</option>
+              <option value="range" id="opt-range" hidden>Custom</option>
             </select>
           </label>
-          <label class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+          <label id="wrap-min" class="lg:col-span-2 flex flex-col gap-gutter-xs w-full">
             <span id="min-label" class="font-label text-label-sm text-light-on-surface-variant">Amount raised</span>
             <select id="f-min" class="fd-select">
               <option value="0">Any amount</option>
@@ -124,6 +125,7 @@
             <button role="tab" data-view="funds" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
             <button role="tab" data-view="all" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
             <button role="tab" data-view="people" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
+            <button role="tab" data-view="browse" class="fd-tab"><span>Browse</span></button>
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
             <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
@@ -185,6 +187,34 @@
             </table>
           </div>
           <ul id="pcards" class="md:hidden flex flex-col gap-gutter-sm"></ul>
+
+          <!-- Browse view: totals by month, day, industry or location; each row opens the matching list -->
+          <div id="bwrap" class="hidden flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Group by</span>
+              <div id="by-btns" class="inline-flex flex-wrap gap-gutter-xs">
+                <button type="button" class="fd-btn-sm" data-by="month">Month</button>
+                <button type="button" class="fd-btn-sm" data-by="day">Day</button>
+                <button type="button" class="fd-btn-sm" data-by="industry">Industry</button>
+                <button type="button" class="fd-btn-sm" data-by="state">Location</button>
+              </div>
+              <a id="largest-link" href="?from=2026-01-01&amp;sort=amount" class="fd-btn-sm ml-auto"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">trophy</span><span id="largest-text">Largest rounds this year</span></a>
+            </div>
+            <div class="w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" id="bth-group" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Month</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Companies raising $1M+</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Raised</th>
+                    <th scope="col" class="hidden md:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Biggest raise</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">New VC &amp; PE funds</th>
+                  </tr>
+                </thead>
+                <tbody id="btbody" class="divide-y divide-light-outline-variant"></tbody>
+              </table>
+            </div>
+          </div>
 
           <!-- Empty state -->
           <div id="empty-state" class="hidden rounded border border-light-outline-variant bg-light-surface-container-lowest py-gutter-xl px-gutter-lg text-center flex-col items-center gap-gutter-sm">

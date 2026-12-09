@@ -11,6 +11,8 @@ Companies that filed a Form D before get a "Raised before" tag (filter and sort 
 
 Click a row for everyone named on the Form D (with a LinkedIn people-search link for each; Form D has no contact details), total raised since 2019, number of investors and first-sale date. The **People** tab lists everyone named on the matching filings.
 
+The **Browse** tab totals the last 12 months by month, day, industry or location, and links to the largest rounds of the year. Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=browse&by=state`), so it can be bookmarked or shared.
+
 Each row links to the SEC filing, names the executive listed on it, and links to the company website (top web result).
 
 ## How it works

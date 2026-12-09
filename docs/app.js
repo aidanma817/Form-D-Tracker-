@@ -7,13 +7,14 @@ const HINTS = {
   companies: 'Corporations only, one row per company, likely noise hidden. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
+  browse: 'Totals for companies raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. Click a row to see the list; every row is a link you can share.',
   people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners). LinkedIn links are searches, so check the match.'
 };
-const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People' };
+const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Browse' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, limit: PAGE });
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, by: 'month', from: '', to: '', limit: PAGE });
 let state = defaults();
 let filings = [];
 let latest = '';
@@ -48,14 +49,18 @@ const linkedinUrl = (name, company) => 'https://www.linkedin.com/search/results/
 const placeName = (code) => PLACES[code] || code;
 
 // ---------- filtering ----------
-function filterRows(view) {
+// perCompany=false keeps every raise (Browse adds them up); the Companies tab shows one row per company
+function filterRows(view, perCompany = true) {
   const min = state.min != null ? Number(state.min) : (view === 'companies' ? 1e6 : 0);
   const noise = state.noise || view === 'all';
   const okFlag = (r) => !r.flag || (view === 'funds' && r.flag === 'Parallel vehicle');
   const q = state.q.trim().toLowerCase();
   const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - Number(state.days) * 864e5).toISOString().slice(0, 10);
+  const inDates = state.from || state.to
+    ? (r) => (!state.from || r.filed >= state.from) && (!state.to || r.filed <= state.to)
+    : (r) => r.filed > cutoff;
   let rows = filings.filter((r) =>
-    r.filed > cutoff &&
+    inDates(r) &&
     (view === 'all' || (view === 'funds' ? r.kind === 'Fund' : r.kind === 'Company')) &&
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
@@ -69,12 +74,14 @@ function filterRows(view) {
     // Two new Form Ds from one company on the same day are one raise: add the amounts up
     rows = Array.from(d3.group(rows, (r) => r.cik + '|' + r.filed).values(), (g) => g.length === 1 ? g[0] : mergeDay(g));
   }
-  if (view === 'companies') {
+  // Companies: apply the minimum to each raise before keeping one row per company, so a big raise isn't hidden by a later small one
+  if (view === 'companies' && min) rows = rows.filter((r) => (r.amount ?? 0) >= min);
+  if (view === 'companies' && perCompany) {
     // One row per company, at its latest filing
     const seen = new Set();
     rows = rows.sort((a, b) => d3.descending(a.filed, b.filed)).filter((r) => !seen.has(r.cik) && seen.add(r.cik));
   }
-  if (view === 'funds') {
+  if (view === 'funds' && perCompany) {
     // One row per fund family: keep the main (non-parallel) vehicle, count the rest, take the largest target
     rows = Array.from(d3.group(rows, (r) => r.fund_key || r.accession).values(), (g) => {
       const main = g.slice().sort((a, b) => (!!a.flag - !!b.flag) || d3.ascending(a.filed, b.filed))[0];
@@ -265,16 +272,20 @@ function closeDrawer() {
 }
 
 function render() {
-  const view = state.view, funds = view === 'funds', people = view === 'people';
+  const view = state.view, funds = view === 'funds', people = view === 'people', browse = view === 'browse';
   // Sync the controls with the state
   document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
   $('view-hint').textContent = HINTS[view];
   $('wrap-sector').hidden = funds; $('wrap-fund').hidden = !funds;
-  $('wrap-noise').hidden = view === 'all' || people; $('wrap-again').hidden = funds || people;
+  $('wrap-noise').hidden = view === 'all' || people || browse; $('wrap-again').hidden = funds || people || browse;
+  $('wrap-sector').hidden = funds; $('download').hidden = browse;
   $('tablewrap').hidden = people; $('phonewrap').hidden = people;
   $('ptablewrap').hidden = !people; $('pcards').hidden = !people;
   if (document.activeElement !== $('f-q')) $('f-q').value = state.q;
-  $('f-days').value = state.days; $('f-sector').value = state.sector;
+  const ranged = !!(state.from || state.to);
+  $('opt-range').hidden = !ranged; $('opt-range').textContent = ranged ? rangeLabel() : 'Custom';
+  $('f-days').value = ranged ? 'range' : state.days;
+  $('wrap-days').hidden = $('wrap-min').hidden = browse; $('f-sector').value = state.sector;
   $('f-fund').value = state.fund; $('f-state').value = state.state;
   $('f-min').value = state.min != null ? state.min : (view === 'companies' ? '1000000' : '0');
   $('min-label').textContent = funds ? 'Target fund size' : 'Amount raised';
@@ -289,19 +300,118 @@ function render() {
     b.closest('th').setAttribute('aria-sort', on ? 'descending' : 'none');
   });
 
+  if (browse) {
+    for (const id of ['tablewrap', 'phonewrap', 'ptablewrap', 'pcards']) $(id).hidden = true;
+    $('bwrap').classList.remove('hidden'); $('bwrap').classList.add('flex');
+    drawEmpty(false, {}); $('more').hidden = true;
+    for (const v of ['companies', 'funds', 'all']) $('count-' + v).textContent = count(filterRows(v).length);
+    $('count-people').textContent = count(peopleRows().length);
+    $('reset-btn').classList.add('hidden');
+    drawBrowse();
+    saveUrl();
+    return;
+  }
+  $('bwrap').classList.add('hidden'); $('bwrap').classList.remove('flex');
   const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows() };
   for (const v in lists) $('count-' + v).textContent = count(lists[v].length);
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || state.min != null || state.again || state.noise;
+  const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
-  $('results-summary').textContent = `${count(rows.length)} in the ${days}${state.state ? ' in ' + placeName(state.state) : ''}`;
+  $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.state ? ' in ' + placeName(state.state) : ''}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
   else { $('tablewrap').hidden = $('phonewrap').hidden = !rows.length; drawList(rows); }
   saveUrl();
+}
+
+// ---------- browse ----------
+const ymd = (d) => d.toISOString().slice(0, 10);
+const monthEnd = (ym) => ymd(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)));
+function rangeLabel() {
+  const { from, to } = state;
+  if (from && to && from === to) return fmtDate(from);
+  if (from && to && from.slice(8) === '01' && to === monthEnd(from.slice(0, 7))) return d3.utcFormat('%B %Y')(new Date(from + 'T00:00:00Z'));
+  if (from && !to) return 'Since ' + fmtDate(from);
+  if (!from) return 'Through ' + fmtDate(to);
+  return fmtDate(from) + ' – ' + fmtDate(to);
+}
+// A link to a list: the current search and location/sector filters plus the group's own filters
+function listLink(view, extra) {
+  const p = new URLSearchParams();
+  if (view !== 'companies') p.set('view', view);
+  if (state.q) p.set('q', state.q);
+  if (state.state) p.set('state', state.state);
+  if (state.sector && view !== 'funds') p.set('sector', state.sector);
+  for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  if (!p.has('from') && !p.has('to')) p.set('days', '365');
+  return '?' + p;
+}
+const US = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
+  DC: 'Washington, DC', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas',
+  KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi',
+  MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York',
+  NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island',
+  SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+  WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico', GU: 'Guam', VI: 'US Virgin Islands' };
+const BY = {
+  month: { label: 'Month', key: (r) => r.filed.slice(0, 7), name: (k) => d3.utcFormat('%B %Y')(new Date(k + '-01T00:00:00Z')),
+    filter: (k) => ({ from: k + '-01', to: monthEnd(k) }), order: (a, b) => d3.descending(a.key, b.key) },
+  day: { label: 'Day', key: (r) => r.filed, name: (k) => d3.utcFormat('%a, %b %-d, %Y')(new Date(k + 'T00:00:00Z')),
+    filter: (k) => ({ from: k, to: k }), order: (a, b) => d3.descending(a.key, b.key) },
+  industry: { label: 'Industry', key: (r) => r.kind === 'Company' ? r.sector : null, name: (k) => k,
+    filter: (k) => ({ sector: k }), order: (a, b) => b.companies - a.companies },
+  state: { label: 'Location', key: (r) => r.state, name: (k) => US[k] || placeName(k),
+    filter: (k) => ({ state: k }), order: (a, b) => (b.companies - a.companies) || (b.funds - a.funds) }
+};
+function drawBrowse() {
+  const by = BY[state.by] ? state.by : 'month', g = BY[by];
+  // Browse covers the last 12 months: swap in that date range and drop the amount filter while counting
+  const keep = state;
+  state = { ...state, days: '365', from: '', to: '', min: null };
+  const raises = filterRows('companies', false), funds = filterRows('funds', false);
+  state = keep;
+  const groups = new Map();
+  const grp = (k) => groups.get(k) || groups.set(k, { key: k, ciks: new Set(), raised: 0, top: null, companies: 0, funds: 0 }).get(k);
+  for (const r of raises) {
+    const k = g.key(r); if (!k) continue;
+    const x = grp(k); x.ciks.add(r.cik); x.raised += r.amount || 0;
+    if (!x.top || r.amount > x.top.amount) x.top = r;
+  }
+  // Funds: count fund families (parallel vehicles together), as the funds tab does
+  if (by !== 'industry') for (const r of funds) { const k = g.key(r); if (k) (grp(k).fundKeys ||= new Set()).add(r.fund_key || r.accession); }
+  let rows = [...groups.values()].map((x) => ({ ...x, companies: x.ciks.size, funds: x.fundKeys ? x.fundKeys.size : 0 }));
+  rows.sort(g.order);
+  if (by === 'day') rows = rows.slice(0, 60);
+  $('bth-group').textContent = g.label;
+  document.querySelectorAll('[data-by]').forEach((b) => {
+    const on = b.dataset.by === by;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('!bg-light-primary', on); b.classList.toggle('!text-light-on-primary', on);
+  });
+  const year = latest.slice(0, 4);
+  $('largest-link').href = listLink('companies', { from: year + '-01-01', sort: 'amount' });
+  $('largest-text').textContent = `Largest rounds of ${year}`;
+  const num = 'px-gutter-md py-gutter-md align-top text-right font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap';
+  $('btbody').innerHTML = rows.map((x) => {
+    const f = g.filter(x.key), cl = listLink('companies', f), fl = listLink('funds', f);
+    return `<tr data-href="${esc(cl)}" tabindex="0" class="hover:bg-light-surface-container-low focus:bg-light-surface-container-low cursor-pointer">
+      <td class="px-gutter-md py-gutter-md align-top"><a href="${esc(cl)}" data-link class="font-title text-title-md text-light-on-surface hover:underline">${esc(g.name(x.key))}</a></td>
+      <td class="${num}"><a href="${esc(cl)}" data-link class="hover:underline">${esc(count(x.companies))}</a></td>
+      <td class="${num}">${esc(money(x.raised))}</td>
+      <td class="hidden md:table-cell px-gutter-md py-gutter-md align-top font-body text-body-sm text-light-on-surface">${x.top ? `${esc(x.top.company)} <span class="text-light-on-surface-variant">· ${esc(money(x.top.amount))}</span>` : '—'}</td>
+      <td class="${num}">${by === 'industry' ? '—' : `<a href="${esc(fl)}" data-link class="text-light-primary hover:underline">${esc(count(x.funds))}</a>`}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="px-gutter-md py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Nothing matches the search or location.</td></tr>`;
+}
+// Open a browse link in place (no page reload, so the data isn't downloaded again)
+function followLink(href) {
+  state = { ...defaults() };
+  loadUrl(href.slice(href.indexOf('?')));
+  render();
+  window.scrollTo({ top: $('panel').offsetTop - 120, behavior: 'smooth' });
 }
 
 // The stat strip describes the last 30 days as a whole, not the current filters
@@ -321,16 +431,16 @@ function drawStats() {
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
-const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again'];
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again', 'by', 'from', 'to'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
   try { history.replaceState(null, '', p.toString() ? '?' + p : location.pathname); } catch (e) { /* some embedded viewers block this */ }
 }
-function loadUrl() {
-  const p = new URLSearchParams(location.search);
+function loadUrl(search = location.search) {
+  const p = new URLSearchParams(search);
   for (const k of URL_KEYS) if (p.has(k)) state[k] = (k === 'noise' || k === 'again') ? p.get(k) === '1' : p.get(k);
-  if (!['companies', 'funds', 'all', 'people'].includes(state.view)) state.view = 'companies';
+  if (!['companies', 'funds', 'all', 'people', 'browse'].includes(state.view)) state.view = 'companies';
 }
 
 // Everything in the current view (not just the rows on screen) as a CSV file
@@ -358,7 +468,8 @@ function wire() {
   let timer;
   $('search-form').addEventListener('submit', (e) => { e.preventDefault(); set('q', $('f-q').value); });
   $('f-q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => set('q', e.target.value), 250); });
-  for (const [id, key] of [['f-days', 'days'], ['f-sector', 'sector'], ['f-fund', 'fund'], ['f-state', 'state'], ['f-min', 'min'], ['f-sort', 'sort']]) {
+  $('f-days').addEventListener('change', (e) => { if (e.target.value !== 'range') { state = { ...state, days: e.target.value, from: '', to: '', limit: PAGE }; render(); } });
+  for (const [id, key] of [ ['f-sector', 'sector'], ['f-fund', 'fund'], ['f-state', 'state'], ['f-min', 'min'], ['f-sort', 'sort']]) {
     $(id).addEventListener('change', (e) => set(key, e.target.value));
   }
   document.querySelectorAll('.fd-sort').forEach((b) => b.addEventListener('click', () => set('sort', b.dataset.sort)));
@@ -379,6 +490,15 @@ function wire() {
   };
   $('empty-other').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { state = { ...state, view: b.dataset.goto, sort: null, limit: PAGE }; render(); } });
   $('download').addEventListener('click', download);
+  document.querySelectorAll('[data-by]').forEach((b) => b.addEventListener('click', () => set('by', b.dataset.by)));
+  $('largest-link').addEventListener('click', (e) => { e.preventDefault(); followLink($('largest-link').getAttribute('href')); });
+  const browseClick = (e) => {
+    const a = e.target.closest('[data-link]'), tr = e.target.closest('[data-href]');
+    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // let people open a link in a new tab
+    if (a || tr) { e.preventDefault(); followLink(a ? a.getAttribute('href') : tr.dataset.href); }
+  };
+  $('btbody').addEventListener('click', browseClick); $('btbody').addEventListener('keydown', browseClick);
   for (const id of ['tbody', 'cards', 'ptbody', 'pcards']) { $(id).addEventListener('click', open); $(id).addEventListener('keydown', open); }
   $('drawer-close').addEventListener('click', closeDrawer);
   $('drawer-backdrop').addEventListener('click', closeDrawer);
