@@ -151,7 +151,11 @@ def main():
                 accession = path.split("/")[-1].replace(".txt", "")
                 if accession in rows:
                     continue
-                xml = get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/primary_doc.xml")
+                try:
+                    xml = get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/primary_doc.xml")
+                except Exception as e:  # e.g. a 502 that outlasts the retries: skip it, the next run picks it up
+                    print(f"  could not download {accession}: {e}")
+                    continue
                 if not xml:
                     continue
                 try:
