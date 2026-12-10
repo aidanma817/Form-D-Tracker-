@@ -23,12 +23,17 @@ jobs:
       - name: Download new filings from the daily index
         run: python pipeline/fetch_daily.py
         env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
+      - name: Add any new Labor Dept H-1B quarters (does nothing until DOL posts one)
+        run: python pipeline/fetch_h1b.py
       - name: Build the site data
         run: python pipeline/build.py
+      - name: Add public-company tickers and H-1B history
+        run: python pipeline/enrich.py
+        env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
       - name: Commit if anything changed
         run: |
           git config user.name "form-d-tracker bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/daily data/history docs/data
+          git add data/daily data/history data/h1b docs/data
           git diff --cached --quiet || git commit -m "Daily data refresh"
           git push

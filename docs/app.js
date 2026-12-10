@@ -8,17 +8,18 @@ const HINTS = {
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
   browse: 'Totals for companies raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. Click a row to see the list; every row is a link you can share.',
-  people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners). LinkedIn links are searches, so check the match.'
+  people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
 const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Browse' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, by: 'month', from: '', to: '', limit: PAGE });
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, startup: false, stage: '', by: 'month', from: '', to: '', limit: PAGE });
 let state = defaults();
 let filings = [];
 let latest = '';
 let current = [];
+let h1bYears = '';   // e.g. "FY2024–26", the fiscal years the H-1B counts cover
 let shownRows = []; // every row in the current view, for Download CSV   // rows currently listed, so a click can find its row
 
 const $ = (id) => document.getElementById(id);
@@ -64,6 +65,8 @@ function filterRows(view, perCompany = true) {
     (view === 'all' || (view === 'funds' ? r.kind === 'Fund' : r.kind === 'Company')) &&
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
+    (!state.visa || view === 'funds' || r.h1b) &&
+    (!state.startup || view === 'funds' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
     (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
@@ -76,6 +79,8 @@ function filterRows(view, perCompany = true) {
   }
   // Companies: apply the minimum to each raise before keeping one row per company, so a big raise isn't hidden by a later small one
   if (view === 'companies' && min) rows = rows.filter((r) => (r.amount ?? 0) >= min);
+  // Estimated stage depends on the amount, so it is checked after same-day filings are added up
+  if (state.stage && view !== 'funds') rows = rows.filter((r) => r.kind === 'Company' && stageOf(r).name === state.stage);
   if (view === 'companies' && perCompany) {
     // One row per company, at its latest filing
     const seen = new Set();
@@ -102,10 +107,23 @@ function mergeDay(g) {
     people, same_day: g.map((r) => r.accession), total_raised: d3.max(g, (r) => r.total_raised) };
 }
 
-// People view: one row per person per filing, from the companies and funds that match the filters
+// People view: one row per person, from the companies and funds that match the filters.
+// The same name on several Form Ds (Vinod Khosla on every Khosla fund) is one row listing all of them.
+// Key: lowercase, no punctuation, no middle initials or Jr/Sr/III.
+const personKey = (n) => n.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+  .filter((w, i, a) => w && !(i > 0 && i < a.length - 1 && w.length === 1) && !['jr', 'sr', 'ii', 'iii', 'iv'].includes(w)).join(' ');
 function peopleRows() {
   const orgs = [...filterRows('companies'), ...filterRows('funds')].sort((a, b) => d3.descending(a.filed, b.filed));
-  return orgs.flatMap((o) => o.people.map((p) => ({ ...p, org: o })));
+  const byName = new Map();
+  for (const o of orgs) for (const p of o.people) {
+    const k = personKey(p.name);
+    if (!k || !/[a-z]/.test(k)) continue;
+    const row = byName.get(k);
+    // orgs are newest first, so the first one seen is the latest filing
+    if (!row) byName.set(k, { ...p, org: o, orgs: [o] });
+    else if (!row.orgs.some((x) => x.company === o.company)) row.orgs.push(o);
+  }
+  return [...byName.values()];
 }
 
 const sortKey = () => state.sort || (state.view === 'funds' ? 'fundno' : 'date');
@@ -126,6 +144,34 @@ const totalLine = (r) => r.kind === 'Company' && r.total_raised > (r.amount || 0
   ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(money(r.total_raised))} total</span>` : '';
 const contactParts = (c) => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(c || ''); return m ? [m[1], m[2]] : [c || '—', '']; };
 
+// Estimated stage. Form D never says "Series A" or "Series B", so this is a guess from what it does say:
+// how much the company has reported selling on new Form Ds since 2019 (this raise included) and how many raises that was.
+const STAGES = [
+  { name: 'Seed', max: 5e6, about: 'under $5M raised' },
+  { name: 'Early', max: 40e6, about: '$5M–$40M raised' },
+  { name: 'Growth', max: 250e6, about: '$40M–$250M raised' },
+  { name: 'Late', max: Infinity, about: '$250M+ raised' }
+];
+const ordinal = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+function stageOf(r) {
+  const total = Math.max(r.total_raised || 0, r.amount || 0);
+  const s = STAGES.find((x) => total < x.max);
+  const nth = r.past_raises + 1;
+  return { ...s, total, nth,
+    text: `${s.name} stage (est.)`,
+    raises: nth === 1 ? 'First raise on record' : `${ordinal(nth)} raise since 2019`,
+    why: `Estimate, not the actual round: ${money(total)} reported raised on Form Ds since 2019 across ${nth} ${nth === 1 ? 'raise' : 'raises'} (${s.about}). Form D does not say Series A, B, etc.` };
+}
+const tag = (cls, text, title = '') => `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm ${cls} font-label text-label-sm whitespace-nowrap"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
+const h1bTag = (r) => r.h1b ? tag('bg-light-primary-container text-light-on-primary', `H-1B: ${count(r.h1b.lcas)}`,
+  `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}`) : '';
+const stageTag = (r) => {
+  if (r.kind !== 'Company') return '';
+  if (r.established) return tag('bg-light-surface-container text-light-on-surface-variant', r.established, 'Not a startup round');
+  const s = stageOf(r);
+  return tag('border border-light-outline-variant text-light-on-surface-variant', s.text, s.why);
+};
+
 function badge(r) {
   if (r.kind === 'Fund') {
     const bits = [];
@@ -133,8 +179,8 @@ function badge(r) {
     if (r.vehicles > 1) bits.push(r.vehicles + ' vehicles');
     return bits.length ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">${esc(bits.join(' · '))}</span>` : '';
   }
-  if (r.past_raises > 0) return `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm">${r.past_raises} prior ${r.past_raises === 1 ? 'raise' : 'raises'}</span>`;
-  return '';
+  const prior = r.past_raises > 0 ? tag('bg-success text-on-success', `${r.past_raises} prior ${r.past_raises === 1 ? 'raise' : 'raises'}`) : '';
+  return prior + stageTag(r) + h1bTag(r);
 }
 const flagTag = (r) => r.flag ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">${esc(r.flag)}</span>` : '';
 const links = (r) => `
@@ -150,6 +196,14 @@ function drawEmpty(empty, lists) {
     .map((v) => `<button type="button" class="fd-btn" data-goto="${v}">See ${esc(count(lists[v].length))} in ${esc(VIEW_NAMES[v])}</button>`).join(' ');
 }
 
+// "Also on: Khosla Ventures VIII, Khosla Ventures Seed F + 2 more"
+function alsoOn(p) {
+  const rest = p.orgs.slice(1);
+  if (!rest.length) return '';
+  const names = rest.slice(0, 3).map((o) => o.company).join(', ') + (rest.length > 3 ? ` + ${rest.length - 3} more` : '');
+  return `<span class="font-body text-body-sm text-light-on-surface-variant" title="${esc(rest.map((o) => o.company).join('\n'))}">Also on: ${esc(names)}</span>`;
+}
+
 function drawPeople(rows) {
   const shown = rows.slice(0, state.limit);
   current = shown.map((p) => p.org);
@@ -160,7 +214,8 @@ function drawPeople(rows) {
         <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span></div></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
         <span class="font-body text-body-md text-light-on-surface">${esc(p.org.company)}</span>
-        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(amountText(p.org))} · ${esc(p.org.kind === 'Fund' ? (p.org.fund_type || 'Fund') : p.org.industry)}</span></div></td>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(amountText(p.org))} · ${esc(p.org.kind === 'Fund' ? (p.org.fund_type || 'Fund') : p.org.industry)}</span>
+        ${alsoOn(p)}</div></td>
       <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-light-on-surface">${esc(p.org.place)}</td>
       <td class="px-gutter-md py-gutter-md align-top"><span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(fmtDate(p.org.filed))}</span></td>
       <td class="px-gutter-md py-gutter-md align-top text-right">${li(p)}</td>
@@ -169,6 +224,7 @@ function drawPeople(rows) {
       <span class="font-title text-title-md text-light-on-surface">${esc(p.name)}</span>
       <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span>
       <span class="font-body text-body-sm text-light-on-surface">${esc(p.org.company)} · ${esc(amountText(p.org))}</span>
+      ${alsoOn(p)}
       <span class="font-body text-body-sm text-light-on-surface-variant">${esc(fmtDate(p.org.filed) + ' · ' + p.org.place)}</span>
       <div class="pt-gutter-xs">${li(p)}</div>
     </li>`).join('');
@@ -232,6 +288,7 @@ function openDrawer(r) {
   const facts = [
     r.same_day && r.same_day.length > 1 ? ['Form Ds that day', `${r.same_day.length} (amounts added up)`] : null,
     !fund && r.total_raised ? ['Total raised since 2019', money(r.total_raised)] : null,
+    !fund && !r.established ? ['Stage (estimate)', `${stageOf(r).name} · ${stageOf(r).raises.replace(' on record', '')}`] : null,
     r.investors != null ? ['Investors so far', count(r.investors)] : null,
     r.first_sale ? ['First sale', r.first_sale === 'yet to occur' ? 'Not yet' : fmtDate(r.first_sale)] : null
   ].filter(Boolean);
@@ -243,6 +300,15 @@ function openDrawer(r) {
         <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span></div>
       <a href="${esc(linkedinUrl(p.name, r.company))}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary shrink-0" title="LinkedIn search, may match the wrong person"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_search</span>LinkedIn</a>
     </li>`).join('') : '<li class="p-gutter-md font-body text-body-sm text-light-on-surface-variant">No people listed on this filing.</li>';
+  // Stage and visa notes: say plainly what is estimated or matched, and what a missing record means
+  $('drawer-stage').textContent = fund ? '' : r.established ? `${r.established}: probably not a startup round.` : stageOf(r).why;
+  $('drawer-visa').innerHTML = fund ? '' : r.h1b
+    ? `<span class="font-title text-title-md text-light-on-surface">Filed ${esc(count(r.h1b.lcas))} certified H-1B ${r.h1b.lcas === 1 ? 'application' : 'applications'} in ${esc(h1bYears)}</span>
+       <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">${r.h1b.years.map(([y, n]) => `FY${y}: ${count(n)}`).join(' · ')}</span>
+       <span class="font-body text-body-sm text-light-on-surface-variant">US Dept of Labor records for “${esc(r.h1b.employer)}”, matched by ${esc(r.h1b.match)}. These are labor condition applications, the step before an H-1B petition, so they show the company has sponsored, not how many visas were granted.</span>`
+    : `<span class="font-title text-title-md text-light-on-surface">No H-1B record found</span>
+       <span class="font-body text-body-sm text-light-on-surface-variant">No certified H-1B applications in ${esc(h1bYears)} under this exact name and state. That is not the same as “doesn’t sponsor”: new companies often have no history yet, and some file under a different legal name.</span>`;
+  $('drawer-visa-wrap').hidden = fund;
   $('drawer-flag').classList.toggle('hidden', !r.flag);
   $('drawer-flag').textContent = r.flag ? 'Likely noise: ' + r.flag : '';
 
@@ -293,6 +359,8 @@ function render() {
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
+  $('wrap-visa').hidden = $('wrap-startup').hidden = $('wrap-stage').hidden = funds || people || browse;
+  $('f-visa').checked = state.visa; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
     b.classList.toggle('text-light-primary', on); b.classList.toggle('text-light-on-surface-variant', !on);
@@ -317,7 +385,7 @@ function render() {
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise;
+  const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.startup || state.stage;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.state ? ' in ' + placeName(state.state) : ''}`;
@@ -392,7 +460,8 @@ function drawBrowse() {
     b.classList.toggle('!bg-light-primary', on); b.classList.toggle('!text-light-on-primary', on);
   });
   const year = latest.slice(0, 4);
-  $('largest-link').href = listLink('companies', { from: year + '-01-01', sort: 'amount' });
+  // Largest rounds: startups only, so public companies and corporate carve-outs don't crowd the list
+  $('largest-link').href = listLink('companies', { from: year + '-01-01', sort: 'amount', startup: '1' });
   $('largest-text').textContent = `Largest rounds of ${year}`;
   const num = 'px-gutter-md py-gutter-md align-top text-right font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap';
   $('btbody').innerHTML = rows.map((x) => {
@@ -431,7 +500,8 @@ function drawStats() {
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
-const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again', 'by', 'from', 'to'];
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again', 'visa', 'startup', 'stage', 'by', 'from', 'to'];
+const BOOL_KEYS = ['noise', 'again', 'visa', 'startup'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
@@ -439,7 +509,7 @@ function saveUrl() {
 }
 function loadUrl(search = location.search) {
   const p = new URLSearchParams(search);
-  for (const k of URL_KEYS) if (p.has(k)) state[k] = (k === 'noise' || k === 'again') ? p.get(k) === '1' : p.get(k);
+  for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? p.get(k) === '1' : p.get(k);
   if (!['companies', 'funds', 'all', 'people', 'browse'].includes(state.view)) state.view = 'companies';
 }
 
@@ -448,10 +518,13 @@ function download() {
   const people = state.view === 'people';
   const out = people
     ? shownRows.map((p) => ({ person: p.name, role: p.role, linkedin_search: linkedinUrl(p.name, p.org.company), company: p.org.company,
-        kind: p.org.kind, location: p.org.place, filed: p.org.filed, amount: p.org.amount ?? '', sec_filing: secUrl(p.org.cik, p.org.accession) }))
+        kind: p.org.kind, location: p.org.place, filed: p.org.filed, amount: p.org.amount ?? '', sec_filing: secUrl(p.org.cik, p.org.accession),
+        also_on: p.orgs.slice(1).map((o) => o.company).join('; ') }))
     : shownRows.map((r) => ({ filed: r.filed, company: r.company, kind: r.kind, location: r.place,
         industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? 'target size' : 'sold',
         total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
+        stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
+        h1b_lcas: r.h1b ? r.h1b.lcas : '', h1b_years: r.h1b ? h1bYears : '',
         fund_number: r.fund_no ?? '', people: r.people.map((p) => `${p.name} (${p.role})`).join('; '), noise_flag: r.flag || '',
         sec_filing: secUrl(r.cik, r.accession), website_search: r.website_url }));
   const blob = new Blob([d3.csvFormat(out)], { type: 'text/csv' });
@@ -475,6 +548,9 @@ function wire() {
   document.querySelectorAll('.fd-sort').forEach((b) => b.addEventListener('click', () => set('sort', b.dataset.sort)));
   $('f-noise').addEventListener('change', (e) => set('noise', e.target.checked));
   $('f-again').addEventListener('change', (e) => set('again', e.target.checked));
+  $('f-visa').addEventListener('change', (e) => set('visa', e.target.checked));
+  $('f-startup').addEventListener('change', (e) => set('startup', e.target.checked));
+  $('f-stage').addEventListener('change', (e) => set('stage', e.target.value));
   const reset = () => { state = { ...defaults(), view: state.view }; render(); };
   $('reset-btn').addEventListener('click', reset);
   $('empty-reset-btn').addEventListener('click', reset);
@@ -507,7 +583,10 @@ function wire() {
 
 // ---------- load ----------
 async function main() {
-  const [rows, meta] = await Promise.all([d3.csv('data/filings.csv'), d3.json('data/meta.json')]);
+  const [rows, meta, extra] = await Promise.all([d3.csv('data/filings.csv'), d3.json('data/meta.json'),
+    d3.csv('data/companies.csv').catch(() => [])]);   // optional: tickers and H-1B history (pipeline/enrich.py)
+  const byCik = new Map(extra.map((x) => [x.cik, x]));
+  h1bYears = meta.h1b_from ? `${meta.h1b_from.slice(0, 6)}–${meta.h1b_through.slice(4, 6)}` : '';
   filings = rows.map((r) => {
     const fund = r.kind === 'Fund';
     const company = readable(r.company);
@@ -516,13 +595,28 @@ async function main() {
     const contact = people.length ? `${people[0].name} (${people[0].role.slice(0, 40)})` : '';
     const industry = r.industry.replace(/^Other (?=\S)/, '');   // "Other Technology" reads better as "Technology"
     const place = titleCase(r.city) + (r.state ? ', ' + placeName(r.state) : '');
+    const x = (!fund && byCik.get(r.cik)) || {};
+    const amount = fund ? (r.offering_amt === '' ? null : Number(r.offering_amt)) : (Number(r.amount_sold) || 0);
+    const investors = r.investors === '' ? null : Number(r.investors);
+    const pastRaises = Number(r.past_raises) || 0;
+    // Not a startup round: a listed company, or a big first-time raise spread over hundreds of holders
+    // (typical of a carve-out, recapitalization or employee equity plan)
+    const established = fund ? '' : x.ticker ? `Public company (${x.ticker})`
+      : amount >= 1e8 && pastRaises === 0 && investors >= 250 ? 'Likely corporate deal' : '';
+    // $100M+ with a single person named is almost always a placeholder or junk filing
+    // so is one person holding both the CEO and CFO jobs on a $100M+ raise
+    const flag = r.flag || (fund || amount < 1e8 ? ''
+      : people.length <= 1 ? 'One person on a $100M+ filing'
+      : people.some((p) => /\b(ceo|chief executive)/i.test(p.role) && /\b(cfo|chief financial)/i.test(p.role)) ? 'Same person is CEO and CFO on a $100M+ filing' : '');
     return {
-      ...r, company, contact, industry, place, people,
-      investors: r.investors === '' ? null : Number(r.investors),
+      ...r, company, contact, industry, place, people, flag, established,
+      h1b: x.h1b_lcas ? { lcas: Number(x.h1b_lcas), employer: x.h1b_employer, match: x.h1b_match,
+        years: x.h1b_by_year.split(';').map((y) => y.split(':').map(Number)) } : null,
+      investors,
       total_raised: r.total_raised === '' ? null : Number(r.total_raised),
       // Companies: amount sold. Funds: target size, since new funds usually report $0 sold.
-      amount: fund ? (r.offering_amt === '' ? null : Number(r.offering_amt)) : (Number(r.amount_sold) || 0),
-      past_raises: Number(r.past_raises) || 0,
+      amount,
+      past_raises: pastRaises,
       fund_no: r.fund_no === '' ? null : Number(r.fund_no),
       search: [company, r.city, industry, ...people.map((p) => p.name)].join(' ').toLowerCase(),
       // DuckDuckGo's "\" prefix jumps straight to the top result, usually the company's homepage

@@ -1,1 +1,2 @@
 duckdb>=1.1
+python-calamine>=0.2
