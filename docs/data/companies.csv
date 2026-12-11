@@ -1,4 +1,22 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
+1690616,,1,2024:1,"ONFLEET, INC. (CA)",name and state
+1113260,OTC: RDUFF,,,,
+1987189,Nasdaq: SLGB,,,,
+1277902,Nasdaq: MVBF,,,,
+1832161,OTC: VIPZ,,,,
+2074745,OTC: VIRMF,,,,
+2095109,,1,2026:1,"MODAL MOTORS, INC. (MI)",name and state
+2034520,Nasdaq: GIBO,,,,
+1832917,,1,2024:1,Phlow Corporation (VA),name and state
+1534866,,1,2024:1,Boston Trust Walden Company (MA),name and state
+1746125,,1,2024:1,"MedRhythms, Inc. (ME)",name and state
+1918153,,2,2025:1;2026:1,Linus Biotechnology Inc. (NJ),name and state
+2081415,,9,2025:1;2026:8,"Campfire Software, Inc. (CA)",name and state
+1980743,,1,2025:1,"Birdstop, Inc. (MI)",name and state
+1983334,,1,2026:1,Prosper Tech Inc. (NY),name and state
+2016049,,4,2024:1;2025:2;2026:1,"RapidFire AI, Inc. (CA)",name and state
+2033975,,56,2026:56,Superhuman Platform Inc. (CA),name and state
+2071743,,1,2026:1,"Parnassus Labs, Inc. (CA)",name and state
 1958777,Nasdaq: FBLG,,,,
 1696563,,1,2025:1,Jana Care Inc. (MA),name and state
 1732150,,2,2025:1;2026:1,Vektor Medical Inc. (CA),name and state
@@ -161,7 +179,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1546296,Nasdaq: IPDN,5,2024:2;2025:1;2026:2,"Professional Diversity Network, Inc. (IL)",name and state
 1717731,,109,2024:9;2025:49;2026:51,"Commure, Inc. (CA)",name and state
 2033770,Nasdaq: DAIC,,,,
-2095109,,1,2026:1,"MODAL MOTORS, INC. (MI)",name and state
 1599532,,1,2025:1,Geophysical Technology Inc. (TX),name and state
 1797256,,4,2024:1;2025:1;2026:2,"BigHat Biosciences, Inc. (CA)",name and state
 1357971,Nasdaq: ESOA,,,,
@@ -217,7 +234,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 2007846,Nasdaq: JLHL,,,,
 1515964,NYSE: GORO,,,,
 1548664,,1,2025:1,"White Eagle Sonic Technologies, Inc. (CA)",name and state
-1746125,,1,2024:1,"MedRhythms, Inc. (ME)",name and state
 1790232,,1,2026:1,"Defendify, Inc. (ME)",name and state
 2020273,,3,2024:2;2026:1,"Agriculture Scout AI, Inc (CA)",name and state
 1319161,Nasdaq: WMG,12,2024:7;2025:2;2026:3,Warner Music Group Corp. (NY),name and state
@@ -286,7 +302,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1816133,OTC: FRECF,,,,
 1852354,OTC: ARLSF,,,,
 2024864,,11,2024:2;2025:1;2026:8,Exa Labs Inc. (CA),name and state
-2033975,,56,2026:56,Superhuman Platform Inc. (CA),name and state
 2157283,,1,2026:1,Astramir Inc (NV),name and state
 1938570,,1,2026:1,"Blue Laser Fusion, Inc. (CA)",name and state
 2012096,Nasdaq: PMAX,,,,
@@ -346,7 +361,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 2064419,,1,2025:1,Shiftmate Corp. (MI),name and state
 2072307,,1,2026:1,"CleanBotix, Inc. (MI)",name and state
 1671502,Nasdaq: QNRX,,,,
-1113260,OTC: RDUFF,,,,
 1893645,Nasdaq: PLRZ,,,,
 1536196,NYSE: CANF,,,,
 1598981,Nasdaq: SKYX,,,,
@@ -360,7 +374,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1997038,Nasdaq: IAM,1,2026:1,"Iambic Therapeutics, Inc. (CA)",name and state
 2000910,,1,2024:1,Handraise Inc (TX),name and state
 2019351,,6,2025:3;2026:3,"Celero Communications, Inc. (CA)",name and state
-2074745,OTC: VIRMF,,,,
 2154152,,2,2026:2,"DeepMorph.ai, Inc. (CA)",name and state
 1901939,,2,2024:1;2025:1,"CorePower Magnetics, Inc. (PA)",name and state
 1727255,OTC: COBA,,,,
@@ -500,7 +513,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1530888,,54,2024:16;2025:20;2026:18,"Sila Nanotechnologies, Inc. (CA)",name and state
 2004792,,1,2025:1,"Ratio Therapeutics, Inc. (MA)",name and state
 1488336,,3,2025:1;2026:2,"Nanoramic, Inc. (MA)",name and state
-2034520,Nasdaq: GIBO,,,,
 1648636,OTC: DUNXF,,,,
 1824320,,5,2025:2;2026:3,"ThreatLocker, Inc. (FL)",name and state
 1880160,,1,2025:1,"Notabene, Inc. (NY)",name and state
@@ -822,7 +834,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1854092,,6,2024:2;2025:4,DasiSimulations LLC (OH),name and state
 1989361,,3,2026:3,"KonstructIQ, Inc. (CA)",name and state
 1997227,,1,2026:1,"Sufficiently Advanced, Inc. (CA)",name only (Form D gives a Delaware address)
-2071743,,1,2026:1,"Parnassus Labs, Inc. (CA)",name and state
 2132293,,2,2025:1;2026:1,NIRA Innovations Inc. (NH),name and state
 1759495,,3,2024:1;2025:2,"LiquidX, Inc. (NY)",name and state
 1999250,,42,2024:10;2025:8;2026:24,"Finzly, Inc. (NC)",name and state
@@ -1340,7 +1351,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1867487,,1,2026:1,"Cord Technologies, Inc. (CA)",name and state
 1940601,,1,2025:1,Cura Os Inc. (LA),name and state
 1997858,,1,2026:1,Zeno Moto Corporation (MT),name and state
-1534866,,1,2024:1,Boston Trust Walden Company (MA),name and state
 1715444,,3,2024:2;2026:1,DeGirum Corp. (CA),name and state
 1887184,,3,2025:2;2026:1,Prisidio Inc. (FL),name and state
 1973969,,1,2026:1,Nixtla INC (CA),name and state
@@ -1355,37 +1365,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1681152,,8,2024:4;2025:4,"Nomad Health, Inc. (NY)",name and state
 1892490,,2,2025:2,UncommonX Inc. (IL),name and state
 2020003,,2,2026:2,Aqueduct Software Inc. (CA),name and state
-1163370,Nasdaq: NRIM,,,,
-1761021,,1,2025:1,"VALUENEX, Inc. (CA)",name and state
-1800731,,1,2026:1,"Ringmaster Technologies, Inc. (FL)",name and state
-1884122,OTC: VCUFF,,,,
-2006359,,1,2025:1,"Inngest, Inc. (MI)",name and state
-810332,Nasdaq: RJET,,,,
-2099108,,1,2024:1,Mountain View Hospital (ID),name and state
-1661059,Nasdaq: NXTC,,,,
-1191832,OTC: KNGRF,,,,
-1839970,Nasdaq: BLSM,1,2026:1,"BlossomHill Therapeutics, Inc. (CA)",name and state
-1660334,Nasdaq: VRCA,,,,
-1777319,Nasdaq: CISO,,,,
-1853868,Nasdaq: FRVO,6,2025:1;2026:5,Fervo Energy Company (TX),name and state
-2003910,,7,2026:7,Bobyard Inc (CA),name and state
-1861479,OTC: TRGXF,,,,
-2098632,,1,2026:1,"SonarSource US, Inc. (TX)",name and state
-1873301,,3,2024:2;2026:1,Lightship Energy Inc. (CO),name and state
-1059689,OTC: NALG,,,,
-1688873,,224,2024:58;2025:79;2026:87,"Verkada, Inc (CA)",name and state
-1420049,OTC: COPAF,,,,
-1923622,OTC: PGIM,,,,
-2053154,,1,2026:1,Drink Recess Inc. (NY),name and state
-2099126,,1,2024:1,OneHop Inc (CA),name and state
-2100117,,5,2025:1;2026:4,"Edison Scientific, Inc. (CA)",name and state
-2086224,,1,2026:1,"Glia AI, Inc. (MA)",name and state
-711034,OTC: THMG,,,,
-883241,Nasdaq: SNPS,602,2024:216;2025:177;2026:209,"Synopsys, Inc. (CA)",name and state
-1714729,,2,2024:2,"Armonica Technologies, Inc (NM)",name and state
-1819029,,2,2024:2,"CohesionIB, Inc. (IL)",name and state
-1549145,OTC: BIOF,,,,
-1701598,,5,2024:2;2026:3,"Opentrons Labworks, Inc. (NY)",name and state
-1754583,,1,2024:1,"Camp NYC, Inc. (NY)",name and state
-1557376,OTC: ZEOX,,,,
-1792941,OTC: GNVR,,,,
