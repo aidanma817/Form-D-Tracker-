@@ -377,6 +377,18 @@ function render() {
   const DAYS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
   $('badge-range').textContent = browse ? 'Last 12 months' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
   drawFilterCount();
+  if (partial && needsYear()) {
+    // Only the last month is loaded so far: wait for the rest instead of showing short counts
+    for (const id of ['tablewrap', 'phonewrap', 'ptablewrap', 'pcards', 'map-teaser']) $(id).hidden = true;
+    $('bwrap').classList.add('hidden'); $('bwrap').classList.remove('flex');
+    drawEmpty(false, {}); $('more').hidden = true; $('reset-btn').classList.add('hidden');
+    $('results-summary').textContent = '';
+    $('load-progress').hidden = false;
+    $('load-progress').textContent ||= 'Loading the rest of the year…';
+    saveUrl();
+    return;
+  }
+  $('load-progress').hidden = true;
   drawTeaser();
   if (browse) {
     $('results-summary').textContent = '';
@@ -518,7 +530,7 @@ function mapGroups(rows, key) {
 // Companies tab: one line pointing at the map, with the top job markets under the current search, location and sector
 function drawTeaser() {
   const el = $('map-teaser');
-  if (state.view !== 'companies' || !markets.size) { el.hidden = true; return; }
+  if (state.view !== 'companies' || !markets.size || partial) { el.hidden = true; return; }
   const top = mapGroups(mapRows(), (r) => r.metro).sort((a, b) => b.companies - a.companies).slice(0, 3);
   el.hidden = !top.length;
   if (!top.length) return;
@@ -793,10 +805,39 @@ function wire() {
 }
 
 // ---------- load ----------
-async function main() {
-  const [rows, meta, extra, places] = await Promise.all([d3.csv('data/filings.csv'), d3.json('data/meta.json'),
-    d3.csv('data/companies.csv').catch(() => []),    // optional: tickers and H-1B history (pipeline/enrich.py)
-    d3.csv('data/places.csv').catch(() => [])]);     // optional: city -> job market and map position (pipeline/geo.py)
+// The filings file is several MB: read it in chunks so the page can say how far along it is
+async function loadFilings() {
+  const res = await fetch('data/filings.csv');
+  if (!res.ok) throw new Error(`data/filings.csv: HTTP ${res.status}`);
+  if (!res.body || !res.body.getReader) return d3.csvParse(await res.text());
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    $('load-progress').textContent = `Loading the last 12 months of Form D filings… ${(got / 1e6).toFixed(1)} MB`;
+  }
+  $('load-progress').textContent = 'Sorting filings…';
+  const all = new Uint8Array(got); let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.length; }
+  return d3.csvParse(new TextDecoder().decode(all));
+}
+
+// Before the data arrives, show the tab and controls a shared link asks for, so nothing jumps when it loads
+function preload() {
+  loadUrl();
+  document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
+  $('view-hint').textContent = HINTS[state.view];
+  $('f-q').value = state.q;
+  if (!state.from && !state.to) $('f-days').value = state.days;
+  if (state.min != null) $('f-min').value = state.min; else if (state.view !== 'companies') $('f-min').value = '0';
+  $('f-startup').checked = state.startup;
+  $('badge-range').textContent = state.view === 'browse' ? 'Last 12 months' : { 7: 'Last 7 days', 90: 'Last 90 days', 365: 'Last 12 months' }[state.days] || 'Last 30 days';
+}
+
+// Turn the CSV rows into the records the page uses; runs again when the full year replaces the recent file
+function ingest(rows, meta, extra, places) {
   const byCik = new Map(extra.map((x) => [x.cik, x]));
   const byCity = new Map(places.map((p) => [p.city + '|' + p.state, p]));
   h1bYears = meta.h1b_from ? `${meta.h1b_from.slice(0, 6)}–${meta.h1b_through.slice(4, 6)}` : '';
@@ -845,7 +886,8 @@ async function main() {
   const built = new Date(meta.built_at);
   $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(built) +
     (d3.timeFormat('%Y-%m-%d')(built) > latest ? ' · filings through ' + d3.utcFormat('%b %-d')(new Date(latest + 'T00:00:00Z')) : '');
-  for (const s of SECTORS) $('f-sector').add(new Option(s, s));
+  if ($('f-sector').options.length === 1) for (const s of SECTORS) $('f-sector').add(new Option(s, s));
+  $('f-state').length = 1; $('f-state').querySelectorAll('optgroup').forEach((g) => g.remove());
   // US states first by count, then other countries
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
   for (const [s, n] of byState.filter(([s]) => !PLACES[s])) $('f-state').add(new Option(`${s} (${count(n)})`, s));
@@ -855,11 +897,38 @@ async function main() {
     for (const [s, n] of abroad) g.appendChild(new Option(`${PLACES[s]} (${count(n)})`, s));
     $('f-state').appendChild(g);
   }
-  loadUrl();
-  wire();
-  wireMap();
-  drawStats();
-  render();
+  $('f-state').value = state.state;
 }
 
-main().catch((e) => { $('results-summary').textContent = 'Couldn’t load the data: ' + e.message; });
+// The page first loads data/recent.csv (the last month, a small file) and shows it, then the full year in the background.
+// A view that needs more than the last 30 days waits for the full year.
+let partial = false;
+const needsYear = () => state.view === 'browse' || !!(state.from || state.to) || Number(state.days) > 30;
+
+async function main() {
+  preload();
+  const [meta, extra, places] = await Promise.all([d3.json('data/meta.json'),
+    d3.csv('data/companies.csv').catch(() => []),    // optional: tickers and H-1B history (pipeline/enrich.py)
+    d3.csv('data/places.csv').catch(() => [])]);     // optional: city -> job market and map position (pipeline/geo.py)
+  let full = null;
+  if (!needsYear()) {
+    const recent = await d3.csv('data/recent.csv').catch(() => null);
+    if (recent && recent.length) {
+      ingest(recent, meta, extra, places); partial = true;
+      full = loadFilings();   // start the big file now; the page is usable meanwhile
+      $('load-progress').hidden = true;
+      wire(); wireMap(); drawStats(); render();
+      ingest(await full, meta, extra, places); partial = false;
+      drawStats(); render();
+      return;
+    }
+  }
+  ingest(await loadFilings(), meta, extra, places);
+  $('load-progress').hidden = true;
+  wire(); wireMap(); drawStats(); render();
+}
+
+main().catch((e) => {
+  $('load-progress').textContent = 'Couldn’t load the data (' + e.message + '). Refresh the page to try again.';
+  document.querySelectorAll('.fd-skel-row, .fd-skel-card').forEach((el) => el.remove());
+});
