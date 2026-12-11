@@ -26,6 +26,7 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 | Prior raises, total raised since 2019 | Earlier Form Ds from the same SEC CIK | Real, but only back to 2019 and only what was filed on Form D |
 | **Stage (est.)**: Seed / Early / Growth / Late | Total raised since 2019 (this raise included): under $5M, $5M–$40M, $40M–$250M, $250M+ | **Estimate.** Form D never says Series A, B or C. A company that raised before 2019 or raised debt looks later than it is. |
 | **H-1B: N** | US Dept of Labor H-1B disclosure data (see below) | Real records, **matched by name**, so some are missed |
+| **Hiring: N roles** | The company's public Greenhouse, Lever or Ashby job board (see below) | Real job posts, but the board is **guessed from the company name**, so some are missed |
 | Public company | SEC list of companies with a stock ticker | Real |
 | Likely corporate deal | $100M+, no earlier Form D since 2019, 250+ investors (carve-outs, recaps, employee equity plans) | Rule of thumb |
 
@@ -37,6 +38,14 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 - **Size**: the DOL files are 50–150 MB each, so `pipeline/fetch_h1b.py` keeps only per-employer counts (`data/h1b/employers.csv`, ~10 MB) and the list of quarters it has (`data/h1b/quarters.txt`). The daily refresh downloads nothing until the DOL posts a new quarter. The site loads a small extra file, `docs/data/companies.csv` (~50 KB), so the main data file doesn't grow.
 - Funds are not matched (fund vehicles don't employ people; their management companies have different names).
 
+### Hiring now: method and limits
+- **Data**: Greenhouse, Lever and Ashby all publish each company's job board through a free, public API. Most venture-backed startups use one of the three.
+- **Matching**: Form D has no website, so `pipeline/fetch_jobs.py` guesses the board's name from the company name (`Stoke Space Technologies, Inc.` -> `stokespacetechnologies`, `stoke-space-technologies`, then `stokespace`). A board only counts if Greenhouse lists the same company name, or one of its jobs is in the company's city or state, or the guess used the company's full name and that name has two or more words. When the board name is an everyday word (`verve`, `relay`, `koch`), it also needs a job in the company's city or state, and a guess that dropped a word like Health or Robotics and left an everyday word (`Latitude Health` -> `latitude`, which is Latitude AI) doesn't count. This drops lookalikes such as the `persona` board, which belongs to a different company than Persona AI in Houston.
+- **Coverage**: strict on purpose, so most companies show no badge. On the first run it matched about 1 in 4 startups that raised $20M+ in the last 90 days, 1 in 10 at $5M–$20M, and few smaller ones (many seed companies haven't set up a job board).
+- **"Entry-level or intern"** counts titles with words like intern, new grad, junior, early career, apprentice or university.
+- **"No job board found" is not "not hiring"**: the company may use another job site (Workday, Rippling, its own page), post only on LinkedIn, or not have posted yet.
+- **Refresh**: results are cached in `data/jobs/boards.csv`. Each morning the refresh re-reads every board it found, and re-tries companies with no board weekly while their raise is under 4 months old (then monthly). The site loads `docs/data/jobs.csv`.
+
 ## How it works
 1. `pipeline/fetch_quarterly.py` downloads the SEC's quarterly [Form D data sets](https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets).
 2. `pipeline/fetch_history.py` keeps a slim list of every new Form D since 2019 (`data/history/`), used for "Raised before". It only downloads quarters it doesn't have yet.
@@ -45,8 +54,9 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 5. `pipeline/fetch_h1b.py` adds any new Labor Department H-1B quarter to `data/h1b/` (a few times a year).
 6. `pipeline/enrich.py` writes `docs/data/companies.csv`: stock tickers (from the SEC) and H-1B history per company.
 7. `pipeline/geo.py` writes `docs/data/places.csv`: each US city's job market and map position, from a committed list of US cities (`data/geo/us_cities.csv`). No API calls.
-8. `docs/` is a static site (GitHub Pages) that reads those files.
-9. `.github/workflows/refresh.yml` runs all of this every morning.
+8. `pipeline/fetch_jobs.py` writes `docs/data/jobs.csv`: open roles from each company's Greenhouse, Lever or Ashby job board, when it can match one.
+9. `docs/` is a static site (GitHub Pages) that reads those files.
+10. `.github/workflows/refresh.yml` runs all of this every morning.
 
 ## Run it yourself
 ```
@@ -59,6 +69,7 @@ python pipeline/fetch_h1b.py       # first run downloads 12 quarters (~1 GB, a f
 python pipeline/build.py
 python pipeline/geo.py
 python pipeline/enrich.py
+python pipeline/fetch_jobs.py     # looks up at most 3,000 new companies per run (about 10 minutes)
 python -m http.server -d docs 8000
 ```
 

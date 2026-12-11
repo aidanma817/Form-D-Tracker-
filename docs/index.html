@@ -122,6 +122,9 @@
           <label id="wrap-again" title="Filed an earlier Form D at least 60 days before" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-again" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Raised before
           </label>
+          <label id="wrap-hiring" title="Has open roles on a Greenhouse, Lever or Ashby job board we matched to the company" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-hiring" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Hiring now
+          </label>
           <label id="wrap-visa" title="Certified H-1B applications under this name and state in the DOL data" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-visa" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Has H-1B history
           </label>
@@ -368,6 +371,10 @@
         <dl id="drawer-facts" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs font-body text-body-sm"></dl>
         <p id="drawer-stage" class="font-body text-body-sm text-light-on-surface-variant"></p>
         <p id="drawer-flag" class="hidden font-body text-body-sm text-accent"></p>
+      </div>
+      <div id="drawer-jobs-wrap" class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Open roles</span>
+        <div id="drawer-jobs" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs"></div>
       </div>
       <div id="drawer-visa-wrap" class="flex flex-col gap-gutter-xs">
         <span class="font-label text-label-sm text-light-on-surface-variant">Visa sponsorship history</span>
