@@ -110,7 +110,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1585592,"Gravie, Inc.",found,ashby,gravie,a job is in the company's city or state,23,0,"Director, Claims Operations | VP, Sales - Colorado | Sales Executive - SC, GA | Sales Executive - OR, WA | VP, Sales - Texas",2026-12-11
 1587122,"Heavy Oil Solutions, Inc.",none,,,,,,,2026-12-11
 1587352,"AtScale, Inc.",none,,,,,,,2026-12-11
-1587468,"Databricks, Inc.",found,greenhouse,databricks,Greenhouse board name matches,810,18,Data Science Intern (2027 Start) | PhD GenAI Research Scientist Intern | Product Design Intern (2027 Start) | Product Design New Grad (2027 Start) | Product Management Intern (2027) - Amsterdam,2026-12-11
+1587468,"Databricks, Inc.",found,greenhouse,databricks,Greenhouse board name matches,809,18,Data Science Intern (2027 Start) | PhD GenAI Research Scientist Intern | Product Design Intern (2027 Start) | Product Design New Grad (2027 Start) | Product Management Intern (2027) - Amsterdam,2026-12-11
 1590277,"Ixcela, Inc.",none,,,,,,,2026-12-11
 1591722,"Focus IP, Inc.",none,,,,,,,2026-12-11
 1593879,VWR Capital Corp.,none,,,,,,,2026-12-11
@@ -802,7 +802,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1860560,Benefitbay Inc.,none,,,,,,,2026-12-11
 1860674,"Bluetail, Inc.",none,,,,,,,2026-12-11
 1861219,SCOUT Space Inc.,found,greenhouse,scoutspace,Greenhouse board name matches,10,1,GNC and Astrodynamics Engineering Intern (Summer 2027) | Capture Manager | Director of Engineering | Future Scout Team Members! | Government Partnership Lead,2026-12-11
-1861415,"Stoke Space Technologies, Inc.",found,greenhouse,stokespacetechnologies,board name is the company's full name,65,4,Engine Test Engineer (Level 1 - Early Career) | Summer 2027 Internship - Engineering | Summer 2027 Internship - Operations | Summer 2027 Internship - Software | Assembly Technician - L1/L2,2026-12-11
+1861415,"Stoke Space Technologies, Inc.",found,greenhouse,stokespacetechnologies,board name is the company's full name,64,4,Engine Test Engineer (Level 1 - Early Career) | Summer 2027 Internship - Engineering | Summer 2027 Internship - Operations | Summer 2027 Internship - Software | Assembly Technician - L1/L2,2026-12-11
 1861430,Linq App Inc,found,ashby,linqapp,board name is the company's full name,13,0,General Application | Developer Relations | Member of Technical Staff | Office Manager & Executive Assistant | Senior Product Designer,2026-12-11
 1861491,Curio Wellness Corp,none,,,,,,,2026-12-11
 1861913,"Pomp Beauty, Inc.",none,,,,,,,2026-12-11
@@ -810,7 +810,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1862424,"FOCAL POINT PROCUREMENT SOLUTIONS, INC.",none,,,,,,,2026-12-11
 1863004,9AMHEALTH INC.,none,,,,,,,2026-12-11
 1863131,JMD INC.,none,,,,,,,2026-12-11
-1863211,"Hadrian Automation, Inc.",found,ashby,hadrian-automation,board name is the company's full name,200,3,Software Engineer Intern | Robotics Engineer Intern | Data Science/ Data Engineer Intern | R&D Welding Technician | Quality Systems Engineer,2026-12-11
+1863211,"Hadrian Automation, Inc.",found,ashby,hadrian-automation,board name is the company's full name,199,3,Software Engineer Intern | Robotics Engineer Intern | Data Science/ Data Engineer Intern | R&D Welding Technician | Quality Systems Engineer,2026-12-11
 1863228,"RocketTrader, Inc.",none,,,,,,,2026-12-11
 1863359,"Lumen Energy, Inc.",none,,,,,,,2026-12-11
 1863911,PYURE Co INC.,none,,,,,,,2026-12-11
@@ -1176,7 +1176,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1953948,Plant Path Inc.,none,,,,,,,2026-12-11
 1953995,"Drowsy Digital, Inc.",none,,,,,,,2026-12-11
 1954034,"Ernesta Home, Inc.",none,,,,,,,2026-12-11
-1954117,Tycho AI Inc.,found,ashby,tycho-ai,board name is the company's full name,13,0,Software Engineer | Senior Software Engineer | Autonomy Engineer - Perception | Autonomy Engineer - Motion Planning & Controls | Autonomy Engineer - State Estimation,2026-12-11
+1954117,Tycho AI Inc.,found,ashby,tycho-ai,board name is the company's full name,14,0,Software Engineer | Senior Software Engineer | Autonomy Engineer - Perception | Autonomy Engineer - Motion Planning & Controls | Autonomy Engineer - State Estimation,2026-12-11
 1954485,"Kino Tech, Inc.",none,,,,,,,2026-12-11
 1954759,"Evia Bio, Inc.",none,,,,,,,2026-12-11
 1955031,"Septal Solutions, Inc.",none,,,,,,,2026-12-11
@@ -1260,6 +1260,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1968208,"LineSlip Solutions, Inc.",none,,,,,,,2026-12-11
 1968212,"Fenix Space, Inc.",none,,,,,,,2026-12-11
 1968326,Olyra Foods Inc.,none,,,,,,,2026-12-11
+1968567,"Slot Check, Inc.",none,,,,,,,2026-12-11
 1968625,Q2 Metals Corp.,none,,,,,,,2026-12-11
 1968674,Cerebelly Inc.,none,,,,,,,2026-12-11
 1968731,Fintent Inc,none,,,,,,,2026-12-11
@@ -1301,7 +1302,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 1974016,"SCIENCE LAB 3, INC.",none,,,,,,,2026-12-11
 1974436,"Piermont Brands, Inc.",none,,,,,,,2026-12-11
 1974508,Scout Discoveries Corp.,none,,,,,,,2026-12-11
-1974654,Harvey AI Corp,found,ashby,harvey,a job is in the company's city or state,339,0,"Customer Success Manager, Mid Market, EMEA | Enterprise Customer Success Manager | Legal Product Architect | Account Executive, Enterprise, EMEA | Senior Product Security Engineer",2026-12-11
+1974654,Harvey AI Corp,found,ashby,harvey,a job is in the company's city or state,340,0,"Customer Success Manager, Mid Market, EMEA | Enterprise Customer Success Manager | Legal Product Architect | Account Executive, Enterprise, EMEA | Senior Product Security Engineer",2026-12-11
 1974825,"BRIUS Technologies, Inc.",none,,,,,,,2026-12-11
 1975014,Araceli Biosciences Inc.,none,,,,,,,2026-12-11
 1975192,"Praxis Campus Management Software, Inc.",none,,,,,,,2026-12-11
@@ -1724,7 +1725,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 2031505,"Starling Medical, Inc.",none,,,,,,,2026-12-11
 2031605,Greyridge Exploration Corp,none,,,,,,,2026-12-11
 2031706,BrightAI Corp,found,greenhouse,brightai,Greenhouse board name matches,1,0,Growth Marketing Lead,2026-12-11
-2031944,Tenstorrent Holdings Inc.,found,greenhouse,tenstorrent,a job is in the company's city or state,140,0,Accounting Lead - Cost | Accounting Manager | AI Accelerator Architect | Americas Regional Logistics Manager | APAC Regional Logistics & Trade Operations Manager,2026-12-11
+2031944,Tenstorrent Holdings Inc.,found,greenhouse,tenstorrent,a job is in the company's city or state,139,0,Accounting Lead - Cost | Accounting Manager | AI Accelerator Architect | Americas Regional Logistics Manager | APAC Regional Logistics & Trade Operations Manager,2026-12-11
 2031988,Amlogenyx Inc.,none,,,,,,,2026-12-11
 2032146,"ProvenAir Technologies, Inc.",none,,,,,,,2026-12-11
 2032246,Wave Bye Inc.,none,,,,,,,2026-12-11
@@ -3082,7 +3083,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 2117707,"ZeroRFI, Inc.",none,,,,,,,2026-12-11
 2117781,1406681 B.C. Ltd.,none,,,,,,,2026-12-11
 2117806,"Slate Medicines, Inc.",none,,,,,,,2026-12-11
-2117821,Hark Labs Inc.,found,greenhouse,hark,a job is in the company's city or state,74,0,"Account Executive | Account Executive, Manager | Account Manager | Acoustic Integration Engineer | Agent Behavior Specialist",2026-12-11
+2117821,Hark Labs Inc.,found,greenhouse,hark,a job is in the company's city or state,75,0,"Account Executive | Account Executive, Manager | Account Manager | Acoustic Integration Engineer | Agent Behavior Specialist",2026-12-11
 2117843,"Resilient Events, Inc.",none,,,,,,,2026-12-11
 2117911,"CavilinQ, Inc.",none,,,,,,,2026-12-11
 2117942,Taasnet Inc.,none,,,,,,,2026-12-11
@@ -5166,6 +5167,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,titles,checked
 2159946,"Visaic, Inc.",none,,,,,,,2026-12-11
 2159947,Bullfrog Gold Corp,none,,,,,,,2026-12-11
 2159952,TailorAccess Inc.,none,,,,,,,2026-12-11
+2159956,HERISSON INC.,none,,,,,,,2026-12-11
 2159963,Prime Delta Corp.,none,,,,,,,2026-12-11
 2159979,Mavria Inc,found,ashby,mavria,a job is in the company's city or state,16,0,Network Architecture Engineer | Member of Legal Staff (Senior) | Office Manager & Executive Assistant | Commissioning Manager | Electrical Engineer,2026-12-11
 2159983,Vimy Pharmaceuticals Inc.,none,,,,,,,2026-12-11
