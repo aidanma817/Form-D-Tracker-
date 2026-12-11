@@ -251,6 +251,11 @@
                   <svg id="map-svg" viewBox="0 0 975 610" role="img" aria-labelledby="map-title map-summary"></svg>
                   <div id="map-legend" class="map-legend"></div>
                   <div id="map-tip" class="map-tip" hidden></div>
+                  <div class="map-zoom" role="group" aria-label="Zoom the map">
+                    <button type="button" id="map-zoom-in" class="fd-btn-sm" aria-label="Zoom in" title="Zoom in (or pinch, or Ctrl + scroll)"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span></button>
+                    <button type="button" id="map-zoom-out" class="fd-btn-sm" aria-label="Zoom out" title="Zoom out"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span></button>
+                    <button type="button" id="map-zoom-reset" class="fd-btn-sm" aria-label="Show the whole map" title="Show the whole map" hidden><span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out_map</span></button>
+                  </div>
                 </div>
                 <div class="flex flex-col gap-gutter-xs">
                   <h3 id="map-top-title" class="font-label text-label-sm text-light-on-surface-variant">Top job markets</h3>
