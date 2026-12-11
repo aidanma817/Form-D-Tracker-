@@ -10,6 +10,12 @@ add its counts to data/h1b/employers.csv (a few MB, committed) and note the quar
 data/h1b/quarters.txt. Later runs only download quarters that are not listed there,
 so the daily refresh does nothing until the DOL posts a new quarter (four times a year).
 
+It also keeps, per employer, its most common H-1B job titles and their average offered
+wage (data/h1b/titles.csv), so the site can say "Software Engineer, ~$165k" rather than
+just a count. Only the top 3 titles per employer are kept, to keep the file small, so a
+title's count can run a little low after several quarters are merged. If titles.csv is
+missing (first run after this was added), every quarter is read again for titles only.
+
 Needs: pip install python-calamine (fast .xlsx reader)
 """
 import csv
@@ -28,6 +34,10 @@ PAGE = "https://www.dol.gov/agencies/eta/foreign-labor/performance"
 OUT_DIR = "data/h1b"
 OUT = os.path.join(OUT_DIR, "employers.csv")
 DONE = os.path.join(OUT_DIR, "quarters.txt")
+TITLES = os.path.join(OUT_DIR, "titles.csv")
+TOP_TITLES = 3
+# Offered wage -> per year, by the unit the LCA gives it in
+PER_YEAR = {"Year": 1, "Hour": 2080, "Month": 12, "Week": 52, "Bi-Weekly": 26}
 YEARS = int(os.environ.get("H1B_YEARS", "3"))
 # The DOL site rejects bare browser-like user agents; say who we are instead
 UA = os.environ.get("H1B_USER_AGENT", "form-d-tracker (open-source project; github.com/aidanma817/Form-D-Tracker-)")
@@ -58,6 +68,7 @@ def summarize(xlsx):
     head = next(rows)
     col = {name: i for i, name in enumerate(head)}
     counts, names = Counter(), defaultdict(Counter)
+    titles, wages = Counter(), defaultdict(lambda: [0.0, 0])   # (norm, state, title) -> count / [wage sum, n]
     for r in rows:
         if r[col["VISA_CLASS"]] != "H-1B" or not str(r[col["CASE_STATUS"]]).startswith("Certified"):
             continue
@@ -67,7 +78,44 @@ def summarize(xlsx):
             continue
         counts[key] += 1
         names[key][name] += 1
-    return counts, names
+        title = " ".join(str(r[col["JOB_TITLE"]] or "").split()).title()[:80]
+        if title:
+            tkey = key + (title,)
+            titles[tkey] += 1
+            try:
+                wage = float(str(r[col["WAGE_RATE_OF_PAY_FROM"]]).replace(",", "").replace("$", "")) * PER_YEAR[str(r[col["WAGE_UNIT_OF_PAY"]]).strip()]
+                if 20_000 <= wage <= 2_000_000:   # drop typos ($0, $1, hourly rates typed as yearly)
+                    wages[tkey][0] += wage
+                    wages[tkey][1] += 1
+            except (KeyError, ValueError):
+                pass
+    return counts, names, titles, wages
+
+
+def load_titles(first_fy):
+    t, w = Counter(), defaultdict(lambda: [0.0, 0])
+    if os.path.exists(TITLES):
+        with open(TITLES, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                k = (r["norm"], r["state"], r["title"])
+                t[k] += int(r["lcas"])
+                w[k][0] += float(r["wage_sum"] or 0)
+                w[k][1] += int(r["wage_n"] or 0)
+    return t, w
+
+
+def save_titles(t, w):
+    """Keep each employer's top titles only."""
+    by_emp = defaultdict(list)
+    for (norm, state, title), n in t.items():
+        by_emp[(norm, state)].append((n, title))
+    with open(TITLES, "w", newline="", encoding="utf-8") as f:
+        out = csv.writer(f)
+        out.writerow(["norm", "state", "title", "lcas", "wage_sum", "wage_n"])
+        for (norm, state), items in sorted(by_emp.items()):
+            for n, title in sorted(items, key=lambda x: (-x[0], x[1]))[:TOP_TITLES]:
+                s, m = w[(norm, state, title)]
+                out.writerow([norm, state, title, n, round(s), m])
 
 
 def main():
@@ -92,13 +140,30 @@ def main():
                     names[(r["norm"], r["state"], r["fy"])] = r["name"]
     done = {q for q in done if int(q[2:6]) >= first_fy}
     todo = [q for q in wanted if q not in done]
+    titles_only = [] if os.path.exists(TITLES) else [q for q in wanted if q in done]
+    t_table, t_wages = load_titles(first_fy)
+    for q in titles_only:   # one-time backfill of job titles for quarters we already counted
+        print(f"{q}: downloading {links[q]} (job titles only)")
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, titles, wages = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+        for k, n in titles.items():
+            t_table[k] += n
+            t_wages[k][0] += wages[k][0]
+            t_wages[k][1] += wages[k][1]
+    if titles_only:
+        os.makedirs(OUT_DIR, exist_ok=True)
+        save_titles(t_table, t_wages)
     if not todo:
         print(f"H-1B data up to date ({', '.join(wanted)})")
         return
     for q in todo:
         print(f"{q}: downloading {links[q]}")
         with tempfile.TemporaryDirectory() as tmp:
-            counts, raw = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+            counts, raw, titles, wages = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+        for k, n in titles.items():
+            t_table[k] += n
+            t_wages[k][0] += wages[k][0]
+            t_wages[k][1] += wages[k][1]
         fy = q[2:6]
         for (norm, state), n in counts.items():
             table[(norm, state, fy)] += n
@@ -112,6 +177,7 @@ def main():
         w.writerow(["norm", "state", "fy", "lcas", "name"])
         for (norm, state, fy), n in sorted(table.items()):
             w.writerow([norm, state, fy, n, names[(norm, state, fy)]])
+    save_titles(t_table, t_wages)
     with open(DONE, "w") as f:
         f.write("\n".join(sorted(done)) + "\n")
     print(f"Wrote {OUT}: {len(table):,} rows, quarters {sorted(done)[0]} to {sorted(done)[-1]}")

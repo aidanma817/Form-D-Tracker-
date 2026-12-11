@@ -1,7 +1,7 @@
 // Form D Tracker: loads docs/data/filings.csv once, then filters, sorts and draws in the browser.
 // Plain JavaScript; d3 is only used for CSV parsing and number/date formats. Styling is Tailwind classes.
 
-const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy', 'Manufacturing', 'Business Services', 'Retail & restaurants',
+const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy & climate', 'Oil, gas & mining', 'Manufacturing', 'Business Services', 'Retail & restaurants',
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
   companies: 'Startups only by default (public companies and corporate deals hidden), one row per company. Click a row for the named contact and past raises.',
@@ -25,6 +25,16 @@ let jobsByCik = new Map();   // company CIK -> its public job board (pipeline/fe
 let h1bYears = '';   // e.g. "FY2024–26", the fiscal years the H-1B counts cover
 let markets = new Map();  // job market name -> [lon, lat], from data/places.csv
 let usMap = null;         // state shapes (data/us-states.json), loaded the first time the map is drawn
+// Search: every word typed must start a word in the name, city, industry or a person's name,
+// so "ai" finds "Harvey AI" but not "Mountain View", and "robot" still finds "Robotics"
+function matcher(q) {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return () => true;
+  // Two letters or fewer ("ai", "ar") must be a whole word, or "ai" would also find Aikido
+  const res = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (w.length <= 2 ? '(?![a-z0-9])' : '')));
+  return (r) => res.every((re) => re.test(r.search));
+}
+
 // ---------- Saved companies and "new since your last visit" ----------
 // Both live in this browser's localStorage: no account, and nothing leaves the reader's device.
 const store = {
@@ -50,7 +60,8 @@ function noteVisit() {
 // Saved view: each saved company or fund at its latest filing, any date; only the search applies
 function savedRows() {
   const q = state.q.trim().toLowerCase(), byCik = new Map();
-  for (const r of filings) if (saved[r.cik] && (!q || r.search.includes(q))) {
+  const hit = matcher(q);
+  for (const r of filings) if (saved[r.cik] && hit(r)) {
     const b = byCik.get(r.cik);
     if (!b || r.filed > b.filed) byCik.set(r.cik, { ...r, vehicles: 1 });
   }
@@ -95,7 +106,7 @@ function filterRows(view, perCompany = true) {
   const min = state.min != null ? Number(state.min) : (view === 'companies' ? 1e6 : 0);
   const noise = state.noise || view === 'all';
   const okFlag = (r) => !r.flag || (view === 'funds' && r.flag === 'Parallel vehicle');
-  const q = state.q.trim().toLowerCase();
+  const hit = matcher(state.q);
   const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - Number(state.days) * 864e5).toISOString().slice(0, 10);
   const inDates = state.from || state.to
     ? (r) => (!state.from || r.filed >= state.from) && (!state.to || r.filed <= state.to)
@@ -114,7 +125,7 @@ function filterRows(view, perCompany = true) {
     (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
     (!state.state || r.state === state.state) &&
     (!state.metro || r.metro === state.metro) &&
-    (!q || r.search.includes(q)))
+    hit(r))
     .map((r) => ({ ...r, vehicles: 1 }));
   if (view !== 'funds') {
     // Two new Form Ds from one company on the same day are one raise: add the amounts up
@@ -206,8 +217,13 @@ function stageOf(r) {
     why: `Estimate, not the actual round: ${money(total)} reported raised on Form Ds since 2019 across ${nth} ${nth === 1 ? 'raise' : 'raises'} (${s.about}). Form D does not say Series A, B, etc.` };
 }
 const tag = (cls, text, title = '') => `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm ${cls} font-label text-label-sm whitespace-nowrap"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
-const h1bTag = (r) => r.h1b ? tag('bg-light-primary-container text-light-on-primary', `H-1B: ${count(r.h1b.lcas)}`,
-  `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}`) : '';
+// H-1B tiers: 1-2 filings in three years is often one person (a founder), so it gets a lighter, outlined tag
+const h1bTier = (n) => n >= 10 ? 'frequent' : n >= 3 ? 'some' : 'few';
+const h1bTag = (r) => r.h1b ? tag(h1bTier(r.h1b.lcas) === 'few' ? 'border border-light-outline-variant text-light-primary' : 'bg-light-primary-container text-light-on-primary',
+  `H-1B: ${count(r.h1b.lcas)}`,
+  `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}` +
+  (h1bTier(r.h1b.lcas) === 'few' ? '. Only 1-2 in three years, which can be a single hire.' : '')) : '';
+const money0 = (n) => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : '$' + Math.round(n / 1e3) + 'k';
 const stageTag = (r) => {
   if (r.kind !== 'Company') return '';
   if (r.established) return tag('bg-light-surface-container text-light-on-surface-variant', r.established, 'Not a startup round');
@@ -232,7 +248,11 @@ function jobsHtml(r) {
     <span class="font-body text-body-sm text-light-on-surface-variant">Checked ${esc(fmtDate(j.checked))}. We found this board by guessing from the company name and kept it because ${esc(HOW[j.how] || j.how)}, so check it's the right company.</span>`;
 }
 
-const badge = (r) => newTag(r) + kindBadge(r);
+// Show our sector where it says more than the Form D box ("Aerospace & defense" rather than "Technology" for Stoke Space)
+const label = (r) => ['Aerospace & defense', 'Energy & climate', 'Oil, gas & mining'].includes(r.sector) ? r.sector : r.industry;
+const checkTag = (r) => r.check ? tag('bg-light-error-container text-light-on-error-container', 'Check: first filing $100M+',
+  'This company has no earlier Form D since 2019 and reports $100M+ on its first one. That can be a real large round, or a typo on the filing: check the SEC form.') : '';
+const badge = (r) => newTag(r) + kindBadge(r) + checkTag(r);
 function kindBadge(r) {
   if (r.kind === 'Fund') {
     const bits = [];
@@ -277,7 +297,7 @@ function drawEmpty(empty, lists) {
   // A search with no hits is usually a typo or a name spelled differently: offer to clear it first
   const q = state.q.trim();
   $('empty-title').textContent = q ? `Nothing matches “${q}”` : 'No Form D filings match those filters';
-  $('empty-text').textContent = q ? 'Check the spelling, try part of the name, or clear the search.' : 'Try widening your location, sector, date or amount.';
+  $('empty-text').textContent = q ? 'Search matches the start of words in company names, cities, industries and people\'s names. It can\'t search what a company does, because Form D has no description. Check the spelling or try a shorter word.' : 'Try widening your location, sector, date or amount.';
   $('empty-clear-btn').hidden = !q;
   $('empty-year-btn').hidden = state.days === '365' || !!(state.from || state.to);
   // A search like "Khosla" can match nothing here but plenty in another tab: offer to jump there
@@ -331,7 +351,7 @@ function drawList(rows) {
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex items-center gap-gutter-sm flex-wrap"><span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>${badge(r)}${flagTag(r)}</div></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
         <span class="font-body text-body-md text-light-on-surface">${esc(r.place)}</span>
-        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(r.kind === 'Fund' ? (r.fund_type || 'Fund') : r.industry)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(r.kind === 'Fund' ? (r.fund_type || 'Fund') : label(r))}</span>
       </div></td>
       <td class="px-gutter-md py-gutter-md align-top text-right"><div class="flex flex-col gap-gutter-xs items-end">
         <span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>
@@ -354,7 +374,7 @@ function drawList(rows) {
         <span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>
         <span class="flex flex-col items-end"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>${totalLine(r)}</span>
       </div>
-      <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : r.industry].filter(Boolean).join(' · '))}</span>
+      <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : label(r)].filter(Boolean).join(' · '))}</span>
       ${r.contact ? `<span class="font-body text-body-sm text-light-on-surface">${esc(name)}${role ? ` <span class="text-light-on-surface-variant">· ${esc(role)}</span>` : ''}</span>` : ''}
       <div class="flex flex-wrap items-center gap-gutter-xs">${badge(r)}${flagTag(r)}</div>
       <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">${links(r)}</div>
@@ -376,7 +396,7 @@ function openDrawer(r) {
   drawerOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const fund = r.kind === 'Fund';
   $('drawer-title').textContent = r.company;
-  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : r.industry].filter(Boolean).join(' · ');
+  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : label(r)].filter(Boolean).join(' · ');
   $('drawer-cik').textContent = 'SEC CIK ' + r.cik;
   $('drawer-amount').textContent = amountText(r) + (r.amount == null ? '' : fund ? ' target' : ' sold');
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
@@ -405,14 +425,19 @@ function openDrawer(r) {
   $('drawer-visa').innerHTML = fund ? '' : r.h1b
     ? `<span class="font-title text-title-md text-light-on-surface">Filed ${esc(count(r.h1b.lcas))} certified H-1B ${r.h1b.lcas === 1 ? 'application' : 'applications'} in ${esc(h1bYears)}</span>
        <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">${r.h1b.years.map(([y, n]) => `FY${y}: ${count(n)}`).join(' · ')}</span>
+       <span class="font-body text-body-sm text-light-on-surface">${{ frequent: 'A regular sponsor: 10 or more filings in three years.', some: 'Has sponsored several people (3 to 9 filings in three years).',
+         few: 'Only 1 or 2 filings in three years. That can be a single hire, often a founder or early executive, so it isn\'t proof of a sponsorship program.' }[h1bTier(r.h1b.lcas)]}</span>
+       ${r.h1b.titles.length ? `<span class="font-label text-label-sm text-light-on-surface-variant">Most common job titles (average offered salary)</span>
+       <ul class="list-disc pl-5 font-body text-body-sm text-light-on-surface">${r.h1b.titles.map((t) => `<li>${esc(t.title)} · ${esc(count(t.n))}${t.wage ? ` · ${esc(money0(t.wage))}` : ''}</li>`).join('')}</ul>` : ''}
        <span class="font-body text-body-sm text-light-on-surface-variant">US Dept of Labor records for “${esc(r.h1b.employer)}”, matched by ${esc(r.h1b.match)}. These are labor condition applications, the step before an H-1B petition, so they show the company has sponsored, not how many visas were granted.</span>`
     : `<span class="font-title text-title-md text-light-on-surface">No H-1B record found</span>
        <span class="font-body text-body-sm text-light-on-surface-variant">No certified H-1B applications in ${esc(h1bYears)} under this exact name and state. That is not the same as “doesn’t sponsor”: new companies often have no history yet, and some file under a different legal name.</span>`;
   $('drawer-visa-wrap').hidden = fund;
   $('drawer-jobs-wrap').hidden = fund;
   $('drawer-jobs').innerHTML = fund ? '' : jobsHtml(r);
-  $('drawer-flag').classList.toggle('hidden', !r.flag);
-  $('drawer-flag').textContent = r.flag ? 'Likely noise: ' + r.flag : '';
+  $('drawer-flag').classList.toggle('hidden', !r.flag && !r.check);
+  $('drawer-flag').textContent = r.flag ? 'Likely noise: ' + r.flag
+    : r.check ? 'Check this one: it is the company\'s first Form D since 2019 and it reports $100M+ sold. Big first rounds happen, but so do typos (an extra zero). The SEC form shows what was filed.' : '';
 
   const b = $('drawer-badge');
   b.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-sm font-label text-label-sm ' +
@@ -937,6 +962,7 @@ function loadUrl(search = location.search) {
   const p = new URLSearchParams(search);
   for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? p.get(k) === '1' : p.get(k);
   if (['map', 'trends'].includes(state.view)) state.view = 'browse';   // short links: ?view=map
+  if (state.sector === 'Energy') state.sector = 'Energy & climate';  // links made before Energy was split in two
   if (!['companies', 'funds', 'all', 'people', 'saved', 'browse'].includes(state.view)) state.view = 'companies';
 }
 
@@ -953,6 +979,7 @@ function download() {
         stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
         open_roles: r.jobs ? r.jobs.roles : '', entry_level_roles: r.jobs ? r.jobs.entry : '', job_board: r.jobs ? r.jobs.url : '',
         h1b_lcas: r.h1b ? r.h1b.lcas : '', h1b_years: r.h1b ? h1bYears : '',
+        h1b_top_titles: r.h1b ? r.h1b.titles.map((t) => t.title).join('; ') : '',
         fund_number: r.fund_no ?? '', people: r.people.map((p) => `${p.name} (${p.role})`).join('; '), noise_flag: r.flag || '',
         sec_filing: secUrl(r.cik, r.accession), website_search: r.website_url }));
   const blob = new Blob([d3.csvFormat(out)], { type: 'text/csv' });
@@ -1107,12 +1134,15 @@ function ingest(rows, meta, extra, places) {
     // Job market for the map: '' when the city isn't known or the address is a registered agent's
     const geo = byCity.get(r.city + '|' + r.state);
     if (geo && geo.agent !== '1' && !markets.has(geo.place)) markets.set(geo.place, [+geo.lon, +geo.lat]);
+    // A startup's first Form D on record at $100M+ is real sometimes (a big seed round) and a typo sometimes: say so
+    const check = !fund && !flag && !established && amount >= 1e8 && pastRaises === 0;
     return {
-      ...r, company, contact, industry, place, people, flag, established,
+      ...r, company, contact, industry, place, people, flag, established, check,
       metro: geo && geo.agent !== '1' ? geo.place : '', agent: !!geo && geo.agent === '1',
       jobs: (() => { const j = !fund && jobsByCik.get(r.cik); return j ? { ats: j.ats, url: j.url, roles: Number(j.roles) || 0, entry: Number(j.entry_roles) || 0,
         titles: j.titles ? j.titles.split(' | ') : [], how: j.how, checked: j.checked } : null; })(),
       h1b: x.h1b_lcas ? { lcas: Number(x.h1b_lcas), employer: x.h1b_employer, match: x.h1b_match,
+        titles: x.h1b_titles ? x.h1b_titles.split(';').map((t) => { const [title, n, w] = t.split('~'); return { title, n: Number(n), wage: w ? Number(w) : null }; }) : [],
         years: x.h1b_by_year.split(';').map((y) => y.split(':').map(Number)) } : null,
       investors,
       total_raised: r.total_raised === '' ? null : Number(r.total_raised),
