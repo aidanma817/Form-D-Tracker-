@@ -4,7 +4,7 @@
 const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy & climate', 'Oil, gas & mining', 'Manufacturing', 'Business Services', 'Retail & restaurants',
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
-  companies: 'Startups only by default (public companies and corporate deals hidden), one row per company. Click a row for the named contact and past raises.',
+  companies: 'One row per company, at its latest raise. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
   browse: 'The map shows startups raising $1M+ (likely noise, public companies and corporate deals hidden) and follows every filter above, Date filed included. Click a bubble or a row to see the list.',
@@ -203,7 +203,7 @@ function sorted(rows) {
 const amountText = (r) => r.amount == null ? 'Open-ended' : money(r.amount);
 // Under the amount: running total since 2019, when the company has raised before
 const totalLine = (r) => r.kind === 'Company' && r.total_raised > (r.amount || 0)
-  ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(money(r.total_raised))} total</span>` : '';
+  ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(money(r.total_raised))} since 2019</span>` : '';
 const contactParts = (c) => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(c || ''); return m ? [m[1], m[2]] : [c || '—', '']; };
 
 // Estimated stage. Form D never says "Series A" or "Series B", so this is a guess from what it does say:
@@ -234,8 +234,8 @@ const tag = (cls, text, title = '') => `<span class="inline-flex items-center px
 // H-1B tiers: 1-2 filings in three years is often one person (a founder), so it gets a lighter, outlined tag
 const h1bTier = (n) => n >= 10 ? 'frequent' : n >= 3 ? 'some' : 'few';
 const h1bTag = (r) => r.h1b ? tag(h1bTier(r.h1b.lcas) === 'few' ? 'border border-light-outline-variant text-light-primary' : 'bg-light-primary-container text-light-on-primary',
-  `H-1B: ${count(r.h1b.lcas)}`,
-  `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}` +
+  `H-1B filings: ${count(r.h1b.lcas)}`,
+  `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}. Shows the company has sponsored before, not that it sponsors new grads or how many visas were granted` +
   (h1bTier(r.h1b.lcas) === 'few' ? '. Only 1-2 in three years, which can be a single hire.' : '')) : '';
 const money0 = (n) => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : '$' + Math.round(n / 1e3) + 'k';
 const stageTag = (r) => {
@@ -263,7 +263,8 @@ function jobsHtml(r) {
 }
 
 // Show our sector where it says more than the Form D box ("Aerospace & defense" rather than "Technology" for Stoke Space)
-const label = (r) => ['Aerospace & defense', 'Energy & climate', 'Oil, gas & mining'].includes(r.sector) ? r.sector : r.industry;
+// Rows show the same sector names as the Sector filter; the drawer adds the industry box ticked on the Form D
+const label = (r) => r.sector || r.industry;
 const checkTag = (r) => r.check ? tag('bg-light-error-container text-light-on-error-container', 'Check: first filing $100M+',
   'This company has no earlier Form D since 2019 and reports $100M+ on its first one. That can be a real large round, or a typo on the filing: check the SEC form.') : '';
 const badge = (r) => newTag(r) + kindBadge(r) + checkTag(r);
@@ -410,7 +411,7 @@ function openDrawer(r) {
   drawerOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const fund = r.kind === 'Fund';
   $('drawer-title').textContent = r.company;
-  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : label(r)].filter(Boolean).join(' · ');
+  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : label(r), !fund && r.industry !== label(r) ? `Form D industry: ${r.industry}` : ''].filter(Boolean).join(' · ');
   $('drawer-cik').textContent = 'SEC CIK ' + r.cik;
   $('drawer-amount').textContent = amountText(r) + (r.amount == null ? '' : fund ? ' target' : ' sold');
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
@@ -503,7 +504,7 @@ function render() {
     if (on && view !== lastView) $('tabs').scrollLeft = Math.max(0, b.offsetLeft - $('tabs').offsetLeft - 16);
   });
   lastView = view;
-  $('view-hint').textContent = HINTS[view];
+  $('view-hint').textContent = (view === 'companies' ? (state.startup ? 'Startups only: public companies and corporate deals hidden. ' : 'Public companies and corporate deals included. ') : '') + HINTS[view];
   $('panel').setAttribute('aria-labelledby', 'tab-' + view);
   // Saved ignores the filters (only the search applies), so hide them there
   $('wrap-sector').hidden = funds || savedV; $('wrap-fund').hidden = !funds; $('wrap-state').hidden = savedV;
@@ -519,7 +520,7 @@ function render() {
   $('f-fund').value = state.fund; $('f-state').value = state.state;
   $('f-min').value = state.min != null ? state.min : (view === 'companies' ? '1000000' : '0');
   $('min-label').textContent = funds ? 'Target fund size' : 'Amount raised';
-  $('th-amount').textContent = funds ? 'Target' : 'Raised';
+  $('th-amount').textContent = funds ? 'Target' : 'Raised so far';
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
@@ -650,6 +651,7 @@ function drawBrowse() {
   rows.sort(g.order);
   if (by === 'day') rows = rows.slice(0, 60);
   $('bth-group').textContent = g.label;
+  $('bth-funds').hidden = by === 'industry';   // funds have no sector
   document.querySelectorAll('[data-by]').forEach((b) => {
     const on = b.dataset.by === by;
     b.setAttribute('aria-pressed', String(on));
@@ -670,7 +672,7 @@ function drawBrowse() {
       <td class="${num}"><a href="${esc(cl)}" data-link class="hover:underline">${esc(count(x.companies))}</a></td>
       <td class="${num}">${esc(money(x.raised))}</td>
       <td class="hidden md:table-cell px-gutter-md py-gutter-md align-top font-body text-body-sm text-light-on-surface">${x.top ? `${esc(x.top.company)} <span class="text-light-on-surface-variant">· ${esc(money(x.top.amount))}</span>` : '—'}</td>
-      <td class="${num}">${by === 'industry' ? '—' : `<a href="${esc(fl)}" data-link class="text-light-primary hover:underline">${esc(count(x.funds))}</a>`}</td>
+      <td class="${num}"${by === 'industry' ? ' hidden' : ''}>${by === 'industry' ? '' : `<a href="${esc(fl)}" data-link class="text-light-primary hover:underline">${esc(count(x.funds))}</a>`}</td>
     </tr>`;
   }).join('') || `<tr><td colspan="5" class="px-gutter-md py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Nothing matches the search or location.</td></tr>`;
 }
@@ -1057,7 +1059,8 @@ function wire() {
   $('empty-year-btn').addEventListener('click', () => { state = { ...state, days: '365', from: '', to: '', limit: PAGE }; render(); });
   $('empty-clear-btn').addEventListener('click', () => { $('f-q').value = ''; set('q', ''); $('f-q').focus(); });
   $('more').addEventListener('click', () => { state.limit += PAGE; render(); });
-  new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !$('more').hidden) $('more').click(); }, { rootMargin: '300px' }).observe($('more'));
+  // Scrolling loads more up to 500 rows; after that it takes a click, so the footer stays reachable
+  new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !$('more').hidden && state.limit < 500) $('more').click(); }, { rootMargin: '300px' }).observe($('more'));
 
   // Click or Enter on a row/card opens the drawer; the link buttons inside don't
   const open = (e) => {
@@ -1195,11 +1198,12 @@ function ingest(rows, meta, extra, places) {
   $('f-state').length = 1; $('f-state').querySelectorAll('optgroup').forEach((g) => g.remove());
   // US states first by count, then other countries
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
-  for (const [s, n] of byState.filter(([s]) => !PLACES[s])) $('f-state').add(new Option(`${s} (${count(n)})`, s));
+  // Ordered by how many filings each place has; no counts, since they couldn't match every tab and date range
+  for (const [s] of byState.filter(([s]) => !PLACES[s])) $('f-state').add(new Option(US[s] ? `${US[s]} (${s})` : s, s));
   const abroad = byState.filter(([s]) => PLACES[s]).sort((a, b) => d3.ascending(PLACES[a[0]], PLACES[b[0]]));
   if (abroad.length) {
     const g = document.createElement('optgroup'); g.label = 'Outside the US';
-    for (const [s, n] of abroad) g.appendChild(new Option(`${PLACES[s]} (${count(n)})`, s));
+    for (const [s] of abroad) g.appendChild(new Option(PLACES[s], s));
     $('f-state').appendChild(g);
   }
   $('f-state').value = state.state;

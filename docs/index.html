@@ -37,7 +37,8 @@
     <main class="flex-1 max-w-[1200px] w-full mx-auto px-4 md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
 
       <!-- Stat strip -->
-      <section aria-label="Summary" class="hidden md:grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+      <p class="hidden md:block font-label text-label-sm text-light-on-surface-variant -mb-gutter-sm">Whole market, last 30 days. These three numbers don't change with the filters below.</p>
+      <section aria-label="Summary: whole market, last 30 days" class="hidden md:grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
         <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-xs">
           <span id="stat-companies-label" class="font-label text-label-sm text-light-on-surface-variant">Startups raising $1M+, last 30 days</span>
           <div class="flex items-baseline justify-between gap-gutter-sm">
@@ -183,7 +184,7 @@
                   <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Company / Fund</th>
                   <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Location &amp; Sector</th>
                   <th scope="col" class="px-gutter-md py-gutter-sm font-label text-right" data-sortcol="amount">
-                    <button type="button" class="fd-sort inline-flex items-center gap-gutter-xs hover:underline text-label-sm" data-sort="amount"><span id="th-amount">Raised</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true"></span></button>
+                    <button type="button" class="fd-sort inline-flex items-center gap-gutter-xs hover:underline text-label-sm" data-sort="amount"><span id="th-amount" title="Amount sold on this Form D so far, not the round's target. The smaller line is every new Form D since 2019 added up.">Raised so far</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true"></span></button>
                   </th>
                   <th scope="col" class="px-gutter-md py-gutter-sm font-label" data-sortcol="date">
                     <button type="button" class="fd-sort inline-flex items-center gap-gutter-xs hover:underline text-label-sm" data-sort="date"><span>Filed</span><span class="material-symbols-outlined text-[16px]" aria-hidden="true"></span></button>
@@ -284,7 +285,7 @@
                     <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Companies raising $1M+</th>
                     <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">Raised</th>
                     <th scope="col" class="hidden md:table-cell px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm">Biggest raise</th>
-                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">New VC &amp; PE funds</th>
+                    <th scope="col" id="bth-funds" class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-label text-label-sm text-right">New VC &amp; PE funds</th>
                   </tr>
                 </thead>
                 <tbody id="btbody" class="divide-y divide-light-outline-variant"></tbody>
