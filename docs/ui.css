@@ -41,3 +41,10 @@
 .fd-skel.mt-2 { margin-top: 8px; } .fd-skel.ml-auto { margin-left: auto; }
 @keyframes fd-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .fd-skel { animation: none; } }
+/* Map on phones: the ranked list (easy to tap) comes first, then the map */
+@media (max-width: 767px) {
+  .map-grid > :last-child { order: -1; }
+  .map-top li:nth-child(n+6) { display: none; }
+  .map-tip { max-width: 220px; }
+}
+.map-legend { flex-wrap: wrap; }

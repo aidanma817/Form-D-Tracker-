@@ -580,25 +580,36 @@ async function drawMap() {
     svg.append('g').selectAll('circle').data(pts.slice().reverse()).join('circle')   // biggest drawn first, small ones on top
       .attr('class', 'bubble').attr('cx', (d) => d.xy[0]).attr('cy', (d) => d.xy[1]).attr('r', (d) => Math.max(3, r(val(d.g))))
       .attr('tabindex', 0).attr('role', 'link').attr('aria-label', (d) => tipText(d.g, metros));
-    // Name the biggest few, unless a label would run into one already placed
-    const boxes = [];
-    for (const d of pts.slice(0, 10)) {
-      const rad = Math.max(3, r(val(d.g))), w = d.g.key.length * 7, y = d.xy[1] - rad - 5;
+    // Name the biggest few, above the bubble or else below it, unless the label would run into another label or bubble
+    const radius = (d) => Math.max(3, r(val(d.g)));
+    const top10 = pts.slice(0, 10);
+    const boxes = top10.map((d) => [d.xy[0] - radius(d), d.xy[1] - radius(d), d.xy[0] + radius(d), d.xy[1] + radius(d)]);
+    const hits = (box) => boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    for (const d of top10) {
+      const rad = radius(d), w = d.g.key.length * 7;
       // Keep labels inside the map near its left and right edges
       const anchor = d.xy[0] - w / 2 < 4 ? 'start' : d.xy[0] + w / 2 > 971 ? 'end' : 'middle';
       const x = anchor === 'start' ? Math.max(4, d.xy[0] - rad) : anchor === 'end' ? Math.min(971, d.xy[0] + rad) : d.xy[0];
       const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
-      const box = [x0, y - 13, x0 + w, y + 2];
-      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
-      boxes.push(box);
-      svg.append('text').attr('class', 'label').attr('x', x).attr('y', y).attr('text-anchor', anchor).text(d.g.key);
+      // Try above, below, then to the left and right of the bubble
+      const spots = [[x, d.xy[1] - rad - 5, anchor, x0], [x, d.xy[1] + rad + 15, anchor, x0],
+        [d.xy[0] - rad - 4, d.xy[1] + 5, 'end', d.xy[0] - rad - 4 - w], [d.xy[0] + rad + 4, d.xy[1] + 5, 'start', d.xy[0] + rad + 4]]
+        .filter((sp) => sp[3] >= 2 && sp[3] + w <= 973);
+      const spot = spots.find(([, y, , bx]) => !hits([bx, y - 13, bx + w, y + 2]));
+      if (!spot) continue;
+      const [lx, ly, la, bx] = spot;
+      boxes.push([bx, ly - 13, bx + w, ly + 2]);
+      svg.append('text').attr('class', 'label').attr('x', lx).attr('y', ly).attr('text-anchor', la).text(d.g.key);
     }
     const sizes = [max, max / 4].map((v) => byDollars ? v : Math.max(1, Math.round(v)));
     // The legend is drawn at the map's on-screen scale, so its circles match the bubbles on a phone too
     const k = ($('map-svg').clientWidth || 975) / 975, lr = (v) => r(v) * k;
-    $('map-legend').innerHTML = `<svg width="${2 * lr(max) + 4}" height="${2 * lr(max) + 4}" aria-hidden="true">` +
-      sizes.map((v) => `<circle cx="${lr(max) + 2}" cy="${2 * lr(max) + 2 - lr(v)}" r="${lr(v)}" fill="none" stroke="#757684"/>`).join('') +
-      `</svg><span>${sizes.map((v) => byDollars ? money(v) : count(v) + (v === 1 ? ' company' : ' companies')).join(' · ')}</span>`;
+    // One sample circle per size, each with its own label
+    $('map-legend').innerHTML = '<span>Bubble size:</span>' + sizes.map((v, i) => {
+      const rr = Math.max(2, lr(v));
+      return `<span class="inline-flex items-center gap-gutter-xs"><svg width="${2 * rr + 2}" height="${2 * rr + 2}" aria-hidden="true"><circle cx="${rr + 1}" cy="${rr + 1}" r="${rr}" fill="#00288e" fill-opacity="0.5" stroke="#fff"/></svg>` +
+        `${byDollars ? money(v) : count(v) + (i === 0 || v !== 1 ? ' companies' : ' company')}${i === 0 ? ' (largest)' : ''}</span>`;
+    }).join('');
   } else {
     const color = d3.scaleSequentialSqrt([0, max], d3.interpolateRgb('#e3e6f4', BLUE));
     const byKey = new Map(groups.map((g) => [g.key, g]));
@@ -632,16 +643,16 @@ function press(b, on) {
 function tipText(g, metros) {
   return `${metros ? g.key : US[g.key]}: ${count(g.companies)} companies raised ${money(g.raised)}`;
 }
-function tipHtml(g) {
+function tipHtml(g, touchTip = false) {
   const metros = state.mapview !== 'state';
   const sectors = state.sector ? '' : `<div class="muted">${topSectors(g).map(([s, n]) => `${esc(s)} <span class="num">${count(n)}</span>`).join(' · ')}</div>`;
   return `<b>${esc(metros ? g.key : US[g.key])}</b><br><span class="num">${count(g.companies)}</span> ${g.companies === 1 ? 'company' : 'companies'} · <span class="num">${esc(money(g.raised))}</span> raised` +
     sectors + (g.top ? `<div>Biggest: ${esc(g.top.company)} · <span class="num">${esc(money(g.top.amount))}</span></div>` : '') +
-    '<div class="muted">Click to see the list</div>';
+    `<div class="muted">${touchTip ? 'Tap again to see the list' : 'Click to see the list'}</div>`;
 }
-function showTip(el, x, y) {
+function showTip(el, x, y, touchTip = false) {
   const tip = $('map-tip'), box = $('map-svg').parentNode.getBoundingClientRect();
-  tip.innerHTML = tipHtml(el.__group); tip.hidden = false;
+  tip.innerHTML = tipHtml(el.__group, touchTip); tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   let left = x - box.left + 14, top = y - box.top + 14;
   if (left + w > box.width) left = x - box.left - w - 14;
@@ -650,13 +661,32 @@ function showTip(el, x, y) {
 }
 function wireMap() {
   const svg = $('map-svg'), mark = (e) => e.target.closest('.bubble, .state:not(.empty)');
-  svg.addEventListener('pointermove', (e) => { const el = mark(e); if (el && el.__group) showTip(el, e.clientX, e.clientY); else $('map-tip').hidden = true; });
-  svg.addEventListener('pointerleave', () => { $('map-tip').hidden = true; });
+  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const el = mark(e); if (el && el.__group) showTip(el, e.clientX, e.clientY); else $('map-tip').hidden = true; });
+  svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') $('map-tip').hidden = true; });
   svg.addEventListener('focusin', (e) => { const el = mark(e); if (el && el.__group) { const r = el.getBoundingClientRect(); showTip(el, r.right, r.top + r.height / 2); } });
   svg.addEventListener('focusout', () => { $('map-tip').hidden = true; });
+  // Touch has no hover: the first tap shows the tooltip, a second tap on the same place opens its list.
+  // A tap within 22px of a small bubble counts as a tap on it.
+  let touch = false, armed = null;
+  svg.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+  const nearest = (e) => {
+    let best = null, bd = 22;
+    for (const c of svg.querySelectorAll('.bubble')) {
+      const b = c.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY) - b.width / 2;
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  };
   const go = (e) => {
-    const el = mark(e);
-    if (!el || !el.__group || (e.type === 'keydown' && e.key !== 'Enter')) return;
+    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    const el = mark(e) || (e.type === 'click' && touch ? nearest(e) : null);
+    if (!el || !el.__group) { armed = null; $('map-tip').hidden = true; return; }
+    if (e.type === 'click' && touch && armed !== el) {
+      armed = el;
+      showTip(el, e.clientX, e.clientY, true);
+      return;
+    }
+    armed = null;
     $('map-tip').hidden = true;
     followLink(mapLink(el.__group.key));
   };
