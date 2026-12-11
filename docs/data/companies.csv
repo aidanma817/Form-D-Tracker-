@@ -11,6 +11,9 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1534866,,1,2024:1,Boston Trust Walden Company (MA),name and state
 1746125,,1,2024:1,"MedRhythms, Inc. (ME)",name and state
 1918153,,2,2025:1;2026:1,Linus Biotechnology Inc. (NJ),name and state
+1964095,,5,2024:2;2026:3,"Firestorm Labs, Inc. (CA)",name and state
+2020104,,1,2026:1,BANIQL CORP. (CA),name and state
+2057312,,2,2025:2,"MAGNUS MEDICAL, INC. (CA)",name and state
 2081415,,9,2025:1;2026:8,"Campfire Software, Inc. (CA)",name and state
 1980743,,1,2025:1,"Birdstop, Inc. (MI)",name and state
 1983334,,1,2026:1,Prosper Tech Inc. (NY),name and state
@@ -25,7 +28,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 1869137,OTC: MHUBF,,,,
 1874412,,1,2026:1,"Intelligems, Inc. (NY)",name and state
 1898627,,32,2024:11;2025:11;2026:10,"HireTeamMate, Inc. (CA)",name and state
-2020104,,1,2026:1,BANIQL CORP. (CA),name and state
 2138393,,1,2026:1,Synkro Inc (CA),name and state
 2154261,,1,2026:1,"Transformative American Resources, Inc (TX)",name and state
 2168138,,1,2024:1,"NANOCLEAR TECHNOLOGIES, INC. (CA)",name and state
@@ -1070,7 +1072,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match
 2116840,,2,2024:2,Ambient Scientific Inc (CA),name and state
 1886362,OTC: MGAM,,,,
 1753943,,2,2024:2,THE RANGE NYC LLC (NY),name and state
-1964095,,5,2024:2;2026:3,"Firestorm Labs, Inc. (CA)",name and state
 2113265,,3,2025:3,"RentCheck Holdings, Inc. (LA)",name and state
 1868866,OTC: HAMRF,,,,
 1280776,Nasdaq: IMUX,,,,
