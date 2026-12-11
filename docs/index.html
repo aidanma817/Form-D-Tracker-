@@ -10,6 +10,7 @@
   <meta name="description" content="Search companies and funds that just raised private money, from SEC Form D filings. Updated daily. Built for job hunters.">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <a href="#panel" class="fd-skip">Skip to results</a>
   <div class="min-h-screen flex flex-col">
 
     <!-- Masthead -->
@@ -150,12 +151,12 @@
       <!-- Tabs + table -->
       <section aria-label="Form D filings" class="flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-end justify-between gap-gutter-md border-b border-light-outline-variant">
-          <div role="tablist" aria-label="What to show" class="flex items-center gap-gutter-lg overflow-x-auto [scrollbar-width:none]">
-            <button role="tab" data-view="companies" class="fd-tab"><span>Companies</span><span id="count-companies" class="fd-count">—</span></button>
-            <button role="tab" data-view="funds" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
-            <button role="tab" data-view="all" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
-            <button role="tab" data-view="people" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
-            <button role="tab" data-view="browse" class="fd-tab"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span><span>Map &amp; trends</span></button>
+          <div id="tabs" role="tablist" aria-label="What to show" class="flex items-center gap-gutter-lg overflow-x-auto [scrollbar-width:none]">
+            <button role="tab" id="tab-companies" data-view="companies" aria-controls="panel" class="fd-tab"><span>Companies</span><span id="count-companies" class="fd-count">—</span></button>
+            <button role="tab" id="tab-funds" data-view="funds" aria-controls="panel" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
+            <button role="tab" id="tab-all" data-view="all" aria-controls="panel" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
+            <button role="tab" id="tab-people" data-view="people" aria-controls="panel" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
+            <button role="tab" id="tab-browse" data-view="browse" aria-controls="panel" class="fd-tab"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span><span>Map &amp; trends</span></button>
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
             <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
@@ -168,7 +169,7 @@
         <p id="load-progress" role="status" class="font-body text-body-sm text-light-on-surface-variant">Loading the last 12 months of Form D filings…</p>
         <div id="map-teaser" class="flex flex-wrap items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface" hidden></div>
 
-        <div id="panel" role="tabpanel" class="flex flex-col gap-gutter-md">
+        <div id="panel" role="tabpanel" tabindex="-1" class="flex flex-col gap-gutter-md">
           <!-- Desktop table -->
           <div id="tablewrap" class="hidden md:block w-full overflow-x-auto rounded border border-light-outline-variant bg-light-surface-container-lowest">
             <table class="w-full text-left border-collapse">
@@ -248,7 +249,8 @@
               </div>
               <div class="map-grid">
                 <div class="map-box">
-                  <svg id="map-svg" viewBox="0 0 975 610" role="img" aria-labelledby="map-title map-summary"></svg>
+                  <svg id="map-svg" viewBox="0 0 975 610" role="group" tabindex="0" aria-labelledby="map-title map-summary" aria-describedby="map-keys"></svg>
+                  <p id="map-keys" class="fd-sr">Tab to a place and press Enter to see its list. Press plus or minus to zoom, 0 to show the whole map.</p>
                   <div id="map-legend" class="map-legend"></div>
                   <div id="map-tip" class="map-tip" hidden></div>
                   <div class="map-zoom" role="group" aria-label="Zoom the map">

@@ -53,3 +53,11 @@
 .map-zoom .fd-btn-sm { width: 36px; height: 36px; padding: 0; }
 #map-svg.zoomed { cursor: grab; }
 #map-svg.zoomed:active { cursor: grabbing; }
+/* Accessibility: skip link, screen-reader-only text, visible keyboard focus */
+.fd-skip { position: absolute; left: 8px; top: -48px; z-index: 60; padding: 8px 12px; border-radius: 6px; background: #00288e; color: #fff; font: 600 14px 'Instrument Sans', sans-serif; }
+.fd-skip:focus { top: 8px; }
+.fd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:is(a, button, select, input, summary, [tabindex="0"]):focus-visible { outline: 2px solid #00288e; outline-offset: 2px; }
+tr[tabindex="0"]:focus-visible, li[tabindex="0"]:focus-visible { outline-offset: -2px; }
+#map-svg:focus-visible { outline: 2px solid #00288e; outline-offset: 2px; }
+#panel:focus { outline: none; }
