@@ -1,0 +1,34 @@
+/* Layout fixes on top of the compiled Tailwind file (plain CSS, so site.css doesn't need rebuilding). */
+
+/* Phone: search + a Filters button up top; every other filter lives in a bottom sheet */
+@media (max-width: 767px) {
+  .fd-header > div { padding-top: 12px; padding-bottom: 12px; gap: 8px; }
+  .fd-header h1 { font-size: 22px; line-height: 28px; }
+  .fd-header p { font-size: 13px; line-height: 18px; }
+  .fd-updated { padding: 2px 8px; }
+  main { padding-top: 12px !important; gap: 12px !important; }
+  #filters { padding: 12px; }
+
+  body:not(.filters-open) #filters .fd-more,
+  body:not(.filters-open) #filters .fd-sheet-only { display: none !important; }
+
+  body.filters-open { overflow: hidden; }
+  body.filters-open #filters {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    max-height: 88vh; overflow-y: auto; border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .18); padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  body.filters-open #filters-btn { display: none; }
+  body.filters-open .fd-sheet-backdrop:not([hidden]) {
+    display: block; position: fixed; inset: 0; z-index: 45; background: rgba(47, 48, 55, .3);
+  }
+  .fd-sheet-foot { position: sticky; bottom: -12px; background: #fff; padding-top: 8px; }
+}
+@media (min-width: 768px) {
+  #filters-btn, #filters .fd-sheet-only, .fd-sheet-backdrop { display: none !important; }
+}
+.fd-sheet-backdrop { display: none; }
+/* Closed phone filter bar: the placeholder says what search covers; keep the label for screen readers */
+@media (max-width: 767px) {
+  body:not(.filters-open) #filters label[for=f-q] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
