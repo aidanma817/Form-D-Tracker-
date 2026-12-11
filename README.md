@@ -11,17 +11,39 @@ Companies that filed a Form D before get a "Raised before" tag (filter and sort 
 
 Click a row for everyone named on the Form D (with a LinkedIn people-search link for each; Form D has no contact details), total raised since 2019, number of investors and first-sale date. The **People** tab lists everyone named on the matching filings.
 
-The **Browse** tab totals the last 12 months by month, day, industry or location, and links to the largest rounds of the year. Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=browse&by=state`), so it can be bookmarked or shared.
+Each company also gets an **estimated stage** and its **H-1B history** (both explained below), with filters for each, plus a **Startups only** filter that hides public companies and likely corporate deals.
+
+The **Browse** tab totals the last 12 months by month, day, industry or location, and links to the largest startup rounds of the year (public companies and corporate deals left out). Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=browse&by=state`), so it can be bookmarked or shared.
 
 Each row links to the SEC filing, names the executive listed on it, and links to the company website (top web result).
+
+## What's real and what's estimated
+| Shown on the site | Where it comes from | Real or derived |
+|---|---|---|
+| Amount sold, investors, people, first sale | The company's Form D | Real (self-reported to the SEC) |
+| Prior raises, total raised since 2019 | Earlier Form Ds from the same SEC CIK | Real, but only back to 2019 and only what was filed on Form D |
+| **Stage (est.)**: Seed / Early / Growth / Late | Total raised since 2019 (this raise included): under $5M, $5M–$40M, $40M–$250M, $250M+ | **Estimate.** Form D never says Series A, B or C. A company that raised before 2019 or raised debt looks later than it is. |
+| **H-1B: N** | US Dept of Labor H-1B disclosure data (see below) | Real records, **matched by name**, so some are missed |
+| Public company | SEC list of companies with a stock ticker | Real |
+| Likely corporate deal | $100M+, no earlier Form D since 2019, 250+ investors (carve-outs, recaps, employee equity plans) | Rule of thumb |
+
+### H-1B sponsorship: method and limits
+- **Data**: the Labor Department's [OFLC disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance), every Labor Condition Application (LCA). An employer needs a certified LCA before it can file an H-1B petition. We count certified H-1B LCAs from the last three federal fiscal years (FY2024–FY2026 right now; a fiscal year starts Oct 1).
+- **What the number means**: how many H-1B LCAs the company had certified. It shows the company sponsors, not how many visas were granted: one LCA can cover several workers, and some never turn into a petition.
+- **Matching**: Form D and the DOL data share no ID, so we match on the company name after removing punctuation and legal suffixes (Inc, LLC, Corp...), and the DOL employer must be in the same state as the Form D address. One exception: when the Form D gives a Delaware address (often a registered agent), a name found in exactly one state in the DOL data counts. Names shorter than 4 letters are skipped. This is strict on purpose, to avoid showing another company's visas.
+- **"No H-1B record found" is not "doesn't sponsor"**: new companies often have no history yet, and a company that files under a different legal name (X.AI Holdings Corp vs X.AI Corp) won't match.
+- **Size**: the DOL files are 50–150 MB each, so `pipeline/fetch_h1b.py` keeps only per-employer counts (`data/h1b/employers.csv`, ~10 MB) and the list of quarters it has (`data/h1b/quarters.txt`). The daily refresh downloads nothing until the DOL posts a new quarter. The site loads a small extra file, `docs/data/companies.csv` (~50 KB), so the main data file doesn't grow.
+- Funds are not matched (fund vehicles don't employ people; their management companies have different names).
 
 ## How it works
 1. `pipeline/fetch_quarterly.py` downloads the SEC's quarterly [Form D data sets](https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets).
 2. `pipeline/fetch_history.py` keeps a slim list of every new Form D since 2019 (`data/history/`), used for "Raised before". It only downloads quarters it doesn't have yet.
 3. `pipeline/fetch_daily.py` fills the gap since the last quarterly release from EDGAR's daily index, downloading each new Form D's XML (cached in `data/daily/`).
 4. `pipeline/build.sql` (run by `build.py` with DuckDB) joins everything, keeps the last 12 months, flags noise and writes `docs/data/filings.csv`.
-5. `docs/` is a static site (GitHub Pages) that reads that file.
-6. `.github/workflows/refresh.yml` runs steps 1 to 4 every morning.
+5. `pipeline/fetch_h1b.py` adds any new Labor Department H-1B quarter to `data/h1b/` (a few times a year).
+6. `pipeline/enrich.py` writes `docs/data/companies.csv`: stock tickers (from the SEC) and H-1B history per company.
+7. `docs/` is a static site (GitHub Pages) that reads those files.
+8. `.github/workflows/refresh.yml` runs all of this every morning.
 
 ## Run it yourself
 ```
@@ -30,7 +52,9 @@ export SEC_USER_AGENT="your-name your-email@example.com"   # the SEC requires co
 python pipeline/fetch_quarterly.py
 python pipeline/fetch_history.py    # first run downloads ~30 quarters, takes a while
 python pipeline/fetch_daily.py
+python pipeline/fetch_h1b.py       # first run downloads 12 quarters (~1 GB, a few minutes)
 python pipeline/build.py
+python pipeline/enrich.py
 python -m http.server -d docs 8000
 ```
 
@@ -42,7 +66,7 @@ npm run build:css
 ```
 
 ## Noise rules
-SPV / feeder / parallel fund vehicles, "series" vehicles, companies with 10+ filings in a year (e.g. bank structured-note issuers), banking / insurance / investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. Rules use names and SEC codes, so expect some mistakes both ways. See `pipeline/build.sql`.
+SPV / feeder / parallel fund vehicles, "series" vehicles, companies with 10+ filings in a year (e.g. bank structured-note issuers), banking / insurance / investing vehicles, real estate LLCs and LPs, companies reporting $0 sold, and (in the browser, `docs/app.js`) $100M+ filings that name only one person or list the same person as CEO and CFO. Rules use names and SEC codes, so expect some mistakes both ways. See `pipeline/build.sql`.
 
 ## Data
 U.S. Securities and Exchange Commission, EDGAR. Form D amounts are self-reported; "amount sold" is money raised so far, not the round size.

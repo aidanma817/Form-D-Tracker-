@@ -111,6 +111,22 @@
           <label id="wrap-again" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-again" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Raised before (filed an earlier Form D)
           </label>
+          <label id="wrap-visa" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-visa" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Has H-1B history
+          </label>
+          <label id="wrap-startup" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-startup" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Startups only (hide public companies and corporate deals)
+          </label>
+          <label id="wrap-stage" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface min-h-[36px]">
+            Stage (estimate)
+            <select id="f-stage" class="fd-select !w-auto !py-1">
+              <option value="">Any</option>
+              <option value="Seed">Seed (under $5M raised)</option>
+              <option value="Early">Early ($5M–$40M)</option>
+              <option value="Growth">Growth ($40M–$250M)</option>
+              <option value="Late">Late ($250M+)</option>
+            </select>
+          </label>
           <label id="wrap-noise" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-noise" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Include likely noise
           </label>
@@ -289,7 +305,12 @@
           </a>
         </div>
         <dl id="drawer-facts" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs font-body text-body-sm"></dl>
+        <p id="drawer-stage" class="font-body text-body-sm text-light-on-surface-variant"></p>
         <p id="drawer-flag" class="hidden font-body text-body-sm text-accent"></p>
+      </div>
+      <div id="drawer-visa-wrap" class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Visa sponsorship history</span>
+        <div id="drawer-visa" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs"></div>
       </div>
       <div class="flex flex-col gap-gutter-xs">
         <span id="drawer-people-heading" class="font-label text-label-sm text-light-on-surface-variant">People on this Form D</span>
