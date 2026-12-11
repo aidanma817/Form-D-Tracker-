@@ -189,12 +189,17 @@ function badge(r) {
 const flagTag = (r) => r.flag ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">${esc(r.flag)}</span>` : '';
 const links = (r) => `
   <a href="${esc(secUrl(r.cik, r.accession))}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>SEC Form D</a>
-  <a href="${esc(r.website_url)}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-on-surface"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">language</span>Website</a>`;
+  <a href="${esc(r.website_url)}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-on-surface" title="Web search for the company's homepage (Form D lists no website)"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">travel_explore</span>Find website</a>`;
 
 function drawEmpty(empty, lists) {
   $('empty-state').classList.toggle('hidden', !empty);
   $('empty-state').classList.toggle('flex', empty);
-  $('empty-year-btn').hidden = state.days === '365';
+  // A search with no hits is usually a typo or a name spelled differently: offer to clear it first
+  const q = state.q.trim();
+  $('empty-title').textContent = q ? `Nothing matches “${q}”` : 'No Form D filings match those filters';
+  $('empty-text').textContent = q ? 'Check the spelling, try part of the name, or clear the search.' : 'Try widening your location, sector, date or amount.';
+  $('empty-clear-btn').hidden = !q;
+  $('empty-year-btn').hidden = state.days === '365' || !!(state.from || state.to);
   // A search like "Khosla" can match nothing here but plenty in another tab: offer to jump there
   $('empty-other').innerHTML = !empty ? '' : Object.keys(lists).filter((v) => v !== state.view && lists[v].length)
     .map((v) => `<button type="button" class="fd-btn" data-goto="${v}">See ${esc(count(lists[v].length))} in ${esc(VIEW_NAMES[v])}</button>`).join(' ');
@@ -892,7 +897,8 @@ function wire() {
   $('filters-btn').addEventListener('click', () => openSheet(true));
   for (const id of ['filters-close', 'sheet-done', 'filters-backdrop']) $(id).addEventListener('click', () => openSheet(false));
   $('empty-reset-btn').addEventListener('click', reset);
-  $('empty-year-btn').addEventListener('click', () => set('days', '365'));
+  $('empty-year-btn').addEventListener('click', () => { state = { ...state, days: '365', from: '', to: '', limit: PAGE }; render(); });
+  $('empty-clear-btn').addEventListener('click', () => { $('f-q').value = ''; set('q', ''); $('f-q').focus(); });
   $('more').addEventListener('click', () => { state.limit += PAGE; render(); });
   new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !$('more').hidden) $('more').click(); }, { rootMargin: '300px' }).observe($('more'));
 

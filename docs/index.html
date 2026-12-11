@@ -119,14 +119,14 @@
           </label>
         </div>
         <div id="checks" class="fd-more flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
-          <label id="wrap-again" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
-            <input type="checkbox" id="f-again" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Raised before (filed an earlier Form D)
+          <label id="wrap-again" title="Filed an earlier Form D at least 60 days before" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-again" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Raised before
           </label>
-          <label id="wrap-visa" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+          <label id="wrap-visa" title="Certified H-1B applications under this name and state in the DOL data" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-visa" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Has H-1B history
           </label>
-          <label id="wrap-startup" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
-            <input type="checkbox" id="f-startup" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Startups only (hide public companies and corporate deals)
+          <label id="wrap-startup" title="Hides public companies and likely corporate deals" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-startup" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Startups only
           </label>
           <label id="wrap-stage" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface min-h-[36px]">
             Stage (estimate)
@@ -138,7 +138,7 @@
               <option value="Late">Late ($250M+)</option>
             </select>
           </label>
-          <label id="wrap-noise" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+          <label id="wrap-noise" title="SPVs, feeder funds, bank notes, shells and $0 raises" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-noise" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Include likely noise
           </label>
         </div>
@@ -295,9 +295,10 @@
           <!-- Empty state -->
           <div id="empty-state" class="hidden rounded border border-light-outline-variant bg-light-surface-container-lowest py-gutter-xl px-gutter-lg text-center flex-col items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">filter_alt_off</span>
-            <p class="font-title text-title-md text-light-on-surface">No Form D filings match those filters</p>
-            <p class="font-body text-body-sm text-light-on-surface-variant">Try widening your location, sector, date or amount.</p>
+            <p id="empty-title" class="font-title text-title-md text-light-on-surface">No Form D filings match those filters</p>
+            <p id="empty-text" class="font-body text-body-sm text-light-on-surface-variant">Try widening your location, sector, date or amount.</p>
             <div class="flex flex-wrap justify-center gap-gutter-sm mt-gutter-xs">
+              <button id="empty-clear-btn" type="button" class="fd-btn" hidden>Clear search</button>
               <button id="empty-year-btn" type="button" class="fd-btn">Search the last 12 months</button>
               <button id="empty-reset-btn" type="button" class="fd-btn">Reset all filters</button>
               <span id="empty-other"></span>
@@ -319,7 +320,7 @@
           <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, IV-A and so on), and ranked by fund number ("Fund IV" is 4).</li>
           <li><b>Named contact</b> is the first executive officer, director or general partner on the filing; click a row to see everyone listed. Form D has names and roles only, so the <b>LinkedIn</b> link is a LinkedIn people search for the name and company, and can land on the wrong person.</li>
           <li><b>Total raised</b> adds up every amount a company reported selling on its new Form Ds since 2019. <b>Investors</b> is the number who had already invested when the form was filed. Two Form Ds filed the same day are shown as one raise.</li>
-          <li><b>Contact details:</b> Form D has no emails or websites, so <b>Website</b> opens the top web result for the company's name and city, which is usually its homepage.</li>
+          <li><b>Contact details:</b> Form D has no emails or websites, so <b>Find website</b> opens the top web result for the company's name and city, which is usually its homepage.</li>
           <li><b>Locations</b> are the address on the filing. Some filers use a registered agent's address (Dover and Claymont, DE are common).</li>
         </ul>
       </details>
@@ -360,8 +361,8 @@
           <a id="drawer-sec" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span><span>View SEC Form D</span>
           </a>
-          <a id="drawer-web" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span><span>Company website</span>
+          <a id="drawer-web" title="Web search for the company's homepage (Form D lists no website)" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">travel_explore</span><span>Find company website</span>
           </a>
         </div>
         <dl id="drawer-facts" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs font-body text-body-sm"></dl>
