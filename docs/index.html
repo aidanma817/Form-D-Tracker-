@@ -245,12 +245,6 @@
                   <button type="button" class="fd-btn-sm" data-mapby="companies">Companies</button>
                   <button type="button" class="fd-btn-sm" data-mapby="raised">Dollars</button>
                 </div>
-                <select id="map-days" class="fd-select !w-auto !py-1" aria-label="Map date range">
-                  <option value="30">Last 30 days</option>
-                  <option value="90">Last 90 days</option>
-                  <option value="180">Last 6 months</option>
-                  <option value="365">Last 12 months</option>
-                </select>
               </div>
               <div class="map-grid">
                 <div class="map-box">
@@ -271,6 +265,7 @@
               </div>
               <p id="map-note" class="font-body text-body-sm text-light-on-surface-variant"></p>
             </section>
+            <p id="trends-note" class="font-body text-body-sm text-light-on-surface-variant">Trends always cover the last 12 months, whatever the Date filed filter says. The other filters above apply.</p>
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span class="font-label text-label-sm text-light-on-surface-variant">Group by</span>
               <div id="by-btns" class="inline-flex flex-wrap gap-gutter-xs">

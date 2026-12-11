@@ -7,16 +7,16 @@ const HINTS = {
   companies: 'Startups only by default (public companies and corporate deals hidden), one row per company. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
-  browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. The search, location and sector above filter both the map and the table. Click a row or a bubble to see the list.',
+  browse: 'The map shows startups raising $1M+ (likely noise, public companies and corporate deals hidden) and follows every filter above, Date filed included. Click a bubble or a row to see the list.',
   saved: 'Companies and funds you saved, kept in this browser only (no account, nothing is sent anywhere). Each shows its latest Form D from the last 12 months, whatever the filters say. "New filing" means it filed again since you saved or last opened it.',
-  people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
+  people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Sector, hiring, H-1B, stage and "raised before" only exist for companies, so with any of them on, fund people drop out. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
 const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', saved: 'Saved', browse: 'Map & trends' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
 const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
-  mapview: 'metro', mapby: 'companies', mapdays: '90', limit: PAGE });
+  mapview: 'metro', mapby: 'companies', limit: PAGE });
 let state = defaults();
 let filings = [];
 let latest = '';
@@ -166,8 +166,10 @@ function mergeDay(g) {
 // Key: lowercase, no punctuation, no middle initials or Jr/Sr/III.
 const personKey = (n) => n.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
   .filter((w, i, a) => w && !(i > 0 && i < a.length - 1 && w.length === 1) && !['jr', 'sr', 'ii', 'iii', 'iv'].includes(w)).join(' ');
+// Filters that only mean something for companies (funds have no sector, job board, H-1B record or stage)
+const companyOnly = () => !!(state.sector || state.visa || state.hiring || state.again || state.stage);
 function peopleRows() {
-  const orgs = [...filterRows('companies'), ...filterRows('funds')].sort((a, b) => d3.descending(a.filed, b.filed));
+  const orgs = [...filterRows('companies'), ...(companyOnly() ? [] : filterRows('funds'))].sort((a, b) => d3.descending(a.filed, b.filed));
   const byName = new Map();
   for (const o of orgs) for (const p of o.people) {
     const k = personKey(p.name);
@@ -493,7 +495,7 @@ function render() {
   $('panel').setAttribute('aria-labelledby', 'tab-' + view);
   // Saved ignores the filters (only the search applies), so hide them there
   $('wrap-sector').hidden = funds || savedV; $('wrap-fund').hidden = !funds; $('wrap-state').hidden = savedV;
-  $('wrap-noise').hidden = view === 'all' || people || browse; $('wrap-again').hidden = funds || people || browse;
+  $('wrap-noise').hidden = view === 'all' || people || browse; $('wrap-again').hidden = funds;
   $('download').hidden = browse;
   $('tablewrap').hidden = people; $('phonewrap').hidden = people;
   $('ptablewrap').hidden = !people; $('pcards').hidden = !people;
@@ -501,7 +503,7 @@ function render() {
   const ranged = !!(state.from || state.to);
   $('opt-range').hidden = !ranged; $('opt-range').textContent = ranged ? rangeLabel() : 'Custom';
   $('f-days').value = ranged ? 'range' : state.days;
-  $('wrap-days').hidden = $('wrap-min').hidden = browse || savedV; $('f-sector').value = state.sector;
+  $('wrap-days').hidden = savedV; $('wrap-min').hidden = browse || savedV; $('f-sector').value = state.sector;
   $('f-fund').value = state.fund; $('f-state').value = state.state;
   $('f-min').value = state.min != null ? state.min : (view === 'companies' ? '1000000' : '0');
   $('min-label').textContent = funds ? 'Target fund size' : 'Amount raised';
@@ -509,9 +511,9 @@ function render() {
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
-  $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-stage').hidden = funds || people || browse;
+  $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-stage').hidden = funds;
   $('wrap-startup').hidden = view !== 'companies';
-  $('checks').hidden = browse || savedV;
+  $('checks').hidden = savedV;
   $('f-visa').checked = state.visa; $('f-hiring').checked = state.hiring; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
@@ -521,7 +523,7 @@ function render() {
   });
 
   const DAYS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
-  $('badge-range').textContent = browse ? 'Last 12 months' : savedV ? 'Saved, any date' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
+  $('badge-range').textContent = savedV ? 'Saved, any date' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
   drawFilterCount();
   if (partial && needsYear()) {
     // Only the last month is loaded so far: wait for the rest instead of showing short counts
@@ -560,7 +562,8 @@ function render() {
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   drawNewNote(rows, people || savedV);
-  $('results-summary').textContent = savedV ? `${count(rows.length)} saved` : `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}`;
+  $('results-summary').textContent = savedV ? `${count(rows.length)} saved` : `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}` +
+    (funds && companyOnly() ? '. Sector, hiring, H-1B, stage and "raised before" filters don\'t apply to funds' : '');
   $('sheet-done').textContent = `Show ${count(rows.length)} ${people ? 'people' : rows.length === 1 ? 'result' : 'results'}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
@@ -579,15 +582,23 @@ function rangeLabel() {
   if (!from) return 'Through ' + fmtDate(to);
   return fmtDate(from) + ' – ' + fmtDate(to);
 }
-// A link to a list: the current search and location/sector filters plus the group's own filters
+// A link to a list: every filter now on (search, location, sector, date, hiring, H-1B, stage...) plus the group's own
 function listLink(view, extra) {
   const p = new URLSearchParams();
   if (view !== 'companies') p.set('view', view);
   if (state.q) p.set('q', state.q);
   if (state.state) p.set('state', state.state);
   if (state.sector && view !== 'funds') p.set('sector', state.sector);
+  if (view !== 'funds') {
+    for (const k of ['visa', 'hiring', 'again']) if (state[k]) p.set(k, '1');
+    if (state.stage) p.set('stage', state.stage);
+  }
   for (const [k, v] of Object.entries(extra)) p.set(k, v);
-  if (!p.has('from') && !p.has('to') && !p.has('days')) p.set('days', '365');
+  // No date in the group's own filters: keep the page's date filter
+  if (!p.has('from') && !p.has('to') && !p.has('days')) {
+    if (state.from || state.to) { if (state.from) p.set('from', state.from); if (state.to) p.set('to', state.to); }
+    else if (state.days !== defaults().days) p.set('days', state.days);
+  }
   return '?' + p;
 }
 const US = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
@@ -638,7 +649,10 @@ function drawBrowse() {
   $('largest-text').textContent = `Largest rounds of ${year}`;
   const num = 'px-gutter-md py-gutter-md align-top text-right font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap';
   $('btbody').innerHTML = rows.map((x) => {
-    const f = g.filter(x.key), cl = listLink('companies', f), fl = listLink('funds', f);
+    // The trends table covers the last 12 months, so a sector or location row opens 12 months of that group
+    const f = { days: '365', ...g.filter(x.key) };
+    if (f.from) delete f.days;
+    const cl = listLink('companies', f), fl = listLink('funds', f);
     return `<tr data-href="${esc(cl)}" tabindex="0" class="hover:bg-light-surface-container-low focus:bg-light-surface-container-low cursor-pointer">
       <td class="px-gutter-md py-gutter-md align-top"><a href="${esc(cl)}" data-link class="font-title text-title-md text-light-on-surface hover:underline">${esc(g.name(x.key))}</a></td>
       <td class="${num}"><a href="${esc(cl)}" data-link class="hover:underline">${esc(count(x.companies))}</a></td>
@@ -651,14 +665,22 @@ function drawBrowse() {
 // ---------- funding map ----------
 // Where startups are raising: bubbles per job market (pipeline/geo.py groups suburbs with their hub), or shaded states.
 // Counts companies raising $1M+ with likely noise, public companies and corporate deals left out, like the Companies tab.
-const MAP_DAYS = { 30: 'last 30 days', 90: 'last 90 days', 180: 'last 6 months', 365: 'last 12 months' };
+// The date window in words, as the Date filed filter has it: "last 30 days", "since Jan 1, 2026"
+const windowText = () => {
+  if (!state.from && !state.to) return 'in the ' + ({ 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days] || 'last 30 days');
+  const l = rangeLabel();
+  return /^(Since|Through)/.test(l) ? l[0].toLowerCase() + l.slice(1) : 'in ' + l;
+};
+// The company-only filters that are on, in words, so the map says what it is counting
+const onlyText = () => [state.hiring && 'hiring now', state.visa && 'with H-1B history', state.again && 'raised before', state.stage && state.stage.toLowerCase() + ' stage'].filter(Boolean).join(', ');
 const BLUE = '#00288e';
 // Same projection the us-atlas "albers" shapes were drawn with, so bubbles land on the right spot
 const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
 
 function mapRows() {
   const keep = state;
-  state = { ...state, days: MAP_DAYS[state.mapdays] ? state.mapdays : '90', from: '', to: '', min: null, startup: true, metro: '' };
+  // Same filters as the Companies tab (date included), at $1M+ and startups only
+  state = { ...state, min: null, startup: true, metro: '' };
   const rows = filterRows('companies', false);
   state = keep;
   return rows;
@@ -682,10 +704,9 @@ function drawTeaser() {
   const top = mapGroups(mapRows(), (r) => r.metro).sort((a, b) => b.companies - a.companies).slice(0, 3);
   el.hidden = !top.length;
   if (!top.length) return;
-  const days = MAP_DAYS[state.mapdays] ? state.mapdays : '90';
   el.innerHTML = `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>` +
-    `<span>Most startups raising, ${esc(MAP_DAYS[days])}:</span> ` +
-    top.map((g) => `<a href="${esc(listLink('companies', { metro: g.key, days, startup: '1' }))}" data-link class="font-label text-label-lg text-light-primary hover:underline">${esc(g.key)}</a> <span class="font-mono tabular-nums">${count(g.companies)}</span>`).join(' · ') +
+    `<span>Most startups raising, ${esc(windowText().replace(/^in (the )?/, ''))}:</span> ` +
+    top.map((g) => `<a href="${esc(listLink('companies', { metro: g.key, startup: '1' }))}" data-link class="font-label text-label-lg text-light-primary hover:underline">${esc(g.key)}</a> <span class="font-mono tabular-nums">${count(g.companies)}</span>`).join(' · ') +
     ` <button type="button" data-goto="browse" class="fd-btn-sm ml-auto">See the map</button>`;
 }
 const topSectors = (g, n = 3) => [...g.sectors].sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -696,23 +717,21 @@ async function drawMap() {
   if (!geo || !markets.size) { $('mapcard').hidden = true; return; }
   if (state.view !== 'browse') return;
   const metros = state.mapview !== 'state', byDollars = state.mapby === 'raised';
-  const days = MAP_DAYS[state.mapdays] ? state.mapdays : '90';
   const val = (g) => byDollars ? g.raised : g.companies;
   const rows = mapRows();
   const groups = mapGroups(rows, metros ? (r) => r.metro : (r) => (US[r.state] && !r.agent ? r.state : '')).filter((g) => val(g) > 0);
   groups.sort((a, b) => val(b) - val(a));
   const nameOf = (k) => metros ? k : US[k];
-  const link = (k) => listLink('companies', { [metros ? 'metro' : 'state']: k, days, startup: '1' });
+  const link = (k) => listLink('companies', { [metros ? 'metro' : 'state']: k, startup: '1' });
 
   // Controls
   document.querySelectorAll('[data-mapview]').forEach((b) => press(b, b.dataset.mapview === (metros ? 'metro' : 'state')));
   document.querySelectorAll('[data-mapby]').forEach((b) => press(b, b.dataset.mapby === (byDollars ? 'raised' : 'companies')));
-  $('map-days').value = days;
 
   const all = new Set(rows.map((r) => r.cik));
   const placed = new Set(groups.flatMap((g) => [...g.ciks]));
-  $('map-summary').textContent = `${count(all.size)} ${state.sector ? state.sector.toLowerCase() + ' ' : ''}${all.size === 1 ? 'startup' : 'startups'}${state.state ? ' in ' + (US[state.state] || placeName(state.state)) : ''} raised ${money(d3.sum(rows, (r) => r.amount || 0))} in the ${MAP_DAYS[days]}` +
-    (state.q ? ` matching “${state.q}”` : '') + '.';
+  $('map-summary').textContent = `${count(all.size)} ${state.sector ? state.sector.toLowerCase() + ' ' : ''}${all.size === 1 ? 'startup' : 'startups'}${state.state ? ' in ' + (US[state.state] || placeName(state.state)) : ''} raised ${money(d3.sum(rows, (r) => r.amount || 0))} ${windowText()}` +
+    (state.q ? ` matching “${state.q}”` : '') + (onlyText() ? ` (${onlyText()})` : '') + '.';
   const off = all.size - placed.size;
   $('map-note').textContent = 'Companies raising $1M+; likely noise, public companies and corporate deals left out. Location is the address on the Form D. ' +
     (off ? `${count(off)} ${off === 1 ? 'company is' : 'companies are'} not on the map: outside the US, at a registered agent’s address (like Sheridan, WY or Delaware)${metros ? ', or in a city we couldn’t place' : ''}.` : '');
@@ -905,7 +924,6 @@ function wireMap() {
   });
   document.querySelectorAll('[data-mapview]').forEach((b) => b.addEventListener('click', () => set('mapview', b.dataset.mapview)));
   document.querySelectorAll('[data-mapby]').forEach((b) => b.addEventListener('click', () => set('mapby', b.dataset.mapby)));
-  $('map-days').addEventListener('change', (e) => set('mapdays', e.target.value));
 }
 
 // Open a browse link in place (no page reload, so the data isn't downloaded again)
@@ -951,7 +969,7 @@ function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; rend
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
 const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'hiring', 'startup', 'stage', 'by', 'from', 'to',
-  'mapview', 'mapby', 'mapdays'];
+  'mapview', 'mapby'];
 const BOOL_KEYS = ['noise', 'again', 'visa', 'hiring', 'startup'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
@@ -1102,7 +1120,7 @@ function preload() {
   if (!state.from && !state.to) $('f-days').value = state.days;
   if (state.min != null) $('f-min').value = state.min; else if (state.view !== 'companies') $('f-min').value = '0';
   $('f-startup').checked = state.startup;
-  $('badge-range').textContent = state.view === 'browse' ? 'Last 12 months' : { 7: 'Last 7 days', 90: 'Last 90 days', 365: 'Last 12 months' }[state.days] || 'Last 30 days';
+  $('badge-range').textContent = { 7: 'Last 7 days', 90: 'Last 90 days', 365: 'Last 12 months' }[state.days] || 'Last 30 days';
 }
 
 // Turn the CSV rows into the records the page uses; runs again when the full year replaces the recent file
