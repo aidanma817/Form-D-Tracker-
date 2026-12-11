@@ -280,7 +280,9 @@ function drawList(rows) {
   $('more').textContent = `Showing ${count(shown.length)} of ${count(rows.length)} · Load more`;
 }
 
+let drawerOpener = null;   // the row or card that opened the drawer, so closing it returns focus there
 function openDrawer(r) {
+  drawerOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const fund = r.kind === 'Fund';
   $('drawer-title').textContent = r.company;
   $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : r.industry].filter(Boolean).join(' · ');
@@ -337,15 +339,33 @@ function openDrawer(r) {
   $('drawer-close').focus();
 }
 function closeDrawer() {
+  if ($('drawer').classList.contains('hidden')) return;
   $('drawer').classList.add('hidden'); $('drawer').classList.remove('flex');
   $('drawer-backdrop').classList.add('hidden');
+  if (drawerOpener && document.contains(drawerOpener)) drawerOpener.focus();
+  drawerOpener = null;
+}
+// Keep Tab inside an open dialog (the detail drawer, or the phone filter sheet)
+function trapFocus(e) {
+  if (e.key !== 'Tab') return;
+  const box = !$('drawer').classList.contains('hidden') ? $('drawer') : document.body.classList.contains('filters-open') ? $('filters') : null;
+  if (!box) return;
+  const els = [...box.querySelectorAll('a[href], button, input, select, [tabindex="0"]')].filter((el) => el.offsetParent !== null && !el.disabled);
+  if (!els.length) return;
+  const first = els[0], last = els[els.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 function render() {
   const view = state.view, funds = view === 'funds', people = view === 'people', browse = view === 'browse';
   // Sync the controls with the state
-  document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  document.querySelectorAll('[role=tab]').forEach((b) => {
+    const on = b.dataset.view === view;
+    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+  });
   $('view-hint').textContent = HINTS[view];
+  $('panel').setAttribute('aria-labelledby', 'tab-' + view);
   $('wrap-sector').hidden = funds; $('wrap-fund').hidden = !funds;
   $('wrap-noise').hidden = view === 'all' || people || browse; $('wrap-again').hidden = funds || people || browse;
   $('wrap-sector').hidden = funds; $('download').hidden = browse;
@@ -692,7 +712,7 @@ function press(b, on) {
   b.classList.toggle('!bg-light-primary', on); b.classList.toggle('!text-light-on-primary', on);
 }
 function tipText(g, metros) {
-  return `${metros ? g.key : US[g.key]}: ${count(g.companies)} companies raised ${money(g.raised)}`;
+  return `${metros ? g.key : US[g.key]}: ${count(g.companies)} ${g.companies === 1 ? 'company' : 'companies'} raised ${money(g.raised)}`;
 }
 function tipHtml(g, touchTip = false) {
   const metros = state.mapview !== 'state';
@@ -712,6 +732,11 @@ function showTip(el, x, y, touchTip = false) {
 }
 function wireMap() {
   d3.select('#map-svg').call(mapZoom);
+  // Keyboard: + and - zoom, 0 shows the whole map, while focus is on the map
+  $('map-svg').addEventListener('keydown', (e) => {
+    const f = { '+': 2, '=': 2, '-': 0.5, '_': 0.5 }[e.key];
+    if (f) { e.preventDefault(); zoomBy(f); } else if (e.key === '0') { e.preventDefault(); zoomReset(); }
+  });
   $('map-zoom-in').addEventListener('click', () => zoomBy(2));
   $('map-zoom-out').addEventListener('click', () => zoomBy(0.5));
   $('map-zoom-reset').addEventListener('click', zoomReset);
@@ -787,6 +812,8 @@ function drawFilterCount() {
 }
 function openSheet(open) {
   document.body.classList.toggle('filters-open', open);
+  if (open) { $('filters').setAttribute('role', 'dialog'); $('filters').setAttribute('aria-modal', 'true'); }
+  else { $('filters').removeAttribute('role'); $('filters').removeAttribute('aria-modal'); }
   $('filters-backdrop').hidden = !open;
   $('filters-btn').setAttribute('aria-expanded', String(open));
   if (open) $('filters-close').focus(); else $('filters-btn').focus();
@@ -835,6 +862,17 @@ function wire() {
   document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => {
     state = { ...state, view: b.dataset.view, min: null, sort: null, limit: PAGE }; render();
   }));
+  // Arrow keys, Home and End move between tabs (the usual tab-list keys)
+  $('tabs').addEventListener('keydown', (e) => {
+    const tabs = [...document.querySelectorAll('[role=tab]')], i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault();
+    const t = tabs[(j + tabs.length) % tabs.length];
+    t.focus(); t.click();
+  });
+  document.addEventListener('keydown', trapFocus);
   let timer;
   $('search-form').addEventListener('submit', (e) => { e.preventDefault(); set('q', $('f-q').value); });
   $('f-q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => set('q', e.target.value), 250); });
@@ -862,7 +900,10 @@ function wire() {
   const open = (e) => {
     if (e.target.closest('[data-stop]')) return;
     const el = e.target.closest('[data-i]');
-    if (el && (e.type === 'click' || e.key === 'Enter')) openDrawer(current[Number(el.dataset.i)]);
+    if (!el || (e.type !== 'click' && e.key !== 'Enter')) return;
+    // Without preventDefault, the same Enter press lands on the drawer's Close button and shuts it straight away
+    if (e.type === 'keydown') e.preventDefault();
+    openDrawer(current[Number(el.dataset.i)]);
   };
   $('map-teaser').addEventListener('click', (e) => {
     const a = e.target.closest('[data-link]'), b = e.target.closest('[data-goto]');
