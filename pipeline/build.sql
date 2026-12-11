@@ -87,6 +87,13 @@ CREATE OR REPLACE MACRO name_sector(n) AS CASE
   WHEN regexp_matches(n, '(?i)(solar|energy|\bpower\b|batter(y|ies)|nuclear|fusion|hydrogen|uranium|lithium|\bmining|minerals?\b|copper|\bgold\b|geothermal)') THEN 'Energy'
   END;
 
+-- Energy is two very different job markets: oil, gas and mining vs clean power, storage, nuclear and climate tech
+CREATE OR REPLACE MACRO extractive(n, ind) AS coalesce(ind, '') IN ('Oil and Gas', 'Coal Mining') OR regexp_matches(n,
+  '(?i)(\boil\b|petroleum|natural resources|\bgas\b|drilling|royalt|\bmining|\bminerals?\b|\bmetals?\b|\bgold\b|silver|copper|uranium|lithium|\bresources\b|exploration|\bcoal\b)');
+-- Hand-checked sectors for well-known companies the rules get wrong (Saronic files as "Other Technology").
+-- One row per company: cik, company, sector, why. Add to it when a reader spots a misfile.
+CREATE OR REPLACE TABLE sector_fix AS SELECT cik, sector FROM read_csv('data/sector_overrides.csv', header=true, all_varchar=true);
+
 -- 3e. Keep the last 12 months and add the columns the site uses
 CREATE OR REPLACE TABLE site AS
 WITH win AS (
@@ -95,7 +102,7 @@ WITH win AS (
 labeled AS (
   SELECT *,
     CASE WHEN industry = 'Pooled Investment Fund' THEN 'Fund' ELSE 'Company' END AS kind,
-    CASE
+    coalesce((SELECT s.sector FROM sector_fix s WHERE s.cik = win.cik), CASE
       WHEN industry = 'Pooled Investment Fund' THEN 'Investment fund'
       WHEN coalesce(industry, 'Other') IN ('Other','Computers','Telecommunications','Other Technology','Manufacturing','Airlines and Airports') AND aero_name(company)
         THEN 'Aerospace & defense'
@@ -107,14 +114,16 @@ labeled AS (
       WHEN industry IN ('Airlines and Airports','Lodging and Conventions','Tourism and Travel Services','Other Travel') THEN 'Travel'
       WHEN industry IN ('Retailing','Restaurants') THEN 'Retail & restaurants'
       WHEN industry IN ('Agriculture','Business Services','Manufacturing') THEN industry
-      ELSE coalesce(name_sector(company), 'Other') END AS sector,
+      ELSE coalesce(name_sector(company), 'Other') END) AS sector0,
     count(*) OVER (PARTITION BY cik) AS n_filings
   FROM win
 ),
 keyed AS (
   -- A fund family's key: the name without legal suffixes or parallel-vehicle markers,
   -- so "Acme Fund IV, L.P.", "Acme Fund IV-A, L.P." and "Acme Fund IV (Offshore) Ltd" share one key
-  SELECT *,
+  SELECT * EXCLUDE (sector0),
+    CASE WHEN sector0 = 'Energy' THEN CASE WHEN extractive(company, industry) THEN 'Oil, gas & mining' ELSE 'Energy & climate' END
+         ELSE sector0 END AS sector,
     CASE WHEN kind = 'Fund' THEN
       trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(upper(company),
         '\([^)]*\)', ' ', 'g'),                                   -- drop "(US)", "(Offshore)", "(Lux Feeder)"

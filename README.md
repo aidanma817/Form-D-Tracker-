@@ -34,6 +34,8 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 - **Data**: the Labor Department's [OFLC disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance), every Labor Condition Application (LCA). An employer needs a certified LCA before it can file an H-1B petition. We count certified H-1B LCAs from the last three federal fiscal years (FY2024–FY2026 right now; a fiscal year starts Oct 1).
 - **What the number means**: how many H-1B LCAs the company had certified. It shows the company sponsors, not how many visas were granted: one LCA can cover several workers, and some never turn into a petition.
 - **Matching**: Form D and the DOL data share no ID, so we match on the company name after removing punctuation and legal suffixes (Inc, LLC, Corp...), and the DOL employer must be in the same state as the Form D address. One exception: when the Form D gives a Delaware address (often a registered agent), a name found in exactly one state in the DOL data counts. Names shorter than 4 letters are skipped. This is strict on purpose, to avoid showing another company's visas.
+- **Tiers**: 10+ filings in three years is a regular sponsor, 3 to 9 is several people, and 1 or 2 gets a lighter outlined tag, because that is often one person, such as a founder.
+- **Job titles and salaries**: the detail panel lists the company's most common H-1B job titles with the average offered salary (the wage on the LCA, per year). `pipeline/fetch_h1b.py` keeps the top 3 titles per employer in `data/h1b/titles.csv`.
 - **"No H-1B record found" is not "doesn't sponsor"**: new companies often have no history yet, and a company that files under a different legal name (X.AI Holdings Corp vs X.AI Corp) won't match.
 - **Size**: the DOL files are 50–150 MB each, so `pipeline/fetch_h1b.py` keeps only per-employer counts (`data/h1b/employers.csv`, ~10 MB) and the list of quarters it has (`data/h1b/quarters.txt`). The daily refresh downloads nothing until the DOL posts a new quarter. The site loads a small extra file, `docs/data/companies.csv` (~50 KB), so the main data file doesn't grow.
 - Funds are not matched (fund vehicles don't employ people; their management companies have different names).
@@ -50,6 +52,11 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 - **Save** on any row (or in its detail panel) adds it to the **Saved** tab, which shows each saved company or fund at its latest Form D, whatever the filters say. A saved company that files again gets a **New filing** tag until you open it.
 - Rows filed since your last visit get a **New** tag, with a "Show only new" button. "Last visit" means the last time the page loaded different data, so reloading on the same day keeps the tags.
 - Both are kept in your browser's localStorage. There's no account, nothing is sent anywhere, and they don't follow you to another browser or device.
+
+### Sectors
+- Sectors start from the industry box on Form D, then company names fill gaps (a name with "Space" or "Defense" goes to Aerospace & defense, for example).
+- **Energy is split in two**: "Oil, gas & mining" (oil and gas or coal filings, and names with oil, gas, mining, minerals, metals, gold, copper, uranium, lithium or resources) and "Energy & climate" (everything else: solar, storage, nuclear, grid, climate tech).
+- **Hand-checked fixes**: `data/sector_overrides.csv` moves well-known companies the rules get wrong, such as Saronic, Shield AI and Castelion (filed as "Other Technology") to Aerospace & defense. Add a row when you spot a misfile.
 
 ## How it works
 1. `pipeline/fetch_quarterly.py` downloads the SEC's quarterly [Form D data sets](https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets).
