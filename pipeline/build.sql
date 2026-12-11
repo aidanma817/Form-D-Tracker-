@@ -77,6 +77,16 @@ CREATE OR REPLACE MACRO roman(r) AS list_position(
   ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV',
    'XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV'], r);
 
+-- Form D's industry box is coarse and ~20% of companies pick "Other". Company names fill some of the gap:
+-- space and defense names get their own sector (from any tech/manufacturing/other box), and "Other"
+-- companies with an obvious health, tech or energy name move to that sector.
+CREATE OR REPLACE MACRO aero_name(n) AS regexp_matches(n, '(?i)(\bspace\b|aerospace|\bdefen[cs]e|orbital|satellite|launch systems|hypersonic|\bdrones?\b|missile|\bavionics)');
+CREATE OR REPLACE MACRO name_sector(n) AS CASE
+  WHEN regexp_matches(n, '(?i)(therapeutic|bioscience|\bbio|pharma|medical|\bhealth|clinic|surgical|genomic|diagnostic|\bdental|oncology|vaccine)') THEN 'Health care'
+  WHEN regexp_matches(n, '(?i)(\bai\b|\.ai\b|robotic|software|\bcloud|cyber|quantum|semiconductor|technolog|\blabs?\b|\bdata\b|computing|\bchips?\b)') THEN 'Technology'
+  WHEN regexp_matches(n, '(?i)(solar|energy|\bpower\b|batter(y|ies)|nuclear|fusion|hydrogen|uranium|lithium|\bmining|minerals?\b|copper|\bgold\b|geothermal)') THEN 'Energy'
+  END;
+
 -- 3e. Keep the last 12 months and add the columns the site uses
 CREATE OR REPLACE TABLE site AS
 WITH win AS (
@@ -87,6 +97,8 @@ labeled AS (
     CASE WHEN industry = 'Pooled Investment Fund' THEN 'Fund' ELSE 'Company' END AS kind,
     CASE
       WHEN industry = 'Pooled Investment Fund' THEN 'Investment fund'
+      WHEN coalesce(industry, 'Other') IN ('Other','Computers','Telecommunications','Other Technology','Manufacturing','Airlines and Airports') AND aero_name(company)
+        THEN 'Aerospace & defense'
       WHEN industry IN ('Commercial Banking','Insurance','Investing','Investment Banking','Other Banking and Financial Services') THEN 'Financial services'
       WHEN industry IN ('Coal Mining','Electric Utilities','Energy Conservation','Environmental Services','Oil and Gas','Other Energy') THEN 'Energy'
       WHEN industry IN ('Biotechnology','Health Insurance','Hospitals and Physicians','Pharmaceuticals','Other Health Care') THEN 'Health care'
@@ -95,7 +107,7 @@ labeled AS (
       WHEN industry IN ('Airlines and Airports','Lodging and Conventions','Tourism and Travel Services','Other Travel') THEN 'Travel'
       WHEN industry IN ('Retailing','Restaurants') THEN 'Retail & restaurants'
       WHEN industry IN ('Agriculture','Business Services','Manufacturing') THEN industry
-      ELSE 'Other' END AS sector,
+      ELSE coalesce(name_sector(company), 'Other') END AS sector,
     count(*) OVER (PARTITION BY cik) AS n_filings
   FROM win
 ),
@@ -151,6 +163,9 @@ SELECT strftime(filed, '%Y-%m-%d') AS filed, company, city, state, kind,
            THEN 'Parallel vehicle'
          WHEN kind = 'Company' AND regexp_matches(company, '(?i)(\ba series of\b|\bseries [0-9a-z-]+\b|\bspv\b)')
            THEN 'Series or SPV vehicle'
+         -- Buyout and holding vehicles ("Acme Acquisitions", "Labels Buyer LLC", "XYZ Bidco") are deals, not employers
+         WHEN kind = 'Company' AND regexp_matches(company, '(?i)(\bacquisitions?\b|\bbuyer\b|\bpurchaser\b|\bbidco\b|\btopco\b|\bholdco\b|\bmidco\b|merger sub|co-?invest)')
+           THEN 'Buyout or holding vehicle'
          WHEN kind = 'Company' AND regexp_matches(company, '(?i)(insurance|assurance|bancorp|\bbank\b|finance corp|funding (llc|corp|inc)|capital trust|\breit\b)')
            THEN 'Financial vehicle'
          WHEN kind = 'Company' AND n_filings >= 10 THEN 'Repeat filer (' || n_filings || ' filings)'

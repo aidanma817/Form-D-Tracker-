@@ -5,6 +5,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="map.css">
   <meta name="description" content="Search companies and funds that just raised private money, from SEC Form D filings. Updated daily. Built for job hunters.">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -206,6 +207,44 @@
 
           <!-- Browse view: totals by month, day, industry or location; each row opens the matching list -->
           <div id="bwrap" class="hidden flex-col gap-gutter-md">
+            <!-- Funding map: where startups in each sector are raising. Bubbles = job markets, or shaded states -->
+            <section id="mapcard" aria-labelledby="map-title" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                <div class="flex flex-col">
+                  <h2 id="map-title" class="font-title text-title-md text-light-on-surface">Where startups are raising</h2>
+                  <p id="map-summary" class="font-body text-body-sm text-light-on-surface-variant"></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <div class="inline-flex gap-gutter-xs" role="group" aria-label="Map view">
+                  <button type="button" class="fd-btn-sm" data-mapview="metro">Job markets</button>
+                  <button type="button" class="fd-btn-sm" data-mapview="state">States</button>
+                </div>
+                <div class="inline-flex gap-gutter-xs" role="group" aria-label="Size by">
+                  <button type="button" class="fd-btn-sm" data-mapby="companies">Companies</button>
+                  <button type="button" class="fd-btn-sm" data-mapby="raised">Dollars</button>
+                </div>
+                <select id="map-sector" class="fd-select !w-auto !py-1" aria-label="Sector"><option value="">All sectors</option></select>
+                <select id="map-days" class="fd-select !w-auto !py-1" aria-label="Filed in">
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="180">Last 6 months</option>
+                  <option value="365">Last 12 months</option>
+                </select>
+              </div>
+              <div class="map-grid">
+                <div class="map-box">
+                  <svg id="map-svg" viewBox="0 0 975 610" role="img" aria-labelledby="map-title map-summary"></svg>
+                  <div id="map-legend" class="map-legend"></div>
+                  <div id="map-tip" class="map-tip" hidden></div>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 id="map-top-title" class="font-label text-label-sm text-light-on-surface-variant">Top job markets</h3>
+                  <ol id="map-top" class="map-top"></ol>
+                </div>
+              </div>
+              <p id="map-note" class="font-body text-body-sm text-light-on-surface-variant"></p>
+            </section>
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span class="font-label text-label-sm text-light-on-surface-variant">Group by</span>
               <div id="by-btns" class="inline-flex flex-wrap gap-gutter-xs">

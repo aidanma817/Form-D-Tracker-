@@ -1,7 +1,7 @@
 // Form D Tracker: loads docs/data/filings.csv once, then filters, sorts and draws in the browser.
 // Plain JavaScript; d3 is only used for CSV parsing and number/date formats. Styling is Tailwind classes.
 
-const SECTORS = ['Technology', 'Health care', 'Energy', 'Manufacturing', 'Business Services', 'Retail & restaurants',
+const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy', 'Manufacturing', 'Business Services', 'Retail & restaurants',
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
   companies: 'Corporations only, one row per company, likely noise hidden. Click a row for the named contact and past raises.',
@@ -14,12 +14,15 @@ const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'E
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, startup: false, stage: '', by: 'month', from: '', to: '', limit: PAGE });
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, startup: false, stage: '', by: 'month', from: '', to: '', metro: '',
+  mapview: 'metro', mapby: 'companies', mapdays: '90', limit: PAGE });
 let state = defaults();
 let filings = [];
 let latest = '';
 let current = [];
 let h1bYears = '';   // e.g. "FY2024–26", the fiscal years the H-1B counts cover
+let markets = new Map();  // job market name -> [lon, lat], from data/places.csv
+let usMap = null;         // state shapes (data/us-states.json), loaded the first time the map is drawn
 let shownRows = []; // every row in the current view, for Download CSV   // rows currently listed, so a click can find its row
 
 const $ = (id) => document.getElementById(id);
@@ -71,6 +74,7 @@ function filterRows(view, perCompany = true) {
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
     (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
     (!state.state || r.state === state.state) &&
+    (!state.metro || r.metro === state.metro) &&
     (!q || r.search.includes(q)))
     .map((r) => ({ ...r, vehicles: 1 }));
   if (view !== 'funds') {
@@ -376,6 +380,7 @@ function render() {
     $('count-people').textContent = count(peopleRows().length);
     $('reset-btn').classList.add('hidden');
     drawBrowse();
+    drawMap().catch((e) => console.error(e));
     saveUrl();
     return;
   }
@@ -385,10 +390,10 @@ function render() {
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.startup || state.stage;
+  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.startup || state.stage;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
-  $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.state ? ' in ' + placeName(state.state) : ''}`;
+  $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
   else { $('tablewrap').hidden = $('phonewrap').hidden = !rows.length; drawList(rows); }
@@ -414,7 +419,7 @@ function listLink(view, extra) {
   if (state.state) p.set('state', state.state);
   if (state.sector && view !== 'funds') p.set('sector', state.sector);
   for (const [k, v] of Object.entries(extra)) p.set(k, v);
-  if (!p.has('from') && !p.has('to')) p.set('days', '365');
+  if (!p.has('from') && !p.has('to') && !p.has('days')) p.set('days', '365');
   return '?' + p;
 }
 const US = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
@@ -475,6 +480,164 @@ function drawBrowse() {
     </tr>`;
   }).join('') || `<tr><td colspan="5" class="px-gutter-md py-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Nothing matches the search or location.</td></tr>`;
 }
+// ---------- funding map ----------
+// Where startups are raising: bubbles per job market (pipeline/geo.py groups suburbs with their hub), or shaded states.
+// Counts companies raising $1M+ with likely noise, public companies and corporate deals left out, like the Companies tab.
+const MAP_DAYS = { 30: 'last 30 days', 90: 'last 90 days', 180: 'last 6 months', 365: 'last 12 months' };
+const BLUE = '#00288e';
+// Same projection the us-atlas "albers" shapes were drawn with, so bubbles land on the right spot
+const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
+
+function mapRows() {
+  const keep = state;
+  state = { ...state, days: MAP_DAYS[state.mapdays] ? state.mapdays : '90', from: '', to: '', min: null, startup: true, metro: '', state: '' };
+  const rows = filterRows('companies', false);
+  state = keep;
+  return rows;
+}
+// Add up raises per place: distinct companies, dollars, companies per sector, biggest raise
+function mapGroups(rows, key) {
+  const groups = new Map();
+  for (const r of rows) {
+    const k = key(r); if (!k) continue;
+    const g = groups.get(k) || groups.set(k, { key: k, ciks: new Set(), raised: 0, top: null, sectors: new Map() }).get(k);
+    if (!g.ciks.has(r.cik)) { g.ciks.add(r.cik); g.sectors.set(r.sector, (g.sectors.get(r.sector) || 0) + 1); }
+    g.raised += r.amount || 0;
+    if (!g.top || r.amount > g.top.amount) g.top = r;
+  }
+  return [...groups.values()].map((g) => ({ ...g, companies: g.ciks.size }));
+}
+const topSectors = (g, n = 3) => [...g.sectors].sort((a, b) => b[1] - a[1]).slice(0, n);
+
+async function drawMap() {
+  usMap ||= d3.json('data/us-states.json').catch(() => null);
+  const geo = await usMap;
+  if (!geo || !markets.size) { $('mapcard').hidden = true; return; }
+  if (state.view !== 'browse') return;
+  const metros = state.mapview !== 'state', byDollars = state.mapby === 'raised';
+  const days = MAP_DAYS[state.mapdays] ? state.mapdays : '90';
+  const val = (g) => byDollars ? g.raised : g.companies;
+  const rows = mapRows();
+  const groups = mapGroups(rows, metros ? (r) => r.metro : (r) => (US[r.state] && !r.agent ? r.state : '')).filter((g) => val(g) > 0);
+  groups.sort((a, b) => val(b) - val(a));
+  const nameOf = (k) => metros ? k : US[k];
+  const link = (k) => listLink('companies', { [metros ? 'metro' : 'state']: k, days, startup: '1' });
+
+  // Controls
+  document.querySelectorAll('[data-mapview]').forEach((b) => press(b, b.dataset.mapview === (metros ? 'metro' : 'state')));
+  document.querySelectorAll('[data-mapby]').forEach((b) => press(b, b.dataset.mapby === (byDollars ? 'raised' : 'companies')));
+  $('map-sector').value = state.sector; $('map-days').value = days;
+
+  const all = new Set(rows.map((r) => r.cik));
+  const placed = new Set(groups.flatMap((g) => [...g.ciks]));
+  $('map-summary').textContent = `${count(all.size)} ${state.sector ? state.sector.toLowerCase() + ' ' : ''}startups raised ${money(d3.sum(rows, (r) => r.amount || 0))} in the ${MAP_DAYS[days]}` +
+    (state.q ? ` matching “${state.q}”` : '') + '.';
+  const off = all.size - placed.size;
+  $('map-note').textContent = 'Companies raising $1M+; likely noise, public companies and corporate deals left out. Location is the address on the Form D. ' +
+    (off ? `${count(off)} ${off === 1 ? 'company is' : 'companies are'} not on the map: outside the US, at a registered agent’s address (like Sheridan, WY or Delaware)${metros ? ', or in a city we couldn’t place' : ''}.` : '');
+
+  const svg = d3.select('#map-svg');
+  svg.selectAll('*').remove();
+  const max = d3.max(groups, val) || 1;
+  if (metros) {
+    svg.append('path').attr('class', 'land').attr('d', geo.nation);
+    svg.append('path').attr('class', 'borders').attr('d', geo.borders);
+    const r = d3.scaleSqrt().domain([0, max]).range([0, 34]);
+    const pts = groups.map((g) => ({ g, xy: projection(markets.get(g.key)) })).filter((d) => d.xy);
+    svg.append('g').selectAll('circle').data(pts.slice().reverse()).join('circle')   // biggest drawn first, small ones on top
+      .attr('class', 'bubble').attr('cx', (d) => d.xy[0]).attr('cy', (d) => d.xy[1]).attr('r', (d) => Math.max(3, r(val(d.g))))
+      .attr('tabindex', 0).attr('role', 'link').attr('aria-label', (d) => tipText(d.g, metros));
+    // Name the biggest few, unless a label would run into one already placed
+    const boxes = [];
+    for (const d of pts.slice(0, 10)) {
+      const rad = Math.max(3, r(val(d.g))), w = d.g.key.length * 7, y = d.xy[1] - rad - 5;
+      // Keep labels inside the map near its left and right edges
+      const anchor = d.xy[0] - w / 2 < 4 ? 'start' : d.xy[0] + w / 2 > 971 ? 'end' : 'middle';
+      const x = anchor === 'start' ? Math.max(4, d.xy[0] - rad) : anchor === 'end' ? Math.min(971, d.xy[0] + rad) : d.xy[0];
+      const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      const box = [x0, y - 13, x0 + w, y + 2];
+      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      boxes.push(box);
+      svg.append('text').attr('class', 'label').attr('x', x).attr('y', y).attr('text-anchor', anchor).text(d.g.key);
+    }
+    const sizes = [max, max / 4].map((v) => byDollars ? v : Math.max(1, Math.round(v)));
+    // The legend is drawn at the map's on-screen scale, so its circles match the bubbles on a phone too
+    const k = ($('map-svg').clientWidth || 975) / 975, lr = (v) => r(v) * k;
+    $('map-legend').innerHTML = `<svg width="${2 * lr(max) + 4}" height="${2 * lr(max) + 4}" aria-hidden="true">` +
+      sizes.map((v) => `<circle cx="${lr(max) + 2}" cy="${2 * lr(max) + 2 - lr(v)}" r="${lr(v)}" fill="none" stroke="#757684"/>`).join('') +
+      `</svg><span>${sizes.map((v) => byDollars ? money(v) : count(v) + (v === 1 ? ' company' : ' companies')).join(' · ')}</span>`;
+  } else {
+    const color = d3.scaleSequentialSqrt([0, max], d3.interpolateRgb('#e3e6f4', BLUE));
+    const byKey = new Map(groups.map((g) => [g.key, g]));
+    svg.append('g').selectAll('path').data(geo.states).join('path')
+      .attr('class', (d) => 'state' + (byKey.has(d.id) ? '' : ' empty')).attr('d', (d) => d.d)
+      .attr('fill', (d) => byKey.has(d.id) ? color(val(byKey.get(d.id))) : '#f4f2fc')
+      .attr('tabindex', (d) => byKey.has(d.id) ? 0 : null).attr('role', (d) => byKey.has(d.id) ? 'link' : null)
+      .attr('aria-label', (d) => byKey.has(d.id) ? tipText(byKey.get(d.id), metros) : null);
+    svg.selectAll('.state').each(function (d) { this.__group = byKey.get(d.id); });
+    $('map-legend').innerHTML = `<span>${byDollars ? '$0' : '0'}</span><span class="ramp" style="background:linear-gradient(90deg,${color(0)},${color(max / 4)},${color(max)})"></span>` +
+      `<span>${byDollars ? money(max) : count(max) + ' companies'}</span>`;
+  }
+  svg.selectAll('circle').each(function (d) { this.__group = d.g; });
+
+  // Top list: the same places as text, so the map is never the only way in
+  $('map-top-title').textContent = metros ? 'Top job markets' : 'Top states';
+  $('map-top').innerHTML = groups.slice(0, 10).map((g) => {
+    const sub = state.sector ? (g.top ? `Biggest: ${esc(g.top.company)} · ${esc(money(g.top.amount))}` : '')
+      : topSectors(g, 2).map(([s, n]) => `${esc(s)} ${count(n)}`).join(' · ');
+    return `<li><a href="${esc(link(g.key))}" data-link>
+      <span class="name">${esc(nameOf(g.key))}</span><span class="val">${esc(byDollars ? money(g.raised) : count(g.companies))}</span>
+      <span class="bar" style="width:${Math.max(2, 100 * val(g) / max)}%"></span><span class="sub">${sub}</span></a></li>`;
+  }).join('') || '<li class="font-body text-body-sm text-light-on-surface-variant">Nothing matches.</li>';
+  mapLink = link;
+}
+let mapLink = () => '';
+function press(b, on) {
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('!bg-light-primary', on); b.classList.toggle('!text-light-on-primary', on);
+}
+function tipText(g, metros) {
+  return `${metros ? g.key : US[g.key]}: ${count(g.companies)} companies raised ${money(g.raised)}`;
+}
+function tipHtml(g) {
+  const metros = state.mapview !== 'state';
+  const sectors = state.sector ? '' : `<div class="muted">${topSectors(g).map(([s, n]) => `${esc(s)} <span class="num">${count(n)}</span>`).join(' · ')}</div>`;
+  return `<b>${esc(metros ? g.key : US[g.key])}</b><br><span class="num">${count(g.companies)}</span> ${g.companies === 1 ? 'company' : 'companies'} · <span class="num">${esc(money(g.raised))}</span> raised` +
+    sectors + (g.top ? `<div>Biggest: ${esc(g.top.company)} · <span class="num">${esc(money(g.top.amount))}</span></div>` : '') +
+    '<div class="muted">Click to see the list</div>';
+}
+function showTip(el, x, y) {
+  const tip = $('map-tip'), box = $('map-svg').parentNode.getBoundingClientRect();
+  tip.innerHTML = tipHtml(el.__group); tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x - box.left + 14, top = y - box.top + 14;
+  if (left + w > box.width) left = x - box.left - w - 14;
+  if (top + h > box.height) top = Math.max(0, y - box.top - h - 14);
+  tip.style.left = Math.max(0, left) + 'px'; tip.style.top = top + 'px';
+}
+function wireMap() {
+  const svg = $('map-svg'), mark = (e) => e.target.closest('.bubble, .state:not(.empty)');
+  svg.addEventListener('pointermove', (e) => { const el = mark(e); if (el && el.__group) showTip(el, e.clientX, e.clientY); else $('map-tip').hidden = true; });
+  svg.addEventListener('pointerleave', () => { $('map-tip').hidden = true; });
+  svg.addEventListener('focusin', (e) => { const el = mark(e); if (el && el.__group) { const r = el.getBoundingClientRect(); showTip(el, r.right, r.top + r.height / 2); } });
+  svg.addEventListener('focusout', () => { $('map-tip').hidden = true; });
+  const go = (e) => {
+    const el = mark(e);
+    if (!el || !el.__group || (e.type === 'keydown' && e.key !== 'Enter')) return;
+    $('map-tip').hidden = true;
+    followLink(mapLink(el.__group.key));
+  };
+  svg.addEventListener('click', go); svg.addEventListener('keydown', go);
+  $('map-top').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-link]');
+    if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); followLink(a.getAttribute('href')); }
+  });
+  document.querySelectorAll('[data-mapview]').forEach((b) => b.addEventListener('click', () => set('mapview', b.dataset.mapview)));
+  document.querySelectorAll('[data-mapby]').forEach((b) => b.addEventListener('click', () => set('mapby', b.dataset.mapby)));
+  $('map-sector').addEventListener('change', (e) => set('sector', e.target.value));
+  $('map-days').addEventListener('change', (e) => set('mapdays', e.target.value));
+}
+
 // Open a browse link in place (no page reload, so the data isn't downloaded again)
 function followLink(href) {
   state = { ...defaults() };
@@ -500,7 +663,8 @@ function drawStats() {
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
-const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'min', 'sort', 'noise', 'again', 'visa', 'startup', 'stage', 'by', 'from', 'to'];
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'startup', 'stage', 'by', 'from', 'to',
+  'mapview', 'mapby', 'mapdays'];
 const BOOL_KEYS = ['noise', 'again', 'visa', 'startup'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
@@ -583,9 +747,11 @@ function wire() {
 
 // ---------- load ----------
 async function main() {
-  const [rows, meta, extra] = await Promise.all([d3.csv('data/filings.csv'), d3.json('data/meta.json'),
-    d3.csv('data/companies.csv').catch(() => [])]);   // optional: tickers and H-1B history (pipeline/enrich.py)
+  const [rows, meta, extra, places] = await Promise.all([d3.csv('data/filings.csv'), d3.json('data/meta.json'),
+    d3.csv('data/companies.csv').catch(() => []),    // optional: tickers and H-1B history (pipeline/enrich.py)
+    d3.csv('data/places.csv').catch(() => [])]);     // optional: city -> job market and map position (pipeline/geo.py)
   const byCik = new Map(extra.map((x) => [x.cik, x]));
+  const byCity = new Map(places.map((p) => [p.city + '|' + p.state, p]));
   h1bYears = meta.h1b_from ? `${meta.h1b_from.slice(0, 6)}–${meta.h1b_through.slice(4, 6)}` : '';
   filings = rows.map((r) => {
     const fund = r.kind === 'Fund';
@@ -608,8 +774,12 @@ async function main() {
     const flag = r.flag || (fund || amount < 1e8 ? ''
       : people.length <= 1 ? 'One person on a $100M+ filing'
       : people.some((p) => /\b(ceo|chief executive)/i.test(p.role) && /\b(cfo|chief financial)/i.test(p.role)) ? 'Same person is CEO and CFO on a $100M+ filing' : '');
+    // Job market for the map: '' when the city isn't known or the address is a registered agent's
+    const geo = byCity.get(r.city + '|' + r.state);
+    if (geo && geo.agent !== '1' && !markets.has(geo.place)) markets.set(geo.place, [+geo.lon, +geo.lat]);
     return {
       ...r, company, contact, industry, place, people, flag, established,
+      metro: geo && geo.agent !== '1' ? geo.place : '', agent: !!geo && geo.agent === '1',
       h1b: x.h1b_lcas ? { lcas: Number(x.h1b_lcas), employer: x.h1b_employer, match: x.h1b_match,
         years: x.h1b_by_year.split(';').map((y) => y.split(':').map(Number)) } : null,
       investors,
@@ -626,7 +796,7 @@ async function main() {
   latest = meta.latest_filed;
   $('badge-range').textContent = `${d3.utcFormat('%b %Y')(new Date(meta.earliest_filed + 'T00:00:00Z'))} – ${d3.utcFormat('%b %-d, %Y')(new Date(latest + 'T00:00:00Z'))}`;
   $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(new Date(meta.built_at)) + ' · filings through ' + fmtDate(latest);
-  for (const s of SECTORS) $('f-sector').add(new Option(s, s));
+  for (const s of SECTORS) { $('f-sector').add(new Option(s, s)); $('map-sector').add(new Option(s, s)); }
   // US states first by count, then other countries
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
   for (const [s, n] of byState.filter(([s]) => !PLACES[s])) $('f-state').add(new Option(`${s} (${count(n)})`, s));
@@ -638,6 +808,7 @@ async function main() {
   }
   loadUrl();
   wire();
+  wireMap();
   drawStats();
   render();
 }
