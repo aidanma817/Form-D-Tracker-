@@ -32,3 +32,5 @@
 @media (max-width: 767px) {
   body:not(.filters-open) #filters label[for=f-q] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+/* The map teaser is a desktop nudge; phones get the tab */
+@media (max-width: 767px) { #map-teaser { display: none !important; } }

@@ -155,7 +155,7 @@
             <button role="tab" data-view="funds" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
             <button role="tab" data-view="all" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
             <button role="tab" data-view="people" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
-            <button role="tab" data-view="browse" class="fd-tab"><span>Browse</span></button>
+            <button role="tab" data-view="browse" class="fd-tab"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span><span>Map &amp; trends</span></button>
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
             <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
@@ -165,6 +165,7 @@
         </div>
 
         <p id="view-hint" class="font-body text-body-sm text-light-on-surface-variant -mt-gutter-sm"></p>
+        <div id="map-teaser" class="flex flex-wrap items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface" hidden></div>
 
         <div id="panel" role="tabpanel" class="flex flex-col gap-gutter-md">
           <!-- Desktop table -->
@@ -218,7 +219,7 @@
           </div>
           <ul id="pcards" class="md:hidden flex flex-col gap-gutter-sm"></ul>
 
-          <!-- Browse view: totals by month, day, industry or location; each row opens the matching list -->
+          <!-- Map & trends view (internally "browse"): totals by month, day, industry or location; each row opens the matching list -->
           <div id="bwrap" class="hidden flex-col gap-gutter-md">
             <!-- Funding map: where startups in each sector are raising. Bubbles = job markets, or shaded states -->
             <section id="mapcard" aria-labelledby="map-title" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-sm">
