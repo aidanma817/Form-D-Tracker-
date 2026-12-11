@@ -4,17 +4,17 @@
 const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy', 'Manufacturing', 'Business Services', 'Retail & restaurants',
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
-  companies: 'Corporations only, one row per company, likely noise hidden. Click a row for the named contact and past raises.',
+  companies: 'Startups only by default (public companies and corporate deals hidden), one row per company. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
-  browse: 'Totals for companies raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. Click a row to see the list; every row is a link you can share.',
+  browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. Click a row to see the list; every row is a link you can share.',
   people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
 const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Browse' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, startup: false, stage: '', by: 'month', from: '', to: '', metro: '',
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
   mapview: 'metro', mapby: 'companies', mapdays: '90', limit: PAGE });
 let state = defaults();
 let filings = [];
@@ -69,7 +69,7 @@ function filterRows(view, perCompany = true) {
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
     (!state.visa || view === 'funds' || r.h1b) &&
-    (!state.startup || view === 'funds' || !r.established) &&
+    (!state.startup || view !== 'companies' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
     (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
@@ -363,7 +363,9 @@ function render() {
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
-  $('wrap-visa').hidden = $('wrap-startup').hidden = $('wrap-stage').hidden = funds || people || browse;
+  $('wrap-visa').hidden = $('wrap-stage').hidden = funds || people || browse;
+  $('wrap-startup').hidden = view !== 'companies';
+  $('checks').hidden = browse;
   $('f-visa').checked = state.visa; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
@@ -372,7 +374,11 @@ function render() {
     b.closest('th').setAttribute('aria-sort', on ? 'descending' : 'none');
   });
 
+  const DAYS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
+  $('badge-range').textContent = browse ? 'Last 12 months' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
+  drawFilterCount();
   if (browse) {
+    $('results-summary').textContent = '';
     for (const id of ['tablewrap', 'phonewrap', 'ptablewrap', 'pcards']) $(id).hidden = true;
     $('bwrap').classList.remove('hidden'); $('bwrap').classList.add('flex');
     drawEmpty(false, {}); $('more').hidden = true;
@@ -390,10 +396,11 @@ function render() {
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.startup || state.stage;
+  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.startup !== d.startup || state.stage;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}`;
+  $('sheet-done').textContent = `Show ${count(rows.length)} ${people ? 'people' : rows.length === 1 ? 'result' : 'results'}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
   else { $('tablewrap').hidden = $('phonewrap').hidden = !rows.length; drawList(rows); }
@@ -648,7 +655,7 @@ function followLink(href) {
 
 // The stat strip describes the last 30 days as a whole, not the current filters
 function drawStats() {
-  const corp = (r) => r.kind === 'Company' && !r.flag && r.entity === 'Corp' && r.amount >= 1e6;
+  const corp = (r) => r.kind === 'Company' && !r.flag && !r.established && r.entity === 'Corp' && r.amount >= 1e6;
   const cutoff = (n) => new Date(Date.parse(latest + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
   const c30 = cutoff(30), c7 = cutoff(7);
   const companies = new Set(filings.filter((r) => corp(r) && r.filed > c30).map((r) => r.cik));
@@ -658,6 +665,21 @@ function drawStats() {
   $('stat-companies-week').textContent = `+${count(week.size)} this week`;
   $('stat-funds').textContent = count(funds.size);
   $('stat-noise').textContent = count(filings.filter((r) => r.flag && r.filed > c30).length);
+}
+
+// Phone filter sheet: the Filters button shows how many filters are on (search not counted, it stays on screen)
+function drawFilterCount() {
+  const d = defaults(), v = state.view;
+  const n = [state.state, state.metro, v !== 'funds' && state.sector, v === 'funds' && state.fund, state.days !== d.days || state.from || state.to,
+    state.min != null, state.again, state.noise, state.visa, v === 'companies' && state.startup !== d.startup, state.stage].filter(Boolean).length;
+  $('filters-n').textContent = n; $('filters-n').hidden = !n;
+  $('filters-btn').setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
+}
+function openSheet(open) {
+  document.body.classList.toggle('filters-open', open);
+  $('filters-backdrop').hidden = !open;
+  $('filters-btn').setAttribute('aria-expanded', String(open));
+  if (open) $('filters-close').focus(); else $('filters-btn').focus();
 }
 
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
@@ -717,6 +739,9 @@ function wire() {
   $('f-stage').addEventListener('change', (e) => set('stage', e.target.value));
   const reset = () => { state = { ...defaults(), view: state.view }; render(); };
   $('reset-btn').addEventListener('click', reset);
+  $('sheet-reset').addEventListener('click', reset);
+  $('filters-btn').addEventListener('click', () => openSheet(true));
+  for (const id of ['filters-close', 'sheet-done', 'filters-backdrop']) $(id).addEventListener('click', () => openSheet(false));
   $('empty-reset-btn').addEventListener('click', reset);
   $('empty-year-btn').addEventListener('click', () => set('days', '365'));
   $('more').addEventListener('click', () => { state.limit += PAGE; render(); });
@@ -742,7 +767,10 @@ function wire() {
   for (const id of ['tbody', 'cards', 'ptbody', 'pcards']) { $(id).addEventListener('click', open); $(id).addEventListener('keydown', open); }
   $('drawer-close').addEventListener('click', closeDrawer);
   $('drawer-backdrop').addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('filters-open')) openSheet(false); else closeDrawer();
+  });
 }
 
 // ---------- load ----------
@@ -794,8 +822,10 @@ async function main() {
     };
   });
   latest = meta.latest_filed;
-  $('badge-range').textContent = `${d3.utcFormat('%b %Y')(new Date(meta.earliest_filed + 'T00:00:00Z'))} – ${d3.utcFormat('%b %-d, %Y')(new Date(latest + 'T00:00:00Z'))}`;
-  $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(new Date(meta.built_at)) + ' · filings through ' + fmtDate(latest);
+  // "Updated Dec 11, 2:57 PM"; name the last filing date only when it lags the refresh
+  const built = new Date(meta.built_at);
+  $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(built) +
+    (d3.timeFormat('%Y-%m-%d')(built) > latest ? ' · filings through ' + d3.utcFormat('%b %-d')(new Date(latest + 'T00:00:00Z')) : '');
   for (const s of SECTORS) { $('f-sector').add(new Option(s, s)); $('map-sector').add(new Option(s, s)); }
   // US states first by count, then other countries
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
