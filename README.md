@@ -15,6 +15,8 @@ Each company also gets an **estimated stage** and its **H-1B history** (both exp
 
 The **Browse** tab totals the last 12 months by month, day, industry or location, and links to the largest startup rounds of the year (public companies and corporate deals left out). Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=browse&by=state`), so it can be bookmarked or shared.
 
+The top of **Browse** is a **funding map**: where startups raising $1M+ are, by job market (suburbs grouped with their hub, so Palo Alto counts as the SF Bay Area) or by state. Pick a sector and a time window, size by number of companies or dollars, and click a place to open its list. Public companies, corporate deals, likely noise and registered-agent addresses (Sheridan, WY and Delaware) are left off.
+
 Each row links to the SEC filing, names the executive listed on it, and links to the company website (top web result).
 
 ## What's real and what's estimated
@@ -42,8 +44,9 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 4. `pipeline/build.sql` (run by `build.py` with DuckDB) joins everything, keeps the last 12 months, flags noise and writes `docs/data/filings.csv`.
 5. `pipeline/fetch_h1b.py` adds any new Labor Department H-1B quarter to `data/h1b/` (a few times a year).
 6. `pipeline/enrich.py` writes `docs/data/companies.csv`: stock tickers (from the SEC) and H-1B history per company.
-7. `docs/` is a static site (GitHub Pages) that reads those files.
-8. `.github/workflows/refresh.yml` runs all of this every morning.
+7. `pipeline/geo.py` writes `docs/data/places.csv`: each US city's job market and map position, from a committed list of US cities (`data/geo/us_cities.csv`). No API calls.
+8. `docs/` is a static site (GitHub Pages) that reads those files.
+9. `.github/workflows/refresh.yml` runs all of this every morning.
 
 ## Run it yourself
 ```
@@ -54,6 +57,7 @@ python pipeline/fetch_history.py    # first run downloads ~30 quarters, takes a 
 python pipeline/fetch_daily.py
 python pipeline/fetch_h1b.py       # first run downloads 12 quarters (~1 GB, a few minutes)
 python pipeline/build.py
+python pipeline/geo.py
 python pipeline/enrich.py
 python -m http.server -d docs 8000
 ```
@@ -68,5 +72,8 @@ npm run build:css
 ## Noise rules
 SPV / feeder / parallel fund vehicles, "series" vehicles, companies with 10+ filings in a year (e.g. bank structured-note issuers), banking / insurance / investing vehicles, real estate LLCs and LPs, companies reporting $0 sold, and (in the browser, `docs/app.js`) $100M+ filings that name only one person or list the same person as CEO and CFO. Rules use names and SEC codes, so expect some mistakes both ways. See `pipeline/build.sql`.
 
+## Sectors
+Form D's industry box is coarse and about 1 in 5 companies tick "Other". `pipeline/build.sql` uses company names to help: space and defense names ("Stoke Space", "Chariot Defense") get an **Aerospace & defense** sector, and "Other" companies with an obvious health, tech or energy/mining name move to that sector. That moves roughly 1 in 7 "Other" companies; the rest stay "Other" because the name says nothing. Buyout and holding vehicles ("Acme Acquisitions", "Labels Buyer LLC", "XYZ TopCo") are flagged as noise.
+
 ## Data
-U.S. Securities and Exchange Commission, EDGAR. Form D amounts are self-reported; "amount sold" is money raised so far, not the round size.
+U.S. Securities and Exchange Commission, EDGAR. City coordinates: [GeoNames](https://www.geonames.org) (CC BY 4.0), via the cities.json package. State shapes: [us-atlas](https://github.com/topojson/us-atlas) (US Census Bureau). Form D amounts are self-reported; "amount sold" is money raised so far, not the round size.

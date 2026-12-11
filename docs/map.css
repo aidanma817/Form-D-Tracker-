@@ -1,0 +1,32 @@
+/* Funding map (Browse tab). Plain CSS so the compiled Tailwind file doesn't need rebuilding. */
+.map-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 1024px) { .map-grid { grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); } }
+.map-box { position: relative; }
+#map-svg { width: 100%; height: auto; display: block; }
+#map-svg .land { fill: #f4f2fc; stroke: none; }
+#map-svg .borders { fill: none; stroke: #c4c5d5; stroke-width: 0.75; stroke-linejoin: round; }
+#map-svg .state { stroke: #fff; stroke-width: 0.75; cursor: pointer; }
+#map-svg .state.empty { cursor: default; }
+#map-svg .state:hover:not(.empty), #map-svg .state:focus-visible { stroke: #1a1b22; stroke-width: 1.5; outline: none; }
+#map-svg .bubble { fill: #00288e; fill-opacity: 0.5; stroke: #fff; stroke-width: 2; cursor: pointer; }
+#map-svg .bubble:hover, #map-svg .bubble:focus-visible { fill-opacity: 0.85; outline: none; }
+#map-svg .label { font: 600 13px 'Instrument Sans', sans-serif; fill: #1a1b22; pointer-events: none;
+  paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.map-tip { position: absolute; z-index: 10; pointer-events: none; max-width: 260px; padding: 8px 12px; border-radius: 6px;
+  background: #fff; border: 1px solid #c4c5d5; box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  font: 400 13px/18px 'Instrument Sans', sans-serif; color: #1a1b22; }
+.map-tip b { font-weight: 600; }
+.map-tip .muted { color: #444653; }
+.map-tip .num { font-family: 'Source Code Pro', monospace; font-variant-numeric: tabular-nums; }
+.map-legend { display: flex; align-items: center; gap: 8px; font: 400 12px 'Instrument Sans', sans-serif; color: #444653; margin-top: 4px; }
+.map-legend .ramp { width: 140px; height: 8px; border-radius: 4px; }
+.map-legend svg { overflow: visible; }
+.map-top { display: flex; flex-direction: column; }
+.map-top li a { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 8px; border-radius: 6px; color: #1a1b22; }
+.map-top li a:hover, .map-top li a:focus-visible { background: #f4f2fc; outline: none; }
+.map-top .name { font: 600 13px/18px 'Instrument Sans', sans-serif; }
+.map-top .val { font: 500 13px/18px 'Source Code Pro', monospace; font-variant-numeric: tabular-nums; text-align: right; }
+.map-top .sub { grid-column: 1 / -1; font: 400 12px/16px 'Instrument Sans', sans-serif; color: #444653; }
+.map-top .bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: #00288e; opacity: .55; }
+/* On phones the map is small: the list beside it carries the names */
+@media (max-width: 640px) { #map-svg .label { display: none; } }

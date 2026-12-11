@@ -27,6 +27,8 @@ jobs:
         run: python pipeline/fetch_h1b.py
       - name: Build the site data
         run: python pipeline/build.py
+      - name: Put each city on the funding map
+        run: python pipeline/geo.py
       - name: Add public-company tickers and H-1B history
         run: python pipeline/enrich.py
         env: { SEC_USER_AGENT: "${{ vars.SEC_USER_AGENT }}" }
