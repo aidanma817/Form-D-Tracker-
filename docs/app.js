@@ -30,7 +30,8 @@ let usMap = null;         // state shapes (data/us-states.json), loaded the firs
 function matcher(q) {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return () => true;
-  const res = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  // Two letters or fewer ("ai", "ar") must be a whole word, or "ai" would also find Aikido
+  const res = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (w.length <= 2 ? '(?![a-z0-9])' : '')));
   return (r) => res.every((re) => re.test(r.search));
 }
 
@@ -247,6 +248,8 @@ function jobsHtml(r) {
     <span class="font-body text-body-sm text-light-on-surface-variant">Checked ${esc(fmtDate(j.checked))}. We found this board by guessing from the company name and kept it because ${esc(HOW[j.how] || j.how)}, so check it's the right company.</span>`;
 }
 
+// Show our sector where it says more than the Form D box ("Aerospace & defense" rather than "Technology" for Stoke Space)
+const label = (r) => ['Aerospace & defense', 'Energy & climate', 'Oil, gas & mining'].includes(r.sector) ? r.sector : r.industry;
 const checkTag = (r) => r.check ? tag('bg-light-error-container text-light-on-error-container', 'Check: first filing $100M+',
   'This company has no earlier Form D since 2019 and reports $100M+ on its first one. That can be a real large round, or a typo on the filing: check the SEC form.') : '';
 const badge = (r) => newTag(r) + kindBadge(r) + checkTag(r);
@@ -348,7 +351,7 @@ function drawList(rows) {
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex items-center gap-gutter-sm flex-wrap"><span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>${badge(r)}${flagTag(r)}</div></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
         <span class="font-body text-body-md text-light-on-surface">${esc(r.place)}</span>
-        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(r.kind === 'Fund' ? (r.fund_type || 'Fund') : r.industry)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(r.kind === 'Fund' ? (r.fund_type || 'Fund') : label(r))}</span>
       </div></td>
       <td class="px-gutter-md py-gutter-md align-top text-right"><div class="flex flex-col gap-gutter-xs items-end">
         <span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>
@@ -371,7 +374,7 @@ function drawList(rows) {
         <span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>
         <span class="flex flex-col items-end"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>${totalLine(r)}</span>
       </div>
-      <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : r.industry].filter(Boolean).join(' · '))}</span>
+      <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : label(r)].filter(Boolean).join(' · '))}</span>
       ${r.contact ? `<span class="font-body text-body-sm text-light-on-surface">${esc(name)}${role ? ` <span class="text-light-on-surface-variant">· ${esc(role)}</span>` : ''}</span>` : ''}
       <div class="flex flex-wrap items-center gap-gutter-xs">${badge(r)}${flagTag(r)}</div>
       <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">${links(r)}</div>
@@ -393,7 +396,7 @@ function openDrawer(r) {
   drawerOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const fund = r.kind === 'Fund';
   $('drawer-title').textContent = r.company;
-  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : r.industry].filter(Boolean).join(' · ');
+  $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : label(r)].filter(Boolean).join(' · ');
   $('drawer-cik').textContent = 'SEC CIK ' + r.cik;
   $('drawer-amount').textContent = amountText(r) + (r.amount == null ? '' : fund ? ' target' : ' sold');
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
