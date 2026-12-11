@@ -571,14 +571,15 @@ async function drawMap() {
 
   const svg = d3.select('#map-svg');
   svg.selectAll('*').remove();
+  const layer = svg.append('g').attr('class', 'zoom-layer');   // everything zooms together; see zoomMap()
   const max = d3.max(groups, val) || 1;
   if (metros) {
-    svg.append('path').attr('class', 'land').attr('d', geo.nation);
-    svg.append('path').attr('class', 'borders').attr('d', geo.borders);
+    layer.append('path').attr('class', 'land').attr('d', geo.nation);
+    layer.append('path').attr('class', 'borders').attr('d', geo.borders);
     const r = d3.scaleSqrt().domain([0, max]).range([0, 34]);
     const pts = groups.map((g) => ({ g, xy: projection(markets.get(g.key)) })).filter((d) => d.xy);
-    svg.append('g').selectAll('circle').data(pts.slice().reverse()).join('circle')   // biggest drawn first, small ones on top
-      .attr('class', 'bubble').attr('cx', (d) => d.xy[0]).attr('cy', (d) => d.xy[1]).attr('r', (d) => Math.max(3, r(val(d.g))))
+    layer.append('g').selectAll('circle').data(pts.slice().reverse()).join('circle')   // biggest drawn first, small ones on top
+      .attr('class', 'bubble').attr('cx', (d) => d.xy[0]).attr('cy', (d) => d.xy[1]).attr('r', (d) => Math.max(3, r(val(d.g)))).attr('data-r', (d) => Math.max(3, r(val(d.g))))
       .attr('tabindex', 0).attr('role', 'link').attr('aria-label', (d) => tipText(d.g, metros));
     // Name the biggest few, above the bubble or else below it, unless the label would run into another label or bubble
     const radius = (d) => Math.max(3, r(val(d.g)));
@@ -595,11 +596,13 @@ async function drawMap() {
       const spots = [[x, d.xy[1] - rad - 5, anchor, x0], [x, d.xy[1] + rad + 15, anchor, x0],
         [d.xy[0] - rad - 4, d.xy[1] + 5, 'end', d.xy[0] - rad - 4 - w], [d.xy[0] + rad + 4, d.xy[1] + 5, 'start', d.xy[0] + rad + 4]]
         .filter((sp) => sp[3] >= 2 && sp[3] + w <= 973);
-      const spot = spots.find(([, y, , bx]) => !hits([bx, y - 13, bx + w, y + 2]));
-      if (!spot) continue;
-      const [lx, ly, la, bx] = spot;
+      const i = spots.findIndex(([, y, , bx]) => !hits([bx, y - 13, bx + w, y + 2]));
+      if (i < 0) continue;
+      const [lx, ly, la, bx] = spots[i];
       boxes.push([bx, ly - 13, bx + w, ly + 2]);
-      svg.append('text').attr('class', 'label').attr('x', lx).attr('y', ly).attr('text-anchor', la).text(d.g.key);
+      // Remember where the label sits relative to its bubble, so applyZoom() can keep it next to the bubble
+      layer.append('text').attr('class', 'label').attr('x', lx).attr('y', ly).attr('text-anchor', la).text(d.g.key)
+        .datum({ cx: d.xy[0], cy: d.xy[1], rad, side: ['above', 'below', 'left', 'right'][i], anchor: la });
     }
     const sizes = [max, max / 4].map((v) => byDollars ? v : Math.max(1, Math.round(v)));
     // The legend is drawn at the map's on-screen scale, so its circles match the bubbles on a phone too
@@ -613,7 +616,7 @@ async function drawMap() {
   } else {
     const color = d3.scaleSequentialSqrt([0, max], d3.interpolateRgb('#e3e6f4', BLUE));
     const byKey = new Map(groups.map((g) => [g.key, g]));
-    svg.append('g').selectAll('path').data(geo.states).join('path')
+    layer.append('g').selectAll('path').data(geo.states).join('path')
       .attr('class', (d) => 'state' + (byKey.has(d.id) ? '' : ' empty')).attr('d', (d) => d.d)
       .attr('fill', (d) => byKey.has(d.id) ? color(val(byKey.get(d.id))) : '#f4f2fc')
       .attr('tabindex', (d) => byKey.has(d.id) ? 0 : null).attr('role', (d) => byKey.has(d.id) ? 'link' : null)
@@ -623,6 +626,8 @@ async function drawMap() {
       `<span>${byDollars ? money(max) : count(max) + ' companies'}</span>`;
   }
   svg.selectAll('circle').each(function (d) { this.__group = d.g; });
+  zoomToFilter(geo);
+  applyZoom();
 
   // Top list: the same places as text, so the map is never the only way in
   $('map-top-title').textContent = metros ? 'Top job markets' : 'Top states';
@@ -635,6 +640,52 @@ async function drawMap() {
   }).join('') || '<li class="font-body text-body-sm text-light-on-surface-variant">Nothing matches.</li>';
   mapLink = link;
 }
+// ---------- map zoom ----------
+// Pinch, Ctrl/Cmd + scroll (a trackpad pinch), drag when zoomed in, or the + / − buttons.
+// Labels keep their on-screen size and bubbles grow only a little (by the square root of the zoom),
+// so zooming in pulls crowded markets (NYC, Boston, DC) apart without small dots vanishing on a phone.
+let mapT = d3.zoomIdentity, zoomedFor = null;
+const mapZoom = d3.zoom().scaleExtent([1, 12])
+  .wheelDelta((e) => -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey && Math.abs(e.deltaY) < 20 ? 5 : 1)).translateExtent([[0, 0], [975, 610]])
+  .filter((e) => {
+    if (e.type === 'wheel') return e.ctrlKey || e.metaKey;           // a plain scroll still scrolls the page
+    if (e.type === 'dblclick') return false;                          // a click opens a list
+    if (e.type.startsWith('touch')) return e.touches.length > 1 || mapT.k > 1;   // one finger scrolls the page until zoomed in
+    return mapT.k > 1 && !e.button;                                   // drag to pan once zoomed in
+  })
+  .on('zoom', (e) => { mapT = e.transform; applyZoom(); $('map-tip').hidden = true; });
+function applyZoom() {
+  const k = mapT.k, svg = d3.select('#map-svg');
+  svg.select('.zoom-layer').attr('transform', mapT);
+  svg.selectAll('.bubble').attr('r', function () { return this.dataset.r / Math.sqrt(k); }).style('stroke-width', 2 / k);
+  svg.selectAll('.label').style('font-size', 13 / k + 'px').style('stroke-width', 3 / k + 'px').each(function (d) {
+    if (!d || d.cx == null) return;
+    const rr = d.rad / Math.sqrt(k);
+    const x = d.side === 'left' ? d.cx - rr - 4 / k : d.side === 'right' ? d.cx + rr + 4 / k
+      : d.anchor === 'start' ? d.cx - rr : d.anchor === 'end' ? d.cx + rr : d.cx;
+    const y = d.side === 'above' ? d.cy - rr - 5 / k : d.side === 'below' ? d.cy + rr + 15 / k : d.cy + 5 / k;
+    d3.select(this).attr('x', x).attr('y', y);
+  });
+  svg.selectAll('.borders, .state').style('stroke-width', 0.75 / k);
+  svg.style('touch-action', k > 1 ? 'none' : 'pan-y').classed('zoomed', k > 1);
+  $('map-zoom-reset').hidden = k <= 1.01;
+}
+function zoomBy(f) { d3.select('#map-svg').transition().duration(250).call(mapZoom.scaleBy, f); }
+function zoomReset() { d3.select('#map-svg').transition().duration(250).call(mapZoom.transform, d3.zoomIdentity); }
+// With a US state picked in Location, the map zooms to that state; clearing it zooms back out
+function zoomToFilter(geo) {
+  const want = US[state.state] ? state.state : '';
+  if (want === zoomedFor) return;
+  zoomedFor = want;
+  const shape = want && geo.states.find((d) => d.id === want);
+  if (!shape) { zoomReset(); return; }
+  const tmp = d3.select('#map-svg').append('path').attr('d', shape.d).attr('fill', 'none');
+  const b = tmp.node().getBBox(); tmp.remove();
+  const k = Math.max(1, Math.min(8, 0.85 / Math.max(b.width / 975, b.height / 610)));
+  const t = d3.zoomIdentity.translate(975 / 2, 610 / 2).scale(k).translate(-(b.x + b.width / 2), -(b.y + b.height / 2));
+  d3.select('#map-svg').transition().duration(400).call(mapZoom.transform, t);
+}
+
 let mapLink = () => '';
 function press(b, on) {
   b.setAttribute('aria-pressed', String(on));
@@ -660,6 +711,10 @@ function showTip(el, x, y, touchTip = false) {
   tip.style.left = Math.max(0, left) + 'px'; tip.style.top = top + 'px';
 }
 function wireMap() {
+  d3.select('#map-svg').call(mapZoom);
+  $('map-zoom-in').addEventListener('click', () => zoomBy(2));
+  $('map-zoom-out').addEventListener('click', () => zoomBy(0.5));
+  $('map-zoom-reset').addEventListener('click', zoomReset);
   const svg = $('map-svg'), mark = (e) => e.target.closest('.bubble, .state:not(.empty)');
   svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const el = mark(e); if (el && el.__group) showTip(el, e.clientX, e.clientY); else $('map-tip').hidden = true; });
   svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') $('map-tip').hidden = true; });
