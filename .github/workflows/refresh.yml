@@ -11,6 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: DEBUG daily index
+        env: { UA: "${{ vars.SEC_USER_AGENT }}" }
+        run: |
+          for u in daily-index/2026/QTR4/index.json daily-index/2026/QTR4/form.20261204.idx daily-index/2026/QTR4/form.20261207.idx daily-index/2026/QTR4/form.20261208.idx daily-index/2026/QTR4/form.20261210.idx; do
+            curl -s -o /tmp/out -w "%{http_code} $u\n" -A "$UA" "https://www.sec.gov/Archives/edgar/$u"; head -c 300 /tmp/out; echo; sleep 1
+          done
+          curl -s -A "$UA" https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/index.json | python3 -c "import json,sys; d=json.load(sys.stdin); print([i['name'] for i in d['directory']['item']][-15:])"
+          exit 1
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
