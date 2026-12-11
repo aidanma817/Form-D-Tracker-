@@ -8,6 +8,9 @@ with open("pipeline/build.sql") as f:
     con.execute(f.read())
 
 latest, earliest, total = con.execute("SELECT max(filed), min(filed), count(*) FROM site").fetchone()
+# The site shows the last 30 days first from this small file, then loads the full year in the background
+cutoff = (dt.date.fromisoformat(str(latest)) - dt.timedelta(days=30)).isoformat()
+con.execute(f"COPY (SELECT * FROM site WHERE CAST(filed AS VARCHAR) > '{cutoff}') TO 'docs/data/recent.csv' (HEADER)")
 q_end = con.execute("SELECT max(filed) FROM quarterly").fetchone()[0]
 meta = {
     "built_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
