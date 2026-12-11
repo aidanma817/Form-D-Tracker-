@@ -10,7 +10,7 @@ const HINTS = {
   browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. The search, location and sector above filter both the map and the table. Click a row or a bubble to see the list.',
   people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
-const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Browse' };
+const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Map & trends' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
@@ -377,6 +377,7 @@ function render() {
   const DAYS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
   $('badge-range').textContent = browse ? 'Last 12 months' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
   drawFilterCount();
+  drawTeaser();
   if (browse) {
     $('results-summary').textContent = '';
     for (const id of ['tablewrap', 'phonewrap', 'ptablewrap', 'pcards']) $(id).hidden = true;
@@ -513,6 +514,19 @@ function mapGroups(rows, key) {
     if (!g.top || r.amount > g.top.amount) g.top = r;
   }
   return [...groups.values()].map((g) => ({ ...g, companies: g.ciks.size }));
+}
+// Companies tab: one line pointing at the map, with the top job markets under the current search, location and sector
+function drawTeaser() {
+  const el = $('map-teaser');
+  if (state.view !== 'companies' || !markets.size) { el.hidden = true; return; }
+  const top = mapGroups(mapRows(), (r) => r.metro).sort((a, b) => b.companies - a.companies).slice(0, 3);
+  el.hidden = !top.length;
+  if (!top.length) return;
+  const days = MAP_DAYS[state.mapdays] ? state.mapdays : '90';
+  el.innerHTML = `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>` +
+    `<span>Most startups raising, ${esc(MAP_DAYS[days])}:</span> ` +
+    top.map((g) => `<a href="${esc(listLink('companies', { metro: g.key, days, startup: '1' }))}" data-link class="font-label text-label-lg text-light-primary hover:underline">${esc(g.key)}</a> <span class="font-mono tabular-nums">${count(g.companies)}</span>`).join(' · ') +
+    ` <button type="button" data-goto="browse" class="fd-btn-sm ml-auto">See the map</button>`;
 }
 const topSectors = (g, n = 3) => [...g.sectors].sort((a, b) => b[1] - a[1]).slice(0, n);
 
@@ -695,6 +709,7 @@ function saveUrl() {
 function loadUrl(search = location.search) {
   const p = new URLSearchParams(search);
   for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? p.get(k) === '1' : p.get(k);
+  if (['map', 'trends'].includes(state.view)) state.view = 'browse';   // short links: ?view=map
   if (!['companies', 'funds', 'all', 'people', 'browse'].includes(state.view)) state.view = 'companies';
 }
 
@@ -752,6 +767,11 @@ function wire() {
     const el = e.target.closest('[data-i]');
     if (el && (e.type === 'click' || e.key === 'Enter')) openDrawer(current[Number(el.dataset.i)]);
   };
+  $('map-teaser').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-link]'), b = e.target.closest('[data-goto]');
+    if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); followLink(a.getAttribute('href')); }
+    if (b) { state = { ...state, view: 'browse', sort: null, limit: PAGE }; render(); }
+  });
   $('empty-other').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { state = { ...state, view: b.dataset.goto, sort: null, limit: PAGE }; render(); } });
   $('download').addEventListener('click', download);
   document.querySelectorAll('[data-by]').forEach((b) => b.addEventListener('click', () => set('by', b.dataset.by)));

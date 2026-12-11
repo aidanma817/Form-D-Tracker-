@@ -13,9 +13,9 @@ Click a row for everyone named on the Form D (with a LinkedIn people-search link
 
 Each company also gets an **estimated stage** and its **H-1B history** (both explained below), with filters for each, plus a **Startups only** filter that hides public companies and likely corporate deals.
 
-The **Browse** tab totals the last 12 months by month, day, industry or location, and links to the largest startup rounds of the year (public companies and corporate deals left out). Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=browse&by=state`), so it can be bookmarked or shared.
+The **Map & trends** tab totals the last 12 months by month, day, industry or location, and links to the largest startup rounds of the year (public companies and corporate deals left out). Every view has its own URL (for example `?from=2026-11-01&to=2026-11-30` or `?view=map&by=state`), so it can be bookmarked or shared.
 
-The top of **Browse** is a **funding map**: where startups raising $1M+ are, by job market (suburbs grouped with their hub, so Palo Alto counts as the SF Bay Area) or by state. Pick a sector and a time window, size by number of companies or dollars, and click a place to open its list. Public companies, corporate deals, likely noise and registered-agent addresses (Sheridan, WY and Delaware) are left off.
+The top of **Map & trends** is a **funding map**: where startups raising $1M+ are, by job market (suburbs grouped with their hub, so Palo Alto counts as the SF Bay Area) or by state. The page's search, location and sector filters apply to it; pick a time window, size by number of companies or dollars, and click a place to open its list. Public companies, corporate deals, likely noise and registered-agent addresses (Sheridan, WY and Delaware) are left off.
 
 Each row links to the SEC filing, names the executive listed on it, and links to the company website (top web result).
 
