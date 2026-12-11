@@ -79,7 +79,7 @@
             <button id="filters-btn" type="button" class="fd-btn shrink-0" aria-haspopup="dialog" aria-controls="filters"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>Filters<span id="filters-n" class="fd-count" hidden></span></button>
             </div>
           </div>
-          <label class="fd-more lg:col-span-2 flex flex-col gap-gutter-xs w-full">
+          <label id="wrap-state" class="fd-more lg:col-span-2 flex flex-col gap-gutter-xs w-full">
             <span class="font-label text-label-sm text-light-on-surface-variant">Location</span>
             <select id="f-state" class="fd-select"><option value="">All locations</option></select>
           </label>
@@ -159,6 +159,7 @@
             <button role="tab" id="tab-funds" data-view="funds" aria-controls="panel" class="fd-tab"><span>New VC &amp; PE funds</span><span id="count-funds" class="fd-count">—</span></button>
             <button role="tab" id="tab-all" data-view="all" aria-controls="panel" class="fd-tab"><span>Every filing</span><span id="count-all" class="fd-count">—</span></button>
             <button role="tab" id="tab-people" data-view="people" aria-controls="panel" class="fd-tab"><span>People</span><span id="count-people" class="fd-count">—</span></button>
+            <button role="tab" id="tab-saved" data-view="saved" aria-controls="panel" class="fd-tab"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark</span><span>Saved</span><span id="count-saved" class="fd-count">0</span></button>
             <button role="tab" id="tab-browse" data-view="browse" aria-controls="panel" class="fd-tab"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span><span>Map &amp; trends</span></button>
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
@@ -169,6 +170,7 @@
         </div>
 
         <p id="view-hint" class="font-body text-body-sm text-light-on-surface-variant -mt-gutter-sm"></p>
+        <p id="new-note" role="status" class="flex flex-wrap items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface" hidden></p>
         <p id="load-progress" role="status" class="font-body text-body-sm text-light-on-surface-variant">Loading the last 12 months of Form D filings…</p>
         <div id="map-teaser" class="flex flex-wrap items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface" hidden></div>
 
@@ -367,6 +369,7 @@
           <a id="drawer-web" title="Web search for the company's homepage (Form D lists no website)" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">travel_explore</span><span>Find company website</span>
           </a>
+          <button id="drawer-save" type="button" aria-pressed="false" title="Kept in this browser only" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low"></button>
         </div>
         <dl id="drawer-facts" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs font-body text-body-sm"></dl>
         <p id="drawer-stage" class="font-body text-body-sm text-light-on-surface-variant"></p>

@@ -46,6 +46,11 @@ Each row links to the SEC filing, names the executive listed on it, and links to
 - **"No job board found" is not "not hiring"**: the company may use another job site (Workday, Rippling, its own page), post only on LinkedIn, or not have posted yet.
 - **Refresh**: results are cached in `data/jobs/boards.csv`. Each morning the refresh re-reads every board it found, and re-tries companies with no board weekly while their raise is under 4 months old (then monthly). The site loads `docs/data/jobs.csv`.
 
+### Saved and "new since your last visit"
+- **Save** on any row (or in its detail panel) adds it to the **Saved** tab, which shows each saved company or fund at its latest Form D, whatever the filters say. A saved company that files again gets a **New filing** tag until you open it.
+- Rows filed since your last visit get a **New** tag, with a "Show only new" button. "Last visit" means the last time the page loaded different data, so reloading on the same day keeps the tags.
+- Both are kept in your browser's localStorage. There's no account, nothing is sent anywhere, and they don't follow you to another browser or device.
+
 ## How it works
 1. `pipeline/fetch_quarterly.py` downloads the SEC's quarterly [Form D data sets](https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets).
 2. `pipeline/fetch_history.py` keeps a slim list of every new Form D since 2019 (`data/history/`), used for "Raised before". It only downloads quarters it doesn't have yet.

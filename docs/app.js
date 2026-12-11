@@ -8,13 +8,14 @@ const HINTS = {
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
   browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. The search, location and sector above filter both the map and the table. Click a row or a bubble to see the list.',
+  saved: 'Companies and funds you saved, kept in this browser only (no account, nothing is sent anywhere). Each shows its latest Form D from the last 12 months, whatever the filters say. "New filing" means it filed again since you saved or last opened it.',
   people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
-const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Map & trends' };
+const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', saved: 'Saved', browse: 'Map & trends' };
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
   mapview: 'metro', mapby: 'companies', mapdays: '90', limit: PAGE });
 let state = defaults();
 let filings = [];
@@ -24,6 +25,41 @@ let jobsByCik = new Map();   // company CIK -> its public job board (pipeline/fe
 let h1bYears = '';   // e.g. "FY2024–26", the fiscal years the H-1B counts cover
 let markets = new Map();  // job market name -> [lon, lat], from data/places.csv
 let usMap = null;         // state shapes (data/us-states.json), loaded the first time the map is drawn
+// ---------- Saved companies and "new since your last visit" ----------
+// Both live in this browser's localStorage: no account, and nothing leaves the reader's device.
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private browsing or blocked: works for this visit only */ } }
+};
+let saved = store.get('fdt-saved', {});   // CIK -> { name, saved: date saved, seen: latest filing date the reader has seen }
+let lastVisit = '';                        // latest filing date in the data on the reader's previous visit ('' on a first visit)
+const isSaved = (r) => !!saved[r.cik];
+const newFiling = (r) => !!saved[r.cik] && r.filed > saved[r.cik].seen;   // a saved company filed again
+const isNew = (r) => !!lastVisit && r.filed > lastVisit;
+function toggleSave(r) {
+  if (saved[r.cik]) delete saved[r.cik];
+  else saved[r.cik] = { name: r.company, saved: latest, seen: r.filed };
+  store.set('fdt-saved', saved);
+}
+// The marks stay until the data changes, so reloading the page the same day doesn't clear them
+function noteVisit() {
+  const v = store.get('fdt-visit', {});
+  if (v.cur !== latest) { lastVisit = v.cur || ''; store.set('fdt-visit', { prev: lastVisit, cur: latest }); }
+  else lastVisit = v.prev || '';
+}
+// Saved view: each saved company or fund at its latest filing, any date; only the search applies
+function savedRows() {
+  const q = state.q.trim().toLowerCase(), byCik = new Map();
+  for (const r of filings) if (saved[r.cik] && (!q || r.search.includes(q))) {
+    const b = byCik.get(r.cik);
+    if (!b || r.filed > b.filed) byCik.set(r.cik, { ...r, vehicles: 1 });
+  }
+  return [...byCik.values()];
+}
+const saveBtn = (r) => `<button type="button" data-save data-stop aria-pressed="${isSaved(r)}" class="fd-link ${isSaved(r) ? 'text-light-primary' : 'text-light-on-surface-variant'}" title="${isSaved(r) ? 'Remove from Saved' : 'Save to come back to it (kept in this browser)'}"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">${isSaved(r) ? 'bookmark_added' : 'bookmark'}</span>${isSaved(r) ? 'Saved' : 'Save'}</button>`;
+const newTag = (r) => newFiling(r) ? tag('bg-light-secondary text-light-on-secondary', 'New filing', 'Filed again since you saved or last opened it')
+  : isNew(r) ? tag('bg-light-primary text-light-on-primary', 'New', `Filed since your last visit (data through ${fmtDate(lastVisit)})`) : '';
+
 let shownRows = []; // every row in the current view, for Download CSV   // rows currently listed, so a click can find its row
 
 const $ = (id) => document.getElementById(id);
@@ -71,6 +107,7 @@ function filterRows(view, perCompany = true) {
     (!state.again || view === 'funds' || r.past_raises > 0) &&
     (!state.visa || view === 'funds' || r.h1b) &&
     (!state.hiring || view === 'funds' || (r.jobs && r.jobs.roles > 0)) &&
+    (!state.newonly || isNew(r)) &&
     (!state.startup || view !== 'companies' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
@@ -195,7 +232,8 @@ function jobsHtml(r) {
     <span class="font-body text-body-sm text-light-on-surface-variant">Checked ${esc(fmtDate(j.checked))}. We found this board by guessing from the company name and kept it because ${esc(HOW[j.how] || j.how)}, so check it's the right company.</span>`;
 }
 
-function badge(r) {
+const badge = (r) => newTag(r) + kindBadge(r);
+function kindBadge(r) {
   if (r.kind === 'Fund') {
     const bits = [];
     if (r.fund_no != null) bits.push('Fund #' + r.fund_no);
@@ -213,13 +251,29 @@ const HOW = { 'Greenhouse board name matches': 'the company name on the board ma
   "a job is in the company's city or state": "at least one job is in the company's city or state",
   "board name is the company's full name": "the board uses the company's full name" };
 const flagTag = (r) => r.flag ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">${esc(r.flag)}</span>` : '';
-const links = (r) => `
+const links = (r) => saveBtn(r) + `
   <a href="${esc(secUrl(r.cik, r.accession))}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>SEC Form D</a>
   <a href="${esc(r.website_url)}" target="_blank" rel="noopener noreferrer" data-stop class="fd-link text-light-on-surface" title="Web search for the company's homepage (Form D lists no website)"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">travel_explore</span>Find website</a>`;
+
+// "12 new since your last visit · Show only new"
+function drawNewNote(rows, off) {
+  const n = rows.filter(isNew).length;
+  $('new-note').hidden = off || !lastVisit || (!n && !state.newonly);
+  if ($('new-note').hidden) return;
+  $('new-note').innerHTML = state.newonly
+    ? `<span>Showing only the ${esc(count(n))} filed since your last visit.</span> <button type="button" data-newonly class="fd-btn-sm">Show all</button>`
+    : `<span><b class="font-title">${esc(count(n))} new</b> since your last visit (filed after ${esc(fmtDate(lastVisit))}).</span> <button type="button" data-newonly class="fd-btn-sm">Show only new</button>`;
+}
 
 function drawEmpty(empty, lists) {
   $('empty-state').classList.toggle('hidden', !empty);
   $('empty-state').classList.toggle('flex', empty);
+  if (state.view === 'saved' && !state.q.trim()) {
+    $('empty-title').textContent = 'Nothing saved yet';
+    $('empty-text').textContent = 'Tap Save on any company or fund to keep it here. Saved companies stay in this browser, and get a "New filing" tag when they file again.';
+    $('empty-clear-btn').hidden = $('empty-year-btn').hidden = true; $('empty-other').innerHTML = '';
+    return;
+  }
   // A search with no hits is usually a typo or a name spelled differently: offer to clear it first
   const q = state.q.trim();
   $('empty-title').textContent = q ? `Nothing matches “${q}”` : 'No Form D filings match those filters';
@@ -311,6 +365,12 @@ function drawList(rows) {
   $('more').textContent = `Showing ${count(shown.length)} of ${count(rows.length)} · Load more`;
 }
 
+let drawerRow = null;      // the row shown in the drawer, for its Save button
+function drawSaveBtn() {
+  const on = isSaved(drawerRow);
+  $('drawer-save').setAttribute('aria-pressed', String(on));
+  $('drawer-save').innerHTML = `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">${on ? 'bookmark_added' : 'bookmark'}</span><span>${on ? 'Saved' : 'Save'}</span>`;
+}
 let drawerOpener = null;   // the row or card that opened the drawer, so closing it returns focus there
 function openDrawer(r) {
   drawerOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -322,6 +382,9 @@ function openDrawer(r) {
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
   $('drawer-sec').href = secUrl(r.cik, r.accession);
   $('drawer-web').href = r.website_url;
+  drawerRow = r; drawSaveBtn();
+  // Opening a saved company that filed again clears its "New filing" tag (the list redraws on the next change)
+  if (newFiling(r)) { saved[r.cik].seen = r.filed; store.set('fdt-saved', saved); }
   const facts = [
     r.same_day && r.same_day.length > 1 ? ['Form Ds that day', `${r.same_day.length} (amounts added up)`] : null,
     !fund && r.total_raised ? ['Total raised since 2019', money(r.total_raised)] : null,
@@ -390,25 +453,30 @@ function trapFocus(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
+let lastView = '';
 function render() {
-  const view = state.view, funds = view === 'funds', people = view === 'people', browse = view === 'browse';
+  const view = state.view, funds = view === 'funds', people = view === 'people', browse = view === 'browse', savedV = view === 'saved';
   // Sync the controls with the state
   document.querySelectorAll('[role=tab]').forEach((b) => {
     const on = b.dataset.view === view;
     b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    // Phones scroll the tab row sideways: bring a newly picked tab (such as Saved, at the end) into sight
+    if (on && view !== lastView) $('tabs').scrollLeft = Math.max(0, b.offsetLeft - $('tabs').offsetLeft - 16);
   });
+  lastView = view;
   $('view-hint').textContent = HINTS[view];
   $('panel').setAttribute('aria-labelledby', 'tab-' + view);
-  $('wrap-sector').hidden = funds; $('wrap-fund').hidden = !funds;
+  // Saved ignores the filters (only the search applies), so hide them there
+  $('wrap-sector').hidden = funds || savedV; $('wrap-fund').hidden = !funds; $('wrap-state').hidden = savedV;
   $('wrap-noise').hidden = view === 'all' || people || browse; $('wrap-again').hidden = funds || people || browse;
-  $('wrap-sector').hidden = funds; $('download').hidden = browse;
+  $('download').hidden = browse;
   $('tablewrap').hidden = people; $('phonewrap').hidden = people;
   $('ptablewrap').hidden = !people; $('pcards').hidden = !people;
   if (document.activeElement !== $('f-q')) $('f-q').value = state.q;
   const ranged = !!(state.from || state.to);
   $('opt-range').hidden = !ranged; $('opt-range').textContent = ranged ? rangeLabel() : 'Custom';
   $('f-days').value = ranged ? 'range' : state.days;
-  $('wrap-days').hidden = $('wrap-min').hidden = browse; $('f-sector').value = state.sector;
+  $('wrap-days').hidden = $('wrap-min').hidden = browse || savedV; $('f-sector').value = state.sector;
   $('f-fund').value = state.fund; $('f-state').value = state.state;
   $('f-min').value = state.min != null ? state.min : (view === 'companies' ? '1000000' : '0');
   $('min-label').textContent = funds ? 'Target fund size' : 'Amount raised';
@@ -418,7 +486,7 @@ function render() {
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
   $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-stage').hidden = funds || people || browse;
   $('wrap-startup').hidden = view !== 'companies';
-  $('checks').hidden = browse;
+  $('checks').hidden = browse || savedV;
   $('f-visa').checked = state.visa; $('f-hiring').checked = state.hiring; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
@@ -428,7 +496,7 @@ function render() {
   });
 
   const DAYS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
-  $('badge-range').textContent = browse ? 'Last 12 months' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
+  $('badge-range').textContent = browse ? 'Last 12 months' : savedV ? 'Saved, any date' : ranged ? rangeLabel() : DAYS[state.days] || 'Last 30 days';
   drawFilterCount();
   if (partial && needsYear()) {
     // Only the last month is loaded so far: wait for the rest instead of showing short counts
@@ -450,6 +518,7 @@ function render() {
     drawEmpty(false, {}); $('more').hidden = true;
     for (const v of ['companies', 'funds', 'all']) $('count-' + v).textContent = count(filterRows(v).length);
     $('count-people').textContent = count(peopleRows().length);
+    $('count-saved').textContent = count(savedRows().length); $('new-note').hidden = true;
     $('reset-btn').classList.add('hidden');
     drawBrowse();
     drawMap().catch((e) => console.error(e));
@@ -457,15 +526,16 @@ function render() {
     return;
   }
   $('bwrap').classList.add('hidden'); $('bwrap').classList.remove('flex');
-  const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows() };
+  const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows(), saved: savedRows() };
   for (const v in lists) $('count-' + v).textContent = count(lists[v].length);
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.hiring || state.startup !== d.startup || state.stage;
+  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.hiring || state.newonly || state.startup !== d.startup || state.stage;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
-  $('results-summary').textContent = `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}`;
+  drawNewNote(rows, people || savedV);
+  $('results-summary').textContent = savedV ? `${count(rows.length)} saved` : `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}`;
   $('sheet-done').textContent = `Show ${count(rows.length)} ${people ? 'people' : rows.length === 1 ? 'result' : 'results'}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
@@ -867,7 +937,7 @@ function loadUrl(search = location.search) {
   const p = new URLSearchParams(search);
   for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? p.get(k) === '1' : p.get(k);
   if (['map', 'trends'].includes(state.view)) state.view = 'browse';   // short links: ?view=map
-  if (!['companies', 'funds', 'all', 'people', 'browse'].includes(state.view)) state.view = 'companies';
+  if (!['companies', 'funds', 'all', 'people', 'saved', 'browse'].includes(state.view)) state.view = 'companies';
 }
 
 // Everything in the current view (not just the rows on screen) as a CSV file
@@ -958,6 +1028,16 @@ function wire() {
   };
   $('btbody').addEventListener('click', browseClick); $('btbody').addEventListener('keydown', browseClick);
   for (const id of ['tbody', 'cards', 'ptbody', 'pcards']) { $(id).addEventListener('click', open); $(id).addEventListener('keydown', open); }
+  // Save buttons on rows and cards: redraw, then put focus back on the same button
+  for (const id of ['tbody', 'cards']) $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    const r = current[Number(b.closest('[data-i]').dataset.i)];
+    toggleSave(r); render();
+    const i = current.indexOf(current.find((x) => x.cik === r.cik));
+    if (i >= 0) $(id).querySelector(`[data-i="${i}"] [data-save]`)?.focus();
+  });
+  $('drawer-save').addEventListener('click', () => { toggleSave(drawerRow); drawSaveBtn(); render(); });
+  $('new-note').addEventListener('click', (e) => { if (e.target.closest('[data-newonly]')) set('newonly', !state.newonly); });
   $('drawer-close').addEventListener('click', closeDrawer);
   $('drawer-backdrop').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => {
@@ -1046,6 +1126,7 @@ function ingest(rows, meta, extra, places) {
     };
   });
   latest = meta.latest_filed;
+  noteVisit();
   // "Updated Dec 11, 2:57 PM"; name the last filing date only when it lags the refresh
   const built = new Date(meta.built_at);
   $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(built) +
@@ -1067,7 +1148,7 @@ function ingest(rows, meta, extra, places) {
 // The page first loads data/recent.csv (the last month, a small file) and shows it, then the full year in the background.
 // A view that needs more than the last 30 days waits for the full year.
 let partial = false;
-const needsYear = () => state.view === 'browse' || !!(state.from || state.to) || Number(state.days) > 30;
+const needsYear = () => state.view === 'browse' || state.view === 'saved' || !!(state.from || state.to) || Number(state.days) > 30;
 
 async function main() {
   preload();
