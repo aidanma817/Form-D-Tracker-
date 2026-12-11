@@ -11,14 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: DEBUG daily index
-        env: { UA: "${{ vars.SEC_USER_AGENT }}" }
-        run: |
-          curl -s -o /tmp/fi -w "%{http_code} full-index\n" -A "$UA" https://www.sec.gov/Archives/edgar/full-index/2026/QTR4/form.idx; grep -E "^D " /tmp/fi | awk '{print $(NF-1)}' | sort | uniq -c | tail -5; sleep 1
-          curl -s -o /tmp/at -w "%{http_code} atom\n" -A "$UA" "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=D&count=40&output=atom"; grep -o "<updated>[^<]*" /tmp/at | sort | uniq -c | head; sleep 1
-          curl -s -o /tmp/ef -w "%{http_code} efts\n" -A "$UA" "https://efts.sec.gov/LATEST/search-index?forms=D&dateRange=custom&startdt=2026-12-05&enddt=2026-12-11"; head -c 600 /tmp/ef; echo
-          python3 -c "import json; d=json.load(open('/tmp/ef')); print(d['hits']['total']); [print(h['_source'].get('file_date'), h['_source'].get('form'), h['_id'], h['_source'].get('ciks')) for h in d['hits']['hits'][:5]]" || true
-          exit 1
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt

@@ -4,18 +4,25 @@ The quarterly data sets come out weeks after a quarter ends. To show filings
 from the last few days, we read EDGAR's daily index (a list of every filing
 made that day), pick the new Form Ds, and download each one's XML.
 
+EDGAR sometimes stops publishing the daily index for days at a time (it ended at
+Dec 4, 2026 for a while). For days after the last published index we ask EDGAR's
+full-text search instead (efts.sec.gov), which lists new filings within hours.
+
 Parsed filings are cached in data/daily/filings.csv so each run only
 downloads what is new.
 """
 import csv
 import datetime as dt
 import glob
+import json
 import os
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 from sec import get
 
 CACHE = "data/daily/filings.csv"
+SEARCH = "https://efts.sec.gov/LATEST/search-index"
 FIELDS = ["accession", "filed", "cik", "company", "city", "state", "entity_type",
           "industry", "fund_type", "offering_amt", "amount_sold", "contact",
           "people", "investors", "first_sale"]
@@ -135,8 +142,25 @@ def main():
     if old:
         save(rows)
 
+    def add(cik, accession, filed):
+        """Download and parse one new Form D. True if it was added."""
+        try:
+            xml = get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/primary_doc.xml")
+        except Exception as e:  # e.g. a 502 that outlasts the retries: skip it, the next run picks it up
+            print(f"  could not download {accession}: {e}")
+            return False
+        if not xml:
+            return False
+        try:
+            rows[accession] = parse(xml, accession, filed)
+            return True
+        except ET.ParseError:
+            print(f"  could not parse {accession}")
+            return False
+
     day = cutoff + dt.timedelta(days=1)
     new = 0
+    last_index = cutoff   # the last day EDGAR published a daily index for
     while day <= today:
         qtr = (day.month - 1) // 3 + 1
         url = f"https://www.sec.gov/Archives/edgar/daily-index/{day.year}/QTR{qtr}/form.{day:%Y%m%d}.idx"
@@ -151,21 +175,36 @@ def main():
                 accession = path.split("/")[-1].replace(".txt", "")
                 if accession in rows:
                     continue
-                try:
-                    xml = get(f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/primary_doc.xml")
-                except Exception as e:  # e.g. a 502 that outlasts the retries: skip it, the next run picks it up
-                    print(f"  could not download {accession}: {e}")
-                    continue
-                if not xml:
-                    continue
-                try:
-                    rows[accession] = parse(xml, accession, day.isoformat())
-                    new += 1
-                except ET.ParseError:
-                    print(f"  could not parse {accession}")
+                new += add(cik, accession, day.isoformat())
+            last_index = day
             print(f"{day}: {sum(1 for r in rows.values() if r['filed'] == day.isoformat())} new Form Ds")
             save(rows)  # after each day, so an interrupted run keeps its progress
         day += dt.timedelta(days=1)
+
+    # Days after the last daily index: list new Form Ds from full-text search
+    if last_index < today:
+        start, found = last_index + dt.timedelta(days=1), 0
+        print(f"No daily index after {last_index}; searching EDGAR for Form Ds filed {start} to {today}")
+        offset, total = 0, None
+        while total is None or offset < total:
+            q = urllib.parse.urlencode({"forms": "D", "dateRange": "custom", "startdt": start.isoformat(),
+                                        "enddt": today.isoformat(), "from": offset})
+            hits = json.loads(get(f"{SEARCH}?{q}"))["hits"]
+            total = min(hits["total"]["value"], 10000)   # the search API stops at 10,000 results
+            if not hits["hits"]:
+                break
+            for h in hits["hits"]:
+                src = h["_source"]
+                accession = src.get("adsh") or h["_id"].split(":")[0]
+                if src.get("form") != "D" or accession in rows:   # skip D/A amendments
+                    continue
+                found += add(src["ciks"][0].lstrip("0"), accession, src["file_date"])
+            offset += len(hits["hits"])
+            if offset % 500 < len(hits["hits"]):
+                save(rows)
+        new += found
+        print(f"  {found} new Form Ds from search")
+        save(rows)
     print(f"Done: {new} filings downloaded, {len(rows)} in the daily cache")
 
 
