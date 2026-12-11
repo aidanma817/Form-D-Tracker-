@@ -7,7 +7,7 @@ const HINTS = {
   companies: 'Startups only by default (public companies and corporate deals hidden), one row per company. Click a row for the named contact and past raises.',
   funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
-  browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. Click a row to see the list; every row is a link you can share.',
+  browse: 'Totals for startups raising $1M+ (likely noise hidden) and new VC & PE funds over the last 12 months. The search, location and sector above filter both the map and the table. Click a row or a bubble to see the list.',
   people: 'Everyone named on the Form Ds of the companies and funds above (executives, directors, general partners), one row per name. Two people with the same name show as one, and LinkedIn links are searches, so check the match.'
 };
 const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'Every filing', people: 'People', browse: 'Browse' };
@@ -497,7 +497,7 @@ const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
 
 function mapRows() {
   const keep = state;
-  state = { ...state, days: MAP_DAYS[state.mapdays] ? state.mapdays : '90', from: '', to: '', min: null, startup: true, metro: '', state: '' };
+  state = { ...state, days: MAP_DAYS[state.mapdays] ? state.mapdays : '90', from: '', to: '', min: null, startup: true, metro: '' };
   const rows = filterRows('companies', false);
   state = keep;
   return rows;
@@ -533,11 +533,11 @@ async function drawMap() {
   // Controls
   document.querySelectorAll('[data-mapview]').forEach((b) => press(b, b.dataset.mapview === (metros ? 'metro' : 'state')));
   document.querySelectorAll('[data-mapby]').forEach((b) => press(b, b.dataset.mapby === (byDollars ? 'raised' : 'companies')));
-  $('map-sector').value = state.sector; $('map-days').value = days;
+  $('map-days').value = days;
 
   const all = new Set(rows.map((r) => r.cik));
   const placed = new Set(groups.flatMap((g) => [...g.ciks]));
-  $('map-summary').textContent = `${count(all.size)} ${state.sector ? state.sector.toLowerCase() + ' ' : ''}startups raised ${money(d3.sum(rows, (r) => r.amount || 0))} in the ${MAP_DAYS[days]}` +
+  $('map-summary').textContent = `${count(all.size)} ${state.sector ? state.sector.toLowerCase() + ' ' : ''}${all.size === 1 ? 'startup' : 'startups'}${state.state ? ' in ' + (US[state.state] || placeName(state.state)) : ''} raised ${money(d3.sum(rows, (r) => r.amount || 0))} in the ${MAP_DAYS[days]}` +
     (state.q ? ` matching “${state.q}”` : '') + '.';
   const off = all.size - placed.size;
   $('map-note').textContent = 'Companies raising $1M+; likely noise, public companies and corporate deals left out. Location is the address on the Form D. ' +
@@ -641,7 +641,6 @@ function wireMap() {
   });
   document.querySelectorAll('[data-mapview]').forEach((b) => b.addEventListener('click', () => set('mapview', b.dataset.mapview)));
   document.querySelectorAll('[data-mapby]').forEach((b) => b.addEventListener('click', () => set('mapby', b.dataset.mapby)));
-  $('map-sector').addEventListener('change', (e) => set('sector', e.target.value));
   $('map-days').addEventListener('change', (e) => set('mapdays', e.target.value));
 }
 
@@ -826,7 +825,7 @@ async function main() {
   const built = new Date(meta.built_at);
   $('updated').textContent = 'Updated ' + d3.timeFormat('%b %-d, %-I:%M %p')(built) +
     (d3.timeFormat('%Y-%m-%d')(built) > latest ? ' · filings through ' + d3.utcFormat('%b %-d')(new Date(latest + 'T00:00:00Z')) : '');
-  for (const s of SECTORS) { $('f-sector').add(new Option(s, s)); $('map-sector').add(new Option(s, s)); }
+  for (const s of SECTORS) $('f-sector').add(new Option(s, s));
   // US states first by count, then other countries
   const byState = d3.rollups(filings, (v) => v.length, (r) => r.state).filter((d) => d[0]).sort((a, b) => b[1] - a[1]);
   for (const [s, n] of byState.filter(([s]) => !PLACES[s])) $('f-state').add(new Option(`${s} (${count(n)})`, s));
