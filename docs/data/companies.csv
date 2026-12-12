@@ -1,5 +1,13 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles
+1813783,Nasdaq: VMAR,,,,,
+2168958,,1,2025:1,"New Lantern, Inc. (CA)",name and state,Software Engineer~1~195000
+1411690,Nasdaq: BNGO,3,2024:2;2025:1,"Bionano Genomics, Inc. (CA)",name and state,Data Analyst~1~95000;Mechanical Engineer~1~117000;Staff Software Engineer~1~205000
+2033264,OTC: VDTA,,,,,
+1628802,,2,2024:2,"Arena Analytics, Inc. (MD)",name and state,Software Engineer~1~110000;Technical Product Manager~1~135000
 1690616,,1,2024:1,"ONFLEET, INC. (CA)",name and state,Senior Devops Engineer~1~170000
+2001201,OTC: TALMF,,,,,
+2033975,,56,2026:56,Superhuman Platform Inc. (CA),name and state,Software Engineer~20~198000;Machine Learning Engineer~5~196000;Data Scientist~4~190000
+2166940,,10,2024:1;2025:5;2026:4,"Outmarket AI, Inc. (CA)",name and state,Ai Engineer~5~144000;Ai Software Engineer~1~140000;Forward Deployed Engineer~1~180000
 1113260,OTC: RDUFF,,,,,
 1987189,Nasdaq: SLGB,,,,,
 1277902,Nasdaq: MVBF,,,,,
@@ -18,7 +26,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles
 1980743,,1,2025:1,"Birdstop, Inc. (MI)",name and state,Vice President Of Engineering~1~178000
 1983334,,1,2026:1,Prosper Tech Inc. (NY),name and state,Strategy And Operations Manager~1~125000
 2016049,,4,2024:1;2025:2;2026:1,"RapidFire AI, Inc. (CA)",name and state,Senior Quality Assurance Engineer~2~150000;Senior Ml Engineer~1~181000;Senior Software Engineer~1~158000
-2033975,,56,2026:56,Superhuman Platform Inc. (CA),name and state,Software Engineer~20~198000;Machine Learning Engineer~5~196000;Data Scientist~4~190000
 2071743,,1,2026:1,"Parnassus Labs, Inc. (CA)",name and state,Frontend Software Engineer~1~180000
 1958777,Nasdaq: FBLG,,,,,
 1696563,,1,2025:1,Jana Care Inc. (MA),name and state,Technical Product Manager~1~100000
