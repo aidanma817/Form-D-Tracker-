@@ -362,7 +362,7 @@ function drawPeople(rows) {
         <span class="font-body text-body-sm text-light-on-surface-variant">${esc(p.role)}</span></div></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
         <span class="font-body text-body-md text-light-on-surface">${esc(p.org.company)}</span>
-        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(amountText(p.org))} · ${esc(p.org.kind === 'Fund' ? (p.org.fund_type || 'Fund') : p.org.industry)}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">${esc(amountText(p.org))} · ${esc(p.org.kind === 'Fund' ? (p.org.fund_type || 'Fund') : label(p.org))}</span>
         ${alsoOn(p)}</div></td>
       <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-light-on-surface">${esc(p.org.place)}</td>
       <td class="px-gutter-md py-gutter-md align-top"><span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(fmtDate(p.org.filed))}</span></td>
@@ -1084,7 +1084,7 @@ function download() {
         kind: p.org.kind, location: p.org.place, filed: p.org.filed, amount: p.org.amount ?? '', sec_filing: secUrl(p.org.cik, p.org.accession),
         also_on: p.orgs.slice(1).map((o) => o.company).join('; ') }))
     : shownRows.map((r) => ({ filed: r.filed, company: r.company, kind: r.kind, location: r.place,
-        industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? (r.amount == null ? 'size not disclosed' : 'target size') : 'sold',
+        sector: r.kind === 'Fund' ? '' : r.sector, industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? (r.amount == null ? 'size not disclosed' : 'target size') : 'sold',
         fund_raised_so_far: r.kind === 'Fund' ? r.sold : '',
         total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
         stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
