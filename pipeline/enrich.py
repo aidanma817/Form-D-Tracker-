@@ -5,6 +5,8 @@ Run after build.py. Adds, per company (CIK):
     so it is a public company, not a startup
   - h1b_*: certified H-1B labor applications (LCAs) the company filed with the Labor
     Department in the last three fiscal years (from data/h1b/employers.csv, see fetch_h1b.py)
+  - h1b_level1 / h1b_level2: how many of those LCAs were at prevailing-wage Level I (the Labor
+    Department's entry level; the site's "Sponsored junior hires") and Level II (some experience)
   - h1b_titles: its most common H-1B job titles, with how many LCAs and the average offered
     wage per year, "Title~count~wage;..." (from data/h1b/titles.csv)
 
@@ -58,12 +60,15 @@ def main():
 
     # H-1B counts per (name, state), by fiscal year, plus the states each name appears in
     h1b, h1b_name, states = defaultdict(dict), {}, defaultdict(set)
+    junior = defaultdict(lambda: [0, 0])   # (name, state) -> [Level I, Level II] wage-level LCAs
     if os.path.exists(H1B):
         with open(H1B, encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 key = (r["norm"], r["state"])
                 h1b[key][r["fy"]] = h1b[key].get(r["fy"], 0) + int(r["lcas"])
                 h1b_name[key] = r["name"]
+                junior[key][0] += int(r.get("level1") or 0)
+                junior[key][1] += int(r.get("level2") or 0)
                 states[r["norm"]].add(r["state"])
 
     # Top job titles per (name, state)
@@ -96,13 +101,15 @@ def main():
                 break
             if state == "DE" and len(states.get(norm, ())) == 1:
                 best = ((norm, next(iter(states[norm]))), "name only (Form D gives a Delaware address)")
-        row = {"cik": cik, "ticker": tickers.get(cik, ""), "h1b_lcas": "", "h1b_by_year": "", "h1b_employer": "", "h1b_match": "", "h1b_titles": ""}
+        row = {"cik": cik, "ticker": tickers.get(cik, ""), "h1b_lcas": "", "h1b_by_year": "", "h1b_employer": "", "h1b_match": "", "h1b_titles": "",
+               "h1b_level1": "", "h1b_level2": ""}
         if best:
             key, how = best
             years = h1b[key]
             row.update(h1b_lcas=sum(years.values()),
                        h1b_by_year=";".join(f"{fy}:{n}" for fy, n in sorted(years.items())),
                        h1b_employer=f"{h1b_name[key]} ({key[1]})", h1b_match=how,
+                       h1b_level1=junior[key][0], h1b_level2=junior[key][1],
                        h1b_titles=";".join(f"{t}~{n}~{w}" for n, t, w in sorted(titles.get(key, []), key=lambda x: (-x[0], x[1]))))
             matched += 1
         if row["ticker"] or row["h1b_lcas"]:

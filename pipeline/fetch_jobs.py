@@ -20,9 +20,11 @@ different company from Persona AI in Houston), so a board only counts when:
 dropped: Momentic is not Momentic Studios.
 
 Roles are counted twice: every open role, and US roles only (a job's location names a US state,
-a big US city or "United States"; a bare "Remote" counts as US when the company is). Entry-level
-means the title says intern, new grad, junior and so on, so it is a lower bound: plenty of plain
-"Software Engineer" roles take new grads too.
+a big US city or "United States"; a bare "Remote" counts as US when the company is, and so does a
+bare US city name like "Reston" for a US company, unless it's also a well-known city abroad).
+Entry-level means the title says intern, new grad, junior and so on, so it is a lower bound: plenty
+of plain "Software Engineer" roles take new grads too. Entry-level is split in two: internships
+(intern, co-op, apprentice) and full-time new-grad roles (everything else entry-level).
 A guess that dropped a word like Health or Robotics and left an everyday word ("Ultra
 Robotics" -> ultra) only counts on Greenhouse's name check.
 A missed board is better than a wrong one. Companies we can't match show no badge.
@@ -68,6 +70,8 @@ RISKY_DROP = {"TECHNOLOGIES", "TECHNOLOGY", "TECH", "HEALTH", "BIO", "THERAPEUTI
 # Titles that a new grad or intern can apply for
 ENTRY = re.compile(r"\b(intern|internship|interns|co-?op|new grad|new graduate|graduate|entry[- ]level|junior|jr\.?|"
                    r"early[- ]career|apprentice|apprenticeship|university|campus|associate (?:software|engineer|analyst|product|data))\b", re.I)
+# Internships and co-ops: an entry-level title with one of these words is an internship, not a full-time job
+INTERN = re.compile(r"\b(intern|internship|interns|co-?op|apprentice|apprenticeship)\b", re.I)
 US = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
       "CT": "Connecticut", "DE": "Delaware", "DC": "Washington, DC", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii",
       "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
@@ -79,13 +83,35 @@ US = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": 
       "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "PR": "Puerto Rico"}
 BOARD_URL = {"greenhouse": "https://job-boards.greenhouse.io/{}", "lever": "https://jobs.lever.co/{}",
              "ashby": "https://jobs.ashbyhq.com/{}"}
-FIELDS = ["cik", "company", "status", "ats", "slug", "how", "roles", "entry_roles", "us_roles", "us_entry_roles", "titles", "checked"]
-BLANK = {"roles": "", "entry_roles": "", "us_roles": "", "us_entry_roles": "", "titles": ""}
+FIELDS = ["cik", "company", "status", "ats", "slug", "how", "roles", "entry_roles", "us_roles", "us_entry_roles",
+          "us_intern_roles", "us_newgrad_roles", "titles", "checked"]
+BLANK = {"roles": "", "entry_roles": "", "us_roles": "", "us_entry_roles": "", "us_intern_roles": "", "us_newgrad_roles": "", "titles": ""}
 # Where a job is: US if its location names a US state (name or ", XX"), "United States"/"USA"/"US",
 # or one of the big US job markets written without a state
 US_CITIES = ("san francisco", "new york", "nyc", "boston", "seattle", "austin", "los angeles", "chicago", "denver",
              "washington dc", "washington, d.c", "atlanta", "miami", "san diego", "palo alto", "mountain view",
              "menlo park", "san jose", "sunnyvale", "redwood city", "cambridge, ma", "bay area", "brooklyn", "houston", "dallas")
+# Every US city and town name (data/geo/us_cities.csv), so a job listed as just "Reston" or "Chattanooga" counts
+# as US for a US company. Names that are better known as cities abroad stay out: "London" is not London, KY.
+with open("data/geo/us_cities.csv", encoding="utf-8") as _f:
+    US_CITY_NAMES = {r["city"].lower() for r in csv.DictReader(_f)}
+FOREIGN_NAMES = {"london", "paris", "berlin", "dublin", "toronto", "vancouver", "cambridge", "birmingham", "manchester",
+                 "hamilton", "victoria", "richmond", "kingston", "athens", "rome", "milan", "naples", "florence", "venice",
+                 "moscow", "warsaw", "amsterdam", "rotterdam", "delhi", "lima", "santiago", "mexico", "panama", "sydney",
+                 "melbourne", "perth", "brisbane", "auckland", "wellington", "glasgow", "edinburgh", "oxford", "bristol",
+                 "belfast", "cork", "lisbon", "madrid", "barcelona", "valencia", "toledo", "cordoba", "frankfurt",
+                 "hanover", "hannover", "munich", "vienna", "zurich", "geneva", "lausanne", "lucerne", "stockholm",
+                 "oslo", "copenhagen", "helsinki", "prague", "budapest", "bucharest", "sofia", "riga", "vilnius",
+                 "tallinn", "kiev", "kyiv", "cairo", "alexandria", "lagos", "nairobi", "bangalore", "hyderabad",
+                 "chennai", "mumbai", "pune", "manila", "jakarta", "singapore", "hong kong", "shanghai", "beijing",
+                 "tokyo", "osaka", "seoul", "taipei", "tel aviv", "jerusalem", "haifa", "dubai", "montreal", "quebec",
+                 "ottawa", "calgary", "edmonton", "winnipeg", "regina", "waterloo", "london, on", "canberra",
+                 "leeds", "sheffield", "liverpool", "newcastle", "nottingham", "reading", "york", "durham", "bath",
+                 "porto", "bergen", "aberdeen", "dundee", "derby", "plymouth", "luxembourg", "brussels", "antwerp",
+                 "ghent", "bruges", "lyon", "marseille", "nice", "bordeaux", "toulouse", "nantes", "lille", "cologne",
+                 "hamburg", "stuttgart", "dresden", "leipzig", "bonn", "essen", "vienna, austria", "buenos aires",
+                 "sao paulo", "rio de janeiro", "bogota", "medellin", "quito", "caracas", "havana", "guadalajara",
+                 "monterrey", "tijuana", "puebla", "leon", "merida", "cancun", "san salvador", "san juan"}
 REMOTE = re.compile(r"[\s|,()/-]*(remote|anywhere|hybrid|distributed|flexible|work from home)?[\s|,()/-]*", re.I)
 
 
@@ -185,7 +211,15 @@ def in_us(loc, home_us):
         return True
     if any(n.lower() in l for n in US.values() if n != "Georgia") or ("georgia" in l and "tbilisi" not in l):
         return True
-    return any(re.search(rf",\s*{code}\b", loc) for code in US)
+    if any(re.search(rf",\s*{code}\b", loc) for code in US):
+        return True
+    # A bare city name ("Reston", "Chattanooga", "Reston | Remote"): US when the company is US and the name is a US town
+    if home_us:
+        parts = [re.sub(r"(?i)\b(remote|hybrid|on-?site|in-?office)\b", " ", p).strip(" ,-()/").lower() for p in loc.split("|")]
+        parts = [p for p in parts if p]
+        if parts and all(p in US_CITY_NAMES and p not in FOREIGN_NAMES for p in parts):
+            return True
+    return False
 
 
 def summarize(jobs, home_us=True):
@@ -193,8 +227,10 @@ def summarize(jobs, home_us=True):
     us = [(t, loc) for t, loc in jobs if in_us(loc, home_us)]
     us_entry = [t for t, _ in us if ENTRY.search(t)]
     # US entry-level titles first, then other entry-level, then the rest
+    us_intern = [t for t in us_entry if INTERN.search(t)]
     titles = list(dict.fromkeys(us_entry + entry + [t for t, _ in us] + [t for t, _ in jobs]))[:5]
     return {"roles": len(jobs), "entry_roles": len(entry), "us_roles": len(us), "us_entry_roles": len(us_entry),
+            "us_intern_roles": len(us_intern), "us_newgrad_roles": len(us_entry) - len(us_intern),
             "titles": " | ".join(t.replace("|", "/").strip() for t in titles)}
 
 
@@ -302,10 +338,12 @@ def main():
     hits = [r for r in rows if r["status"] == "found"]
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["cik", "ats", "url", "roles", "entry_roles", "us_roles", "us_entry_roles", "titles", "how", "checked"])
+        w.writerow(["cik", "ats", "url", "roles", "entry_roles", "us_roles", "us_entry_roles", "us_intern_roles", "us_newgrad_roles",
+                    "titles", "how", "checked"])
         for r in hits:
             w.writerow([r["cik"], r["ats"], BOARD_URL[r["ats"]].format(r["slug"]), r["roles"], r["entry_roles"],
-                        r["us_roles"], r["us_entry_roles"], r["titles"], r["how"], r["checked"]])
+                        r["us_roles"], r["us_entry_roles"], r.get("us_intern_roles", ""), r.get("us_newgrad_roles", ""),
+                        r["titles"], r["how"], r["checked"]])
     print(f"Wrote {OUT}: {len(hits):,} job boards found ({sum(1 for r in hits if int(r['roles'] or 0) > 0):,} with open roles), "
           f"{failed:,} lookups failed and will be retried")
 

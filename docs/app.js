@@ -15,7 +15,7 @@ const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'E
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, entry: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: '', junior: false, hiring: false, entry: false, intern: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
   mapview: 'metro', mapby: 'companies', limit: PAGE });
 let state = defaults();
 let filings = [];
@@ -122,9 +122,11 @@ function filterRows(view, perCompany = true) {
     (view === 'all' || (view === 'funds' ? r.kind === 'Fund' : r.kind === 'Company')) &&
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
-    (!state.visa || view === 'funds' || r.h1b) &&
+    (!state.visa || view === 'funds' || (r.h1b && r.h1b.lcas >= Number(state.visa))) &&
+    (!state.junior || view === 'funds' || (r.h1b && r.h1b.junior > 0)) &&
     (!state.hiring || view === 'funds' || (r.jobs && r.jobs.us > 0)) &&
-    (!state.entry || view === 'funds' || (r.jobs && r.jobs.usEntry > 0)) &&
+    (!state.entry || view === 'funds' || (r.jobs && r.jobs.usNewgrad > 0)) &&
+    (!state.intern || view === 'funds' || (r.jobs && r.jobs.usIntern > 0)) &&
     (!state.newonly || isNew(r)) &&
     (!state.startup || view !== 'companies' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
@@ -181,7 +183,7 @@ function mergeDay(g) {
 const personKey = (n) => n.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
   .filter((w, i, a) => w && !(i > 0 && i < a.length - 1 && w.length === 1) && !['jr', 'sr', 'ii', 'iii', 'iv'].includes(w)).join(' ');
 // Filters that only mean something for companies (funds have no sector, job board, H-1B record or stage)
-const companyOnly = () => !!(state.sector || state.visa || state.hiring || state.entry || state.again || state.stage);
+const companyOnly = () => !!(state.sector || state.visa || state.junior || state.hiring || state.entry || state.intern || state.again || state.stage);
 function peopleRows() {
   const orgs = [...filterRows('companies'), ...(companyOnly() ? [] : filterRows('funds'))].sort((a, b) => d3.descending(a.filed, b.filed));
   const byName = new Map();
@@ -248,7 +250,9 @@ const h1bTier = (n) => n >= 10 ? 'frequent' : n >= 3 ? 'some' : 'few';
 const h1bTag = (r) => r.h1b ? tag(h1bTier(r.h1b.lcas) === 'few' ? 'border border-light-outline-variant text-light-primary' : 'bg-light-primary-container text-light-on-primary',
   `H-1B filings: ${count(r.h1b.lcas)}`,
   `${count(r.h1b.lcas)} certified H-1B labor applications in ${h1bYears} (US Dept of Labor), matched by ${r.h1b.match}. Shows the company has sponsored before, not that it sponsors new grads or how many visas were granted` +
-  (h1bTier(r.h1b.lcas) === 'few' ? '. Only 1-2 in three years, which can be a single hire.' : '')) : '';
+  (h1bTier(r.h1b.lcas) === 'few' ? '. Only 1-2 in three years, which can be a single hire.' : '')) +
+  (r.h1b.junior > 0 ? tag('border border-light-outline-variant text-light-primary', 'Sponsored junior hires',
+    `${count(r.h1b.junior)} of its ${count(r.h1b.lcas)} H-1B filings were at the Labor Dept's entry wage level (Level I), so it has sponsored people at the start of their careers, not only experienced hires`) : '') : '';
 const money0 = (n) => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : '$' + Math.round(n / 1e3) + 'k';
 const stageTag = (r) => {
   if (r.kind !== 'Company') return '';
@@ -266,14 +270,14 @@ function jobsHtml(r) {
     <a href="${esc(careers)}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">travel_explore</span>Search for a careers page</a>`;
   const away = j.roles - j.us;
   const head = j.us > 0
-    ? `${count(j.us)} open US ${j.us === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}` + (j.usEntry ? ` · ${count(j.usEntry)} entry-level or intern` : '') + (away ? ` · ${count(away)} more outside the US` : '')
+    ? `${count(j.us)} open US ${j.us === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}` + (j.usNewgrad ? ` · ${count(j.usNewgrad)} new-grad` : '') + (j.usIntern ? ` · ${count(j.usIntern)} ${j.usIntern === 1 ? 'internship' : 'internships'}` : '') + (away ? ` · ${count(away)} more outside the US` : '')
     : j.roles > 0 ? `${count(j.roles)} open ${j.roles === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}, none in the US`
     : `${ATS[j.ats]} job board found, no open roles listed right now`;
   return `<span class="font-title text-title-md text-light-on-surface">${esc(head)}</span>
     ${j.titles.length ? `<span class="font-label text-label-sm text-light-on-surface-variant">${j.entry ? 'Entry-level and intern roles first' : 'A few of the open roles'}</span>
     <ul class="list-disc pl-5 font-body text-body-sm text-light-on-surface">${j.titles.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">work</span>${j.roles > 0 ? 'See all open roles' : 'Open the job board'}</a>
-    <span class="font-body text-body-sm text-light-on-surface-variant">Entry-level means the job title says intern, new grad, junior or similar, so it's a floor: plenty of plain "Engineer" roles hire new grads too. A role with no location, or just "Remote", counts as US when the company is.</span>
+    <span class="font-body text-body-sm text-light-on-surface-variant">New-grad means the job title says new grad, junior, entry-level or similar; internships include co-ops and apprenticeships. Both go by job title, so they're a floor: plenty of plain "Engineer" roles hire new grads too. A role with no location, or just "Remote", counts as US when the company is.</span>
     <span class="font-body text-body-sm text-light-on-surface-variant">Checked ${esc(fmtDate(j.checked))}. We found this board by guessing from the company name and kept it because ${esc(HOW[j.how] || j.how)}, so check it's the right company.</span>`;
 }
 
@@ -296,9 +300,9 @@ function kindBadge(r) {
 // Open roles on the company's Greenhouse, Lever or Ashby board, when we could match one
 // US roles only; entry-level first, since that is what most people using this are looking for
 const hiringTag = (r) => r.jobs && r.jobs.us > 0 ? tag('fd-hiring',
-  `Hiring: ${r.jobs.usEntry ? count(r.jobs.usEntry) + ' entry-level · ' : ''}${count(r.jobs.us)} ${r.jobs.us === 1 ? 'role' : 'roles'}`,
+  `Hiring: ${r.jobs.usNewgrad ? count(r.jobs.usNewgrad) + ' new-grad · ' : ''}${r.jobs.usIntern ? count(r.jobs.usIntern) + ' intern · ' : ''}${count(r.jobs.us)} ${r.jobs.us === 1 ? 'role' : 'roles'}`,
   `${count(r.jobs.us)} open US ${r.jobs.us === 1 ? 'role' : 'roles'} on ${ATS[r.jobs.ats]}` +
-  (r.jobs.usEntry ? `, ${count(r.jobs.usEntry)} entry-level or intern by job title (at least: plain titles can take new grads too)` : ', none with an entry-level or intern title') +
+  (r.jobs.usEntry ? `: ${count(r.jobs.usNewgrad)} full-time new-grad or junior and ${count(r.jobs.usIntern)} internship or co-op by job title (at least: plain titles can take new grads too)` : ', none with an entry-level or intern title') +
   (r.jobs.roles > r.jobs.us ? `. ${count(r.jobs.roles - r.jobs.us)} more outside the US` : '') + `. Checked ${fmtDate(r.jobs.checked)}`) : '';
 const ATS = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' };
 const HOW = { 'Greenhouse board name matches': 'the company name on the board matches',
@@ -464,6 +468,9 @@ function openDrawer(r) {
        <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">${r.h1b.years.map(([y, n]) => `FY${y}: ${count(n)}`).join(' · ')}</span>
        <span class="font-body text-body-sm text-light-on-surface">${{ frequent: 'A regular sponsor: 10 or more filings in three years.', some: 'Has sponsored several people (3 to 9 filings in three years).',
          few: 'Only 1 or 2 filings in three years. That can be a single hire, often a founder or early executive, so it isn\'t proof of a sponsorship program.' }[h1bTier(r.h1b.lcas)]}</span>
+       ${r.h1b.level1 != null ? `<span class="font-body text-body-sm text-light-on-surface">${r.h1b.junior > 0
+         ? `<b>Sponsored junior hires:</b> ${esc(count(r.h1b.level1))} of ${esc(count(r.h1b.lcas))} at wage Level I, the Labor Dept's entry level` + (r.h1b.level2 ? `, and ${esc(count(r.h1b.level2))} at Level II (some experience, which often includes new grads with a master's).` : '.')
+         : `No filings at wage Level I (entry level)` + (r.h1b.level2 ? `; ${esc(count(r.h1b.level2))} at Level II (some experience, which often includes new grads with a master's).` : '.')}</span>` : ''}
        ${r.h1b.titles.length ? `<span class="font-label text-label-sm text-light-on-surface-variant">Most common job titles (average offered salary)</span>
        <ul class="list-disc pl-5 font-body text-body-sm text-light-on-surface">${r.h1b.titles.map((t) => `<li>${esc(t.title)} · ${esc(count(t.n))}${t.wage ? ` · ${esc(money0(t.wage))}` : ''}</li>`).join('')}</ul>` : ''}
        <span class="font-body text-body-sm text-light-on-surface-variant">US Dept of Labor records for “${esc(r.h1b.employer)}”, matched by ${esc(r.h1b.match)}. These are labor condition applications, the step before an H-1B petition, so they show the company has sponsored, not how many visas were granted.</span>`
@@ -551,10 +558,10 @@ function render() {
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
-  $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-entry').hidden = $('wrap-stage').hidden = funds;
+  $('wrap-visa').hidden = $('wrap-junior').hidden = $('wrap-hiring').hidden = $('wrap-entry').hidden = $('wrap-intern').hidden = $('wrap-stage').hidden = funds;
   $('wrap-startup').hidden = view !== 'companies';
   $('checks').hidden = savedV;
-  $('f-visa').checked = state.visa; $('f-hiring').checked = state.hiring; $('f-entry').checked = state.entry; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
+  $('f-visa').value = state.visa; $('f-junior').checked = state.junior; $('f-hiring').checked = state.hiring; $('f-entry').checked = state.entry; $('f-intern').checked = state.intern; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
     b.classList.toggle('text-light-primary', on); b.classList.toggle('text-light-on-surface-variant', !on);
@@ -621,7 +628,7 @@ function drawCounts(lists) {
 }
 
 // The filters that matter for Reset: everything a reader or a shared link can set, except which tab is open and the sort
-const FILTER_KEYS = ['q', 'days', 'from', 'to', 'sector', 'fund', 'state', 'metro', 'min', 'noise', 'again', 'visa', 'hiring', 'entry', 'newonly', 'startup', 'stage'];
+const FILTER_KEYS = ['q', 'days', 'from', 'to', 'sector', 'fund', 'state', 'metro', 'min', 'noise', 'again', 'visa', 'junior', 'hiring', 'entry', 'intern', 'newonly', 'startup', 'stage'];
 const sameFilters = (a, b) => FILTER_KEYS.every((k) => String(a[k] ?? '') === String(b[k] ?? ''));
 let linkState = null;   // the filters a shared link opened the page with, so Reset doesn't lose them for good
 function drawReset() {
@@ -650,7 +657,8 @@ function listLink(view, extra) {
   if (state.state) p.set('state', state.state);
   if (state.sector && view !== 'funds') p.set('sector', state.sector);
   if (view !== 'funds') {
-    for (const k of ['visa', 'hiring', 'entry', 'again']) if (state[k]) p.set(k, '1');
+    for (const k of ['junior', 'hiring', 'entry', 'intern', 'again']) if (state[k]) p.set(k, '1');
+    if (state.visa) p.set('visa', state.visa);
     if (state.stage) p.set('stage', state.stage);
   }
   for (const [k, v] of Object.entries(extra)) p.set(k, v);
@@ -735,7 +743,8 @@ const windowText = () => {
   return /^(Since|Through)/.test(l) ? l[0].toLowerCase() + l.slice(1) : 'in ' + l;
 };
 // The company-only filters that are on, in words, so the map says what it is counting
-const onlyText = () => [state.hiring && 'hiring now', state.entry && 'with entry-level roles', state.visa && 'with H-1B history', state.again && 'raised before', state.stage && state.stage.toLowerCase() + ' stage'].filter(Boolean).join(', ');
+const onlyText = () => [state.hiring && 'hiring now', state.entry && 'with new-grad roles', state.intern && 'with internships',
+  state.visa && (state.visa === '1' ? 'with H-1B history' : `with ${state.visa}+ H-1B filings`), state.junior && 'sponsoring junior hires', state.again && 'raised before', state.stage && state.stage.toLowerCase() + ' stage'].filter(Boolean).join(', ');
 const BLUE = '#00288e';
 // Same projection the us-atlas "albers" shapes were drawn with, so bubbles land on the right spot
 const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
@@ -1015,7 +1024,7 @@ function drawStats() {
 function drawFilterCount() {
   const d = defaults(), v = state.view;
   const n = [state.state, state.metro, v !== 'funds' && state.sector, v === 'funds' && state.fund, state.days !== d.days || state.from || state.to,
-    state.min != null, state.again, state.noise, state.visa, state.hiring, state.entry, v === 'companies' && state.startup !== d.startup, state.stage].filter(Boolean).length;
+    state.min != null, state.again, state.noise, state.visa, state.junior, state.hiring, state.entry, state.intern, v === 'companies' && state.startup !== d.startup, state.stage].filter(Boolean).length;
   $('filters-n').textContent = n; $('filters-n').hidden = !n;
   $('filters-btn').setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
 }
@@ -1031,9 +1040,9 @@ function openSheet(open) {
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
-const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'hiring', 'entry', 'startup', 'stage', 'by', 'from', 'to',
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'junior', 'hiring', 'entry', 'intern', 'startup', 'stage', 'by', 'from', 'to',
   'mapview', 'mapby'];
-const BOOL_KEYS = ['noise', 'again', 'visa', 'hiring', 'entry', 'startup'];
+const BOOL_KEYS = ['noise', 'again', 'junior', 'hiring', 'entry', 'intern', 'startup'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
@@ -1060,6 +1069,10 @@ function loadUrl(search = location.search) {
   if (state.sector && !SECTORS.includes(state.sector)) state.sector = '';
   if (state.stage && !STAGES.some((x) => x.name === state.stage)) state.stage = '';
   if (state.fund && !FUND_TYPES.includes(state.fund)) state.fund = '';
+  // H-1B: a minimum number of filings (1, 3 or 10). Old links said visa=1 or visa=true for "any"
+  if (state.visa === true || truthy(state.visa)) state.visa = state.visa === '3' || state.visa === '10' ? state.visa : '1';
+  if (!['', '1', '3', '10'].includes(String(state.visa))) state.visa = '';
+  state.visa = String(state.visa || '');
   if (state.sort && !['date', 'amount', 'fundno'].includes(state.sort)) state.sort = null;
 }
 
@@ -1076,8 +1089,10 @@ function download() {
         total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
         stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
         open_roles: r.jobs ? r.jobs.roles : '', entry_level_roles: r.jobs ? r.jobs.entry : '',
-        us_open_roles: r.jobs ? r.jobs.us : '', us_entry_level_roles: r.jobs ? r.jobs.usEntry : '', job_board: r.jobs ? r.jobs.url : '',
+        us_open_roles: r.jobs ? r.jobs.us : '', us_entry_level_roles: r.jobs ? r.jobs.usEntry : '',
+        us_new_grad_roles: r.jobs ? r.jobs.usNewgrad : '', us_internships: r.jobs ? r.jobs.usIntern : '', job_board: r.jobs ? r.jobs.url : '',
         h1b_lcas: r.h1b ? r.h1b.lcas : '', h1b_years: r.h1b ? h1bYears : '',
+        h1b_level1_entry: r.h1b ? r.h1b.level1 ?? '' : '', h1b_level2_early_career: r.h1b ? r.h1b.level2 ?? '' : '',
         h1b_top_titles: r.h1b ? r.h1b.titles.map((t) => t.title).join('; ') : '',
         fund_number: r.fund_no ?? '', people: r.people.map((p) => `${p.name} (${p.role})`).join('; '), noise_flag: r.flag || '',
         sec_filing: secUrl(r.cik, r.accession), website_search: r.website_url }));
@@ -1114,7 +1129,9 @@ function wire() {
   document.querySelectorAll('.fd-sort').forEach((b) => b.addEventListener('click', () => set('sort', b.dataset.sort)));
   $('f-noise').addEventListener('change', (e) => set('noise', e.target.checked));
   $('f-again').addEventListener('change', (e) => set('again', e.target.checked));
-  $('f-visa').addEventListener('change', (e) => set('visa', e.target.checked));
+  $('f-visa').addEventListener('change', (e) => set('visa', e.target.value));
+  $('f-junior').addEventListener('change', (e) => set('junior', e.target.checked));
+  $('f-intern').addEventListener('change', (e) => set('intern', e.target.checked));
   $('f-hiring').addEventListener('change', (e) => set('hiring', e.target.checked));
   $('f-entry').addEventListener('change', (e) => set('entry', e.target.checked));
   $('f-startup').addEventListener('change', (e) => set('startup', e.target.checked));
@@ -1250,8 +1267,15 @@ function ingest(rows, meta, extra, places) {
       // us / usEntry: roles in the US (older data files without the US columns count every role)
       jobs: (() => { const j = !fund && jobsByCik.get(r.cik); return j ? { ats: j.ats, url: j.url, roles: Number(j.roles) || 0, entry: Number(j.entry_roles) || 0,
         us: Number(j.us_roles ?? j.roles) || 0, usEntry: Number(j.us_entry_roles ?? j.entry_roles) || 0,
+        // Older files have no intern / new-grad split: count every entry-level role as new-grad there
+        usIntern: Number(j.us_intern_roles) || 0,
+        usNewgrad: j.us_newgrad_roles != null && j.us_newgrad_roles !== '' ? Number(j.us_newgrad_roles) : Number(j.us_entry_roles ?? j.entry_roles) || 0,
         titles: j.titles ? j.titles.split(' | ') : [], how: j.how, checked: j.checked } : null; })(),
       h1b: x.h1b_lcas ? { lcas: Number(x.h1b_lcas), employer: x.h1b_employer, match: x.h1b_match,
+        level1: x.h1b_level1 == null || x.h1b_level1 === '' ? null : Number(x.h1b_level1),
+        level2: x.h1b_level2 == null || x.h1b_level2 === '' ? null : Number(x.h1b_level2),
+        // Junior = wage Level I, the DOL's entry level. Level II ("qualified") covers ~40% of all LCAs, too broad to mean junior
+        junior: Number(x.h1b_level1) || 0,
         titles: x.h1b_titles ? x.h1b_titles.split(';').map((t) => { const [title, n, w] = t.split('~'); return { title, n: Number(n), wage: w ? Number(w) : null }; }) : [],
         years: x.h1b_by_year.split(';').map((y) => y.split(':').map(Number)) } : null,
       investors,
