@@ -15,7 +15,7 @@ const VIEW_NAMES = { companies: 'Companies', funds: 'New VC & PE funds', all: 'E
 const PAGE = 100;
 
 // Everything the reader can change lives in `state`; render() redraws from it.
-const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
+const defaults = () => ({ view: 'companies', q: '', days: '30', sector: '', fund: '', state: '', min: null, sort: null, noise: false, again: false, visa: false, hiring: false, entry: false, newonly: false, startup: true, stage: '', by: 'month', from: '', to: '', metro: '',
   mapview: 'metro', mapby: 'companies', limit: PAGE });
 let state = defaults();
 let filings = [];
@@ -117,7 +117,8 @@ function filterRows(view, perCompany = true) {
     (noise || okFlag(r)) &&
     (!state.again || view === 'funds' || r.past_raises > 0) &&
     (!state.visa || view === 'funds' || r.h1b) &&
-    (!state.hiring || view === 'funds' || (r.jobs && r.jobs.roles > 0)) &&
+    (!state.hiring || view === 'funds' || (r.jobs && r.jobs.us > 0)) &&
+    (!state.entry || view === 'funds' || (r.jobs && r.jobs.usEntry > 0)) &&
     (!state.newonly || isNew(r)) &&
     (!state.startup || view !== 'companies' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
@@ -173,7 +174,7 @@ function mergeDay(g) {
 const personKey = (n) => n.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
   .filter((w, i, a) => w && !(i > 0 && i < a.length - 1 && w.length === 1) && !['jr', 'sr', 'ii', 'iii', 'iv'].includes(w)).join(' ');
 // Filters that only mean something for companies (funds have no sector, job board, H-1B record or stage)
-const companyOnly = () => !!(state.sector || state.visa || state.hiring || state.again || state.stage);
+const companyOnly = () => !!(state.sector || state.visa || state.hiring || state.entry || state.again || state.stage);
 function peopleRows() {
   const orgs = [...filterRows('companies'), ...(companyOnly() ? [] : filterRows('funds'))].sort((a, b) => d3.descending(a.filed, b.filed));
   const byName = new Map();
@@ -252,13 +253,16 @@ function jobsHtml(r) {
   if (!j) return `<span class="font-title text-title-md text-light-on-surface">No job board found</span>
     <span class="font-body text-body-sm text-light-on-surface-variant">We look for a Greenhouse, Lever or Ashby board under the company's name. Many companies use another job site, post only on LinkedIn, or haven't posted jobs yet.</span>
     <a href="${esc(careers)}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">travel_explore</span>Search for a careers page</a>`;
-  const head = j.roles > 0
-    ? `${count(j.roles)} open ${j.roles === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}` + (j.entry ? ` · ${count(j.entry)} entry-level or intern` : '')
+  const away = j.roles - j.us;
+  const head = j.us > 0
+    ? `${count(j.us)} open US ${j.us === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}` + (j.usEntry ? ` · ${count(j.usEntry)} entry-level or intern` : '') + (away ? ` · ${count(away)} more outside the US` : '')
+    : j.roles > 0 ? `${count(j.roles)} open ${j.roles === 1 ? 'role' : 'roles'} on ${ATS[j.ats]}, none in the US`
     : `${ATS[j.ats]} job board found, no open roles listed right now`;
   return `<span class="font-title text-title-md text-light-on-surface">${esc(head)}</span>
     ${j.titles.length ? `<span class="font-label text-label-sm text-light-on-surface-variant">${j.entry ? 'Entry-level and intern roles first' : 'A few of the open roles'}</span>
     <ul class="list-disc pl-5 font-body text-body-sm text-light-on-surface">${j.titles.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer" class="fd-link text-light-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">work</span>${j.roles > 0 ? 'See all open roles' : 'Open the job board'}</a>
+    <span class="font-body text-body-sm text-light-on-surface-variant">Entry-level means the job title says intern, new grad, junior or similar, so it's a floor: plenty of plain "Engineer" roles hire new grads too. A role with no location, or just "Remote", counts as US when the company is.</span>
     <span class="font-body text-body-sm text-light-on-surface-variant">Checked ${esc(fmtDate(j.checked))}. We found this board by guessing from the company name and kept it because ${esc(HOW[j.how] || j.how)}, so check it's the right company.</span>`;
 }
 
@@ -279,11 +283,16 @@ function kindBadge(r) {
   return prior + hiringTag(r) + stageTag(r) + h1bTag(r);
 }
 // Open roles on the company's Greenhouse, Lever or Ashby board, when we could match one
-const hiringTag = (r) => r.jobs && r.jobs.roles > 0 ? tag('fd-hiring', `Hiring: ${count(r.jobs.roles)} ${r.jobs.roles === 1 ? 'role' : 'roles'}`,
-  `${count(r.jobs.roles)} open ${r.jobs.roles === 1 ? 'role' : 'roles'} on ${ATS[r.jobs.ats]}` + (r.jobs.entry ? `, ${count(r.jobs.entry)} entry-level or intern` : '') + `, checked ${fmtDate(r.jobs.checked)}`) : '';
+// US roles only; entry-level first, since that is what most people using this are looking for
+const hiringTag = (r) => r.jobs && r.jobs.us > 0 ? tag('fd-hiring',
+  `Hiring: ${r.jobs.usEntry ? count(r.jobs.usEntry) + ' entry-level · ' : ''}${count(r.jobs.us)} ${r.jobs.us === 1 ? 'role' : 'roles'}`,
+  `${count(r.jobs.us)} open US ${r.jobs.us === 1 ? 'role' : 'roles'} on ${ATS[r.jobs.ats]}` +
+  (r.jobs.usEntry ? `, ${count(r.jobs.usEntry)} entry-level or intern by job title (at least: plain titles can take new grads too)` : ', none with an entry-level or intern title') +
+  (r.jobs.roles > r.jobs.us ? `. ${count(r.jobs.roles - r.jobs.us)} more outside the US` : '') + `. Checked ${fmtDate(r.jobs.checked)}`) : '';
 const ATS = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' };
 const HOW = { 'Greenhouse board name matches': 'the company name on the board matches',
   "a job is in the company's city or state": "at least one job is in the company's city or state",
+  "a job is in the company's city": "at least one job is in the company's city",
   "board name is the company's full name": "the board uses the company's full name" };
 const flagTag = (r) => r.flag ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">${esc(r.flag)}</span>` : '';
 const links = (r) => saveBtn(r) + `
@@ -524,10 +533,10 @@ function render() {
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
-  $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-stage').hidden = funds;
+  $('wrap-visa').hidden = $('wrap-hiring').hidden = $('wrap-entry').hidden = $('wrap-stage').hidden = funds;
   $('wrap-startup').hidden = view !== 'companies';
   $('checks').hidden = savedV;
-  $('f-visa').checked = state.visa; $('f-hiring').checked = state.hiring; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
+  $('f-visa').checked = state.visa; $('f-hiring').checked = state.hiring; $('f-entry').checked = state.entry; $('f-startup').checked = state.startup; $('f-stage').value = state.stage;
   document.querySelectorAll('.fd-sort').forEach((b) => {
     const on = b.dataset.sort === sortKey();
     b.classList.toggle('text-light-primary', on); b.classList.toggle('text-light-on-surface-variant', !on);
@@ -571,7 +580,7 @@ function render() {
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
   const d = defaults();
-  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.hiring || state.newonly || state.startup !== d.startup || state.stage;
+  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.hiring || state.entry || state.newonly || state.startup !== d.startup || state.stage;
   $('reset-btn').classList.toggle('hidden', !active);
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   drawNewNote(rows, people || savedV);
@@ -603,7 +612,7 @@ function listLink(view, extra) {
   if (state.state) p.set('state', state.state);
   if (state.sector && view !== 'funds') p.set('sector', state.sector);
   if (view !== 'funds') {
-    for (const k of ['visa', 'hiring', 'again']) if (state[k]) p.set(k, '1');
+    for (const k of ['visa', 'hiring', 'entry', 'again']) if (state[k]) p.set(k, '1');
     if (state.stage) p.set('stage', state.stage);
   }
   for (const [k, v] of Object.entries(extra)) p.set(k, v);
@@ -686,7 +695,7 @@ const windowText = () => {
   return /^(Since|Through)/.test(l) ? l[0].toLowerCase() + l.slice(1) : 'in ' + l;
 };
 // The company-only filters that are on, in words, so the map says what it is counting
-const onlyText = () => [state.hiring && 'hiring now', state.visa && 'with H-1B history', state.again && 'raised before', state.stage && state.stage.toLowerCase() + ' stage'].filter(Boolean).join(', ');
+const onlyText = () => [state.hiring && 'hiring now', state.entry && 'with entry-level roles', state.visa && 'with H-1B history', state.again && 'raised before', state.stage && state.stage.toLowerCase() + ' stage'].filter(Boolean).join(', ');
 const BLUE = '#00288e';
 // Same projection the us-atlas "albers" shapes were drawn with, so bubbles land on the right spot
 const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
@@ -966,7 +975,7 @@ function drawStats() {
 function drawFilterCount() {
   const d = defaults(), v = state.view;
   const n = [state.state, state.metro, v !== 'funds' && state.sector, v === 'funds' && state.fund, state.days !== d.days || state.from || state.to,
-    state.min != null, state.again, state.noise, state.visa, state.hiring, v === 'companies' && state.startup !== d.startup, state.stage].filter(Boolean).length;
+    state.min != null, state.again, state.noise, state.visa, state.hiring, state.entry, v === 'companies' && state.startup !== d.startup, state.stage].filter(Boolean).length;
   $('filters-n').textContent = n; $('filters-n').hidden = !n;
   $('filters-btn').setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
 }
@@ -982,9 +991,9 @@ function openSheet(open) {
 function set(key, value) { state = { ...state, [key]: value, limit: PAGE }; render(); }
 
 // Filters live in the URL (?view=funds&state=TX...) so a search can be bookmarked or shared
-const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'hiring', 'startup', 'stage', 'by', 'from', 'to',
+const URL_KEYS = ['view', 'q', 'days', 'sector', 'fund', 'state', 'metro', 'min', 'sort', 'noise', 'again', 'visa', 'hiring', 'entry', 'startup', 'stage', 'by', 'from', 'to',
   'mapview', 'mapby'];
-const BOOL_KEYS = ['noise', 'again', 'visa', 'hiring', 'startup'];
+const BOOL_KEYS = ['noise', 'again', 'visa', 'hiring', 'entry', 'startup'];
 function saveUrl() {
   const d = defaults(), p = new URLSearchParams();
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
@@ -1009,7 +1018,8 @@ function download() {
         industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? 'target size' : 'sold',
         total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
         stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
-        open_roles: r.jobs ? r.jobs.roles : '', entry_level_roles: r.jobs ? r.jobs.entry : '', job_board: r.jobs ? r.jobs.url : '',
+        open_roles: r.jobs ? r.jobs.roles : '', entry_level_roles: r.jobs ? r.jobs.entry : '',
+        us_open_roles: r.jobs ? r.jobs.us : '', us_entry_level_roles: r.jobs ? r.jobs.usEntry : '', job_board: r.jobs ? r.jobs.url : '',
         h1b_lcas: r.h1b ? r.h1b.lcas : '', h1b_years: r.h1b ? h1bYears : '',
         h1b_top_titles: r.h1b ? r.h1b.titles.map((t) => t.title).join('; ') : '',
         fund_number: r.fund_no ?? '', people: r.people.map((p) => `${p.name} (${p.role})`).join('; '), noise_flag: r.flag || '',
@@ -1048,6 +1058,7 @@ function wire() {
   $('f-again').addEventListener('change', (e) => set('again', e.target.checked));
   $('f-visa').addEventListener('change', (e) => set('visa', e.target.checked));
   $('f-hiring').addEventListener('change', (e) => set('hiring', e.target.checked));
+  $('f-entry').addEventListener('change', (e) => set('entry', e.target.checked));
   $('f-startup').addEventListener('change', (e) => set('startup', e.target.checked));
   $('f-stage').addEventListener('change', (e) => set('stage', e.target.value));
   const reset = () => { state = { ...defaults(), view: state.view }; render(); };
@@ -1172,7 +1183,9 @@ function ingest(rows, meta, extra, places) {
     return {
       ...r, company, contact, industry, place, people, flag, established, check,
       metro: geo && geo.agent !== '1' ? geo.place : '', agent: !!geo && geo.agent === '1',
+      // us / usEntry: roles in the US (older data files without the US columns count every role)
       jobs: (() => { const j = !fund && jobsByCik.get(r.cik); return j ? { ats: j.ats, url: j.url, roles: Number(j.roles) || 0, entry: Number(j.entry_roles) || 0,
+        us: Number(j.us_roles ?? j.roles) || 0, usEntry: Number(j.us_entry_roles ?? j.entry_roles) || 0,
         titles: j.titles ? j.titles.split(' | ') : [], how: j.how, checked: j.checked } : null; })(),
       h1b: x.h1b_lcas ? { lcas: Number(x.h1b_lcas), employer: x.h1b_employer, match: x.h1b_match,
         titles: x.h1b_titles ? x.h1b_titles.split(';').map((t) => { const [title, n, w] = t.split('~'); return { title, n: Number(n), wage: w ? Number(w) : null }; }) : [],

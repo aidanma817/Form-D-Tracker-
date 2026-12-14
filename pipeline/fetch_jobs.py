@@ -12,9 +12,17 @@ stoke-space-technologies, then stokespace / stoke-space (a trailing word like La
 Technologies or AI dropped). A guess can find the wrong company's board ("persona" is a
 different company from Persona AI in Houston), so a board only counts when:
   - Greenhouse says the board belongs to a company with the same name (a Greenhouse board
-    with a different name is always rejected), or
-  - one of its jobs is in the company's city or state, or
+    with a different name is always rejected; a one-word name also needs a job in the company's state or mostly US jobs), or
+  - one of its jobs is in the company's city (the state alone was too loose: "spektrum" found
+    a different Spektrum in the same state), or
   - the guess used the company's whole name and that name is two or more words.
+"Same name" means the same words once legal suffixes and words like Labs or Technologies are
+dropped: Momentic is not Momentic Studios.
+
+Roles are counted twice: every open role, and US roles only (a job's location names a US state,
+a big US city or "United States"; a bare "Remote" counts as US when the company is). Entry-level
+means the title says intern, new grad, junior and so on, so it is a lower bound: plenty of plain
+"Software Engineer" roles take new grads too.
 A guess that dropped a word like Health or Robotics and left an everyday word ("Ultra
 Robotics" -> ultra) only counts on Greenhouse's name check.
 A missed board is better than a wrong one. Companies we can't match show no badge.
@@ -71,7 +79,14 @@ US = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": 
       "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "PR": "Puerto Rico"}
 BOARD_URL = {"greenhouse": "https://job-boards.greenhouse.io/{}", "lever": "https://jobs.lever.co/{}",
              "ashby": "https://jobs.ashbyhq.com/{}"}
-FIELDS = ["cik", "company", "status", "ats", "slug", "how", "roles", "entry_roles", "titles", "checked"]
+FIELDS = ["cik", "company", "status", "ats", "slug", "how", "roles", "entry_roles", "us_roles", "us_entry_roles", "titles", "checked"]
+BLANK = {"roles": "", "entry_roles": "", "us_roles": "", "us_entry_roles": "", "titles": ""}
+# Where a job is: US if its location names a US state (name or ", XX"), "United States"/"USA"/"US",
+# or one of the big US job markets written without a state
+US_CITIES = ("san francisco", "new york", "nyc", "boston", "seattle", "austin", "los angeles", "chicago", "denver",
+             "washington dc", "washington, d.c", "atlanta", "miami", "san diego", "palo alto", "mountain view",
+             "menlo park", "san jose", "sunnyvale", "redwood city", "cambridge, ma", "bay area", "brooklyn", "houston", "dallas")
+REMOTE = re.compile(r"[\s|,()/-]*(remote|anywhere|hybrid|distributed|flexible|work from home)?[\s|,()/-]*", re.I)
 
 
 class Unreachable(Exception):
@@ -137,29 +152,55 @@ def guesses(company):
 
 
 def local(jobs, city, state):
-    """True if a job is in the company's city or state."""
+    """True if a job is in the company's city."""
     city = (city or "").lower()
-    names = [city] if len(city) > 2 else []
-    if state in US:
-        names += [US[state].lower(), f", {state.lower()}"]
-    return any(n in loc.lower() for _, loc in jobs for n in names if n)
+    if len(city) <= 2:
+        return False
+    return any(re.search(rf"\b{re.escape(city)}\b", loc.lower()) for _, loc in jobs)
+
+
+# Words that don't change which company it is. Words like Bio, Health or Space do: Caladan Bio is not Caladan.
+GENERIC = {"TECHNOLOGIES", "TECHNOLOGY", "TECH", "INDUSTRIES", "HOLDINGS", "GROUP", "SYSTEMS"}
+
+
+def core(name):
+    """A name without legal suffixes or trailing words like Labs, AI, Technologies: "Momentic Studios" stays, "Modal Labs Inc" -> MODAL."""
+    words = normalize(name).split()
+    while len(words) > 1 and words[-1] in SAFE_DROP | GENERIC:
+        words.pop()
+    return "".join(words)
 
 
 def same_name(board_name, company):
-    a, b = normalize(board_name).replace(" ", ""), normalize(company).replace(" ", "")
-    return bool(a) and bool(b) and (a == b or (len(a) >= 4 and b.startswith(a)) or (len(b) >= 4 and a.startswith(b)))
+    a, b = core(board_name), core(company)
+    return bool(a) and a == b
 
 
-def summarize(jobs):
+def in_us(loc, home_us):
+    """Is a job (location text, several places split by |) in the US? A bare "Remote" or no location takes the company's own country."""
+    if REMOTE.fullmatch(loc or ""):
+        return home_us
+    l = loc.lower()
+    if "united states" in l or re.search(r"\b(USA?|U\.S\.A?\.?)\b", loc) or any(c in l for c in US_CITIES):
+        return True
+    if any(n.lower() in l for n in US.values() if n != "Georgia") or ("georgia" in l and "tbilisi" not in l):
+        return True
+    return any(re.search(rf",\s*{code}\b", loc) for code in US)
+
+
+def summarize(jobs, home_us=True):
     entry = [t for t, _ in jobs if ENTRY.search(t)]
-    titles = list(dict.fromkeys(entry + [t for t, _ in jobs]))[:5]
-    return {"roles": len(jobs), "entry_roles": len(entry), "titles": " | ".join(t.replace("|", "/").strip() for t in titles)}
+    us = [(t, loc) for t, loc in jobs if in_us(loc, home_us)]
+    us_entry = [t for t, _ in us if ENTRY.search(t)]
+    # US entry-level titles first, then other entry-level, then the rest
+    titles = list(dict.fromkeys(us_entry + entry + [t for t, _ in us] + [t for t, _ in jobs]))[:5]
+    return {"roles": len(jobs), "entry_roles": len(entry), "us_roles": len(us), "us_entry_roles": len(us_entry),
+            "titles": " | ".join(t.replace("|", "/").strip() for t in titles)}
 
 
 def look_up(c):
     """Try each guess on each job board site; return a cache row."""
-    row = {"cik": c["cik"], "company": c["company"], "status": "none", "ats": "", "slug": "", "how": "",
-           "roles": "", "entry_roles": "", "titles": "", "checked": TODAY}
+    row = {"cik": c["cik"], "company": c["company"], "status": "none", "ats": "", "slug": "", "how": "", **BLANK, "checked": TODAY}
     words = normalize(c["company"]).split()
     for slug, full in guesses(c["company"]):
         for ats in ("greenhouse", "lever", "ashby"):
@@ -168,29 +209,36 @@ def look_up(c):
                 continue
             jobs, name = board
             named = ats == "greenhouse" and bool(name)
-            if named and not same_name(name, c["company"]):
+            # A board found under the company's whole multi-word name may use a shorter name ("Rightway" for Rightway Healthcare)
+            long_name = full == "full" and len(words) >= 2
+            if named and not same_name(name, c["company"]) and not (long_name and normalize(c["company"]).replace(" ", "").startswith(core(name))):
                 continue  # Greenhouse says this board is another company's
-            exact = named and normalize(name) in (normalize(c["company"]), " ".join(words[:-1]) if words[-1:] and words[-1] in SAFE_DROP else None)
+            exact = named and core(name) == core(c["company"])
             # An everyday word as the board name ("verve", "nice", "relay") is shared by many companies,
             # so it also needs a job in the company's city or state
             common = zipf_frequency(slug.replace("-", ""), "en") >= COMMON
             near = local(jobs, c["city"], c["state"])
-            how = ("Greenhouse board name matches" if exact and not common
+            # A one-word name can be another company's on Greenhouse too (Spektrum Labs in Indiana vs a Spektrum
+            # hiring in Belgium), so it also needs a job in the company's state or mostly US jobs
+            one_word = len(normalize(name).split()) == 1 if named else True
+            mostly_us = sum(in_us(loc, True) for _, loc in jobs) * 2 > len(jobs)
+            in_state = c["state"] in US and any(US[c["state"]].lower() in loc.lower() or re.search(rf",\s*{c['state']}\b", loc) for _, loc in jobs)
+            how = ("Greenhouse board name matches" if exact and not common and (not one_word or near or in_state or not jobs or (c["state"] in US and mostly_us))
                    else "board name is the company's full name" if full == "full" and len(words) >= 2 and not common
-                   else "a job is in the company's city or state" if near and (named or full != "risky")
+                   else "a job is in the company's city" if near and (named or full != "risky")
                    else "")
             if how:
-                row.update(status="found", ats=ats, slug=slug, how=how, **summarize(jobs))
+                row.update(status="found", ats=ats, slug=slug, how=how, **summarize(jobs, c["state"] in US))
                 return row
     return row
 
 
-def refresh(row):
+def refresh(row, home_us=True):
     """Re-read a board we already matched. A board that disappeared goes back to "none"."""
     board = read_board(row["ats"], row["slug"])
     if board is None:
-        return {**row, "status": "none", "ats": "", "slug": "", "how": "", "roles": "", "entry_roles": "", "titles": "", "checked": TODAY}
-    return {**row, **summarize(board[0]), "checked": TODAY}
+        return {**row, "status": "none", "ats": "", "slug": "", "how": "", **BLANK, "checked": TODAY}
+    return {**row, **summarize(board[0], home_us), "checked": TODAY}
 
 
 def main():
@@ -222,13 +270,19 @@ def main():
         return age >= (RETRY_RECENT if recent else RETRY_OLD)
 
     found = [cache[k] for k in companies if k in cache and cache[k]["status"] == "found" and cache[k]["company"] == companies[k]["company"]]
-    todo = sorted((c for c in companies.values() if not (c["cik"] in cache and cache[c["cik"]] in found) and due(c)),
-                  key=lambda c: c["filed"], reverse=True)[:MAX_LOOKUPS]
-    print(f"Jobs: {len(companies):,} startups, {len(found):,} known boards to refresh, {len(todo):,} to look up")
+    # Boards matched under older, looser rules (a job anywhere in the state, name prefixes, no US
+    # counts yet) are looked up again under the current rules instead of just refreshed
+    stale = [r for r in found if r.get("us_roles") in (None, "") or r["how"] == "a job is in the company's city or state"]
+    found = [r for r in found if r not in stale]
+    todo = [companies[r["cik"]] for r in stale] + sorted(
+        (c for c in companies.values() if not (c["cik"] in cache and (cache[c["cik"]] in found or cache[c["cik"]] in stale)) and due(c)),
+        key=lambda c: c["filed"], reverse=True)[:MAX_LOOKUPS]
+    print(f"Jobs: {len(companies):,} startups, {len(found):,} known boards to refresh, {len(todo):,} to look up ({len(stale):,} re-checked under new rules)")
 
     failed = 0
     with cf.ThreadPoolExecutor(THREADS) as ex:
-        for fn, items in ((refresh, found), (look_up, todo)):
+        jobs_in = ((lambda r: refresh(r, companies[r["cik"]]["state"] in US), found), (look_up, todo))
+        for fn, items in jobs_in:
             futures = {ex.submit(fn, x): x for x in items}
             for fut in cf.as_completed(futures):
                 try:
@@ -248,9 +302,10 @@ def main():
     hits = [r for r in rows if r["status"] == "found"]
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["cik", "ats", "url", "roles", "entry_roles", "titles", "how", "checked"])
+        w.writerow(["cik", "ats", "url", "roles", "entry_roles", "us_roles", "us_entry_roles", "titles", "how", "checked"])
         for r in hits:
-            w.writerow([r["cik"], r["ats"], BOARD_URL[r["ats"]].format(r["slug"]), r["roles"], r["entry_roles"], r["titles"], r["how"], r["checked"]])
+            w.writerow([r["cik"], r["ats"], BOARD_URL[r["ats"]].format(r["slug"]), r["roles"], r["entry_roles"],
+                        r["us_roles"], r["us_entry_roles"], r["titles"], r["how"], r["checked"]])
     print(f"Wrote {OUT}: {len(hits):,} job boards found ({sum(1 for r in hits if int(r['roles'] or 0) > 0):,} with open roles), "
           f"{failed:,} lookups failed and will be retried")
 
