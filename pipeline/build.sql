@@ -81,8 +81,11 @@ CREATE OR REPLACE MACRO roman(r) AS list_position(
 -- space and defense names get their own sector (from any tech/manufacturing/other box), and "Other"
 -- companies with an obvious health, tech or energy name move to that sector.
 CREATE OR REPLACE MACRO aero_name(n) AS regexp_matches(n, '(?i)(\bspace\b|aerospace|\bdefen[cs]e|orbital|satellite|launch systems|hypersonic|\bdrones?\b|missile|\bavionics)');
+CREATE OR REPLACE MACRO health_name(n) AS regexp_matches(n, '(?i)(therapeutic|bioscience|\bbio|pharma|medical|\bhealth|clinic|surgical|genomic|diagnostic|\bdental|oncology|vaccine)');
+CREATE OR REPLACE MACRO agri_name(n) AS regexp_matches(n, '(?i)(agricultur|\bagri|\bag ?tech|\bfarms?\b|farming|\bcrops?\b|agronom|\bdairy\b|livestock|orchard)');
 CREATE OR REPLACE MACRO name_sector(n) AS CASE
-  WHEN regexp_matches(n, '(?i)(therapeutic|bioscience|\bbio|pharma|medical|\bhealth|clinic|surgical|genomic|diagnostic|\bdental|oncology|vaccine)') THEN 'Health care'
+  WHEN health_name(n) THEN 'Health care'
+  WHEN agri_name(n) THEN 'Agriculture'
   WHEN regexp_matches(n, '(?i)(\bai\b|\.ai\b|robotic|software|\bcloud|cyber|quantum|semiconductor|technolog|\blabs?\b|\bdata\b|computing|\bchips?\b)') THEN 'Technology'
   WHEN regexp_matches(n, '(?i)(solar|energy|\bpower\b|batter(y|ies)|nuclear|fusion|hydrogen|uranium|lithium|\bmining|minerals?\b|copper|\bgold\b|geothermal)') THEN 'Energy'
   END;
@@ -110,6 +113,10 @@ labeled AS (
       WHEN industry IN ('Coal Mining','Electric Utilities','Energy Conservation','Environmental Services','Oil and Gas','Other Energy') THEN 'Energy'
       WHEN industry IN ('Biotechnology','Health Insurance','Hospitals and Physicians','Pharmaceuticals','Other Health Care') THEN 'Health care'
       WHEN industry IN ('Commercial','Construction','REITS and Finance','Residential','Other Real Estate') THEN 'Real estate'
+      -- Health and farm companies often tick a technology box (Rgenta Therapeutics, Twin Health, Barn Owl Precision
+      -- Agriculture all filed "Other Technology"): a clear health or farm name wins over the box
+      WHEN industry IN ('Computers','Telecommunications','Other Technology') AND health_name(company) THEN 'Health care'
+      WHEN industry IN ('Computers','Telecommunications','Other Technology') AND agri_name(company) THEN 'Agriculture'
       WHEN industry IN ('Computers','Telecommunications','Other Technology') THEN 'Technology'
       WHEN industry IN ('Airlines and Airports','Lodging and Conventions','Tourism and Travel Services','Other Travel') THEN 'Travel'
       WHEN industry IN ('Retailing','Restaurants') THEN 'Retail & restaurants'
