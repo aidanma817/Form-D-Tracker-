@@ -58,8 +58,8 @@ function noteVisit() {
   else lastVisit = v.prev || '';
 }
 // Saved view: each saved company or fund at its latest filing, any date; only the search applies
-function savedRows() {
-  const q = state.q.trim().toLowerCase(), byCik = new Map();
+function savedRows(search = true) {
+  const q = search ? state.q.trim().toLowerCase() : '', byCik = new Map();
   const hit = matcher(q);
   for (const r of filings) if (saved[r.cik] && hit(r)) {
     const b = byCik.get(r.cik);
@@ -107,7 +107,8 @@ function filterRows(view, perCompany = true) {
   const noise = state.noise || view === 'all';
   const okFlag = (r) => !r.flag || (view === 'funds' && r.flag === 'Parallel vehicle');
   const hit = matcher(state.q);
-  const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - Number(state.days) * 864e5).toISOString().slice(0, 10);
+  const days = DAY_OPTIONS.includes(String(state.days)) ? Number(state.days) : 30;
+  const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
   const inDates = state.from || state.to
     ? (r) => (!state.from || r.filed >= state.from) && (!state.to || r.filed <= state.to)
     : (r) => r.filed > cutoff;
@@ -513,7 +514,8 @@ function render() {
     if (on && view !== lastView) $('tabs').scrollLeft = Math.max(0, b.offsetLeft - $('tabs').offsetLeft - 16);
   });
   lastView = view;
-  $('view-hint').textContent = (view === 'companies' ? (state.startup ? 'Startups only: public companies and corporate deals hidden. ' : 'Public companies and corporate deals included. ') : '') + HINTS[view];
+  $('view-hint').textContent = (view === 'companies' ? (state.startup ? 'Startups only: public companies and corporate deals hidden. ' : 'Public companies and corporate deals included. ') : '') + HINTS[view]
+    + (view !== 'funds' && view !== 'saved' && companyOnly() ? ' * The New VC & PE funds count skips the sector, hiring, H-1B, stage and "raised before" filters.' : '');
   $('panel').setAttribute('aria-labelledby', 'tab-' + view);
   // Saved ignores the filters (only the search applies), so hide them there
   $('wrap-sector').hidden = funds || savedV; $('wrap-fund').hidden = !funds; $('wrap-state').hidden = savedV;
@@ -565,10 +567,9 @@ function render() {
     for (const id of ['tablewrap', 'phonewrap', 'ptablewrap', 'pcards']) $(id).hidden = true;
     $('bwrap').classList.remove('hidden'); $('bwrap').classList.add('flex');
     drawEmpty(false, {}); $('more').hidden = true;
-    for (const v of ['companies', 'funds', 'all']) $('count-' + v).textContent = count(filterRows(v).length);
-    $('count-people').textContent = count(peopleRows().length);
-    $('count-saved').textContent = count(savedRows().length); $('new-note').hidden = true;
-    $('reset-btn').classList.add('hidden');
+    drawCounts({ companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows() });
+    $('new-note').hidden = true;
+    drawReset();
     drawBrowse();
     drawMap().catch((e) => console.error(e));
     saveUrl();
@@ -576,21 +577,42 @@ function render() {
   }
   $('bwrap').classList.add('hidden'); $('bwrap').classList.remove('flex');
   const lists = { companies: filterRows('companies'), funds: filterRows('funds'), all: filterRows('all'), people: peopleRows(), saved: savedRows() };
-  for (const v in lists) $('count-' + v).textContent = count(lists[v].length);
+  drawCounts(lists);
   const rows = people ? lists.people : sorted(lists[view]);
   shownRows = rows;
-  const d = defaults();
-  const active = state.q || state.state || state.metro || state.sector || state.fund || state.days !== d.days || ranged || state.min != null || state.again || state.noise || state.visa || state.hiring || state.entry || state.newonly || state.startup !== d.startup || state.stage;
-  $('reset-btn').classList.toggle('hidden', !active);
+  drawReset();
   const days = { 7: 'last 7 days', 30: 'last 30 days', 90: 'last 90 days', 365: 'last 12 months' }[state.days];
   drawNewNote(rows, people || savedV);
-  $('results-summary').textContent = savedV ? `${count(rows.length)} saved` : `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}` +
+  const savedAll = savedV ? savedRows(false).length : 0;
+  $('results-summary').textContent = savedV ? (state.q.trim() && rows.length !== savedAll ? `${count(rows.length)} of ${count(savedAll)} saved match “${state.q.trim()}”` : `${count(savedAll)} saved`) : `${count(rows.length)} ${ranged ? (state.to ? 'filed ' : '') + rangeLabel().replace(/^Since/, 'since') : 'in the ' + days}${state.metro ? ' in ' + state.metro : state.state ? ' in ' + placeName(state.state) : ''}` +
     (funds && companyOnly() ? '. Sector, hiring, H-1B, stage and "raised before" filters don\'t apply to funds' : '');
   $('sheet-done').textContent = `Show ${count(rows.length)} ${people ? 'people' : rows.length === 1 ? 'result' : 'results'}`;
   drawEmpty(!rows.length, lists);
   if (people) { $('tablewrap').hidden = $('phonewrap').hidden = true; $('ptablewrap').hidden = $('pcards').hidden = !rows.length; drawPeople(rows); }
   else { $('tablewrap').hidden = $('phonewrap').hidden = !rows.length; drawList(rows); }
   saveUrl();
+}
+
+// Tab counts: each one is what clicking that tab shows with the filters on screen.
+// Funds and Saved skip some filters, so their badges say so instead of looking like they follow them.
+function drawCounts(lists) {
+  for (const v in lists) $('count-' + v).textContent = count(lists[v].length);
+  const skip = companyOnly();
+  $('count-funds').classList.toggle('fd-count-skip', skip);
+  $('count-funds').title = skip ? 'Funds have no sector, hiring, H-1B, stage or "raised before" data, so those filters don\'t apply to this count' : '';
+  $('count-saved').textContent = count(savedRows(false).length);
+  $('count-saved').title = 'Everything you saved, any date. Filters don\'t apply to Saved; the search does.';
+}
+
+// The filters that matter for Reset: everything a reader or a shared link can set, except which tab is open and the sort
+const FILTER_KEYS = ['q', 'days', 'from', 'to', 'sector', 'fund', 'state', 'metro', 'min', 'noise', 'again', 'visa', 'hiring', 'entry', 'newonly', 'startup', 'stage'];
+const sameFilters = (a, b) => FILTER_KEYS.every((k) => String(a[k] ?? '') === String(b[k] ?? ''));
+let linkState = null;   // the filters a shared link opened the page with, so Reset doesn't lose them for good
+function drawReset() {
+  const active = !sameFilters(state, defaults());
+  $('reset-btn').classList.toggle('hidden', !active);
+  const back = !!linkState && !sameFilters(state, linkState);
+  $('link-btn').classList.toggle('hidden', !back); $('sheet-link').hidden = !back;
 }
 
 // ---------- browse ----------
@@ -999,12 +1021,27 @@ function saveUrl() {
   for (const k of URL_KEYS) if (state[k] != null && state[k] !== d[k] && state[k] !== '') p.set(k, state[k] === true ? '1' : state[k]);
   try { history.replaceState(null, '', p.toString() ? '?' + p : location.pathname); } catch (e) { /* some embedded viewers block this */ }
 }
+// startup=1, =true, =yes and =on all mean on; anything else (0, false, no) means off
+const truthy = (v) => ['1', 'true', 'yes', 'on'].includes(String(v).trim().toLowerCase());
+const DAY_OPTIONS = ['7', '30', '90', '365'];
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + 'T00:00:00Z'));
 function loadUrl(search = location.search) {
   const p = new URLSearchParams(search);
-  for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? p.get(k) === '1' : p.get(k);
+  for (const k of URL_KEYS) if (p.has(k)) state[k] = BOOL_KEYS.includes(k) ? truthy(p.get(k)) : p.get(k);
   if (['map', 'trends'].includes(state.view)) state.view = 'browse';   // short links: ?view=map
   if (state.sector === 'Energy') state.sector = 'Energy & climate';  // links made before Energy was split in two
   if (!['companies', 'funds', 'all', 'people', 'saved', 'browse'].includes(state.view)) state.view = 'companies';
+  // A hand-edited or old link (?days=custom, ?min=abc, ?from=yesterday) falls back to the default for that filter
+  // rather than leaving the page blank
+  const d = defaults();
+  if (!DAY_OPTIONS.includes(String(state.days))) state.days = d.days;
+  if (state.from && !isDate(state.from)) state.from = '';
+  if (state.to && !isDate(state.to)) state.to = '';
+  if (state.from && state.to && state.from > state.to) [state.from, state.to] = [state.to, state.from];
+  if (state.min != null && !(Number(state.min) >= 0)) state.min = null;
+  if (state.sector && !SECTORS.includes(state.sector)) state.sector = '';
+  if (state.stage && !STAGES.some((x) => x.name === state.stage)) state.stage = '';
+  if (state.sort && !['date', 'amount', 'fundno'].includes(state.sort)) state.sort = null;
 }
 
 // Everything in the current view (not just the rows on screen) as a CSV file
@@ -1033,7 +1070,8 @@ function download() {
 // ---------- controls ----------
 function wire() {
   document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => {
-    state = { ...state, view: b.dataset.view, min: null, sort: null, limit: PAGE }; render();
+    // Only the sort resets: filters (Amount included) stay as the reader set them, so each tab's count is what clicking it shows
+    state = { ...state, view: b.dataset.view, sort: null, limit: PAGE }; render();
   }));
   // Arrow keys, Home and End move between tabs (the usual tab-list keys)
   $('tabs').addEventListener('keydown', (e) => {
@@ -1061,7 +1099,11 @@ function wire() {
   $('f-entry').addEventListener('change', (e) => set('entry', e.target.checked));
   $('f-startup').addEventListener('change', (e) => set('startup', e.target.checked));
   $('f-stage').addEventListener('change', (e) => set('stage', e.target.value));
-  const reset = () => { state = { ...defaults(), view: state.view }; render(); };
+  // Reset goes to the site's defaults; "Back to link filters" returns to what a shared link opened with
+  const reset = () => { state = { ...defaults(), view: state.view, sort: state.sort, by: state.by, mapview: state.mapview, mapby: state.mapby }; render(); };
+  const backToLink = () => { const keep = Object.fromEntries(FILTER_KEYS.map((k) => [k, linkState[k]])); state = { ...state, ...keep, limit: PAGE }; render(); };
+  $('link-btn').addEventListener('click', backToLink);
+  $('sheet-link').addEventListener('click', backToLink);
   $('reset-btn').addEventListener('click', reset);
   $('sheet-reset').addEventListener('click', reset);
   $('filters-btn').addEventListener('click', () => openSheet(true));
@@ -1140,6 +1182,7 @@ async function loadFilings() {
 // Before the data arrives, show the tab and controls a shared link asks for, so nothing jumps when it loads
 function preload() {
   loadUrl();
+  if (!sameFilters(state, defaults())) linkState = { ...state };
   document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
   $('view-hint').textContent = HINTS[state.view];
   $('f-q').value = state.q;
