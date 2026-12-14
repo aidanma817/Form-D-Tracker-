@@ -16,6 +16,11 @@ just a count. Only the top 3 titles per employer are kept, to keep the file smal
 title's count can run a little low after several quarters are merged. If titles.csv is
 missing (first run after this was added), every quarter is read again for titles only.
 
+It also counts LCAs at prevailing-wage Level I and Level II (PW_WAGE_LEVEL), the two
+levels the Labor Department uses for entry-level and early-career jobs. A company with
+Level I/II filings has sponsored junior hires, not just senior specialists. If
+employers.csv has no level columns yet, every quarter is read again for levels only.
+
 Needs: pip install python-calamine (fast .xlsx reader)
 """
 import csv
@@ -68,6 +73,7 @@ def summarize(xlsx):
     head = next(rows)
     col = {name: i for i, name in enumerate(head)}
     counts, names = Counter(), defaultdict(Counter)
+    levels = defaultdict(Counter)   # (norm, state) -> {"I": n, "II": n}
     titles, wages = Counter(), defaultdict(lambda: [0.0, 0])   # (norm, state, title) -> count / [wage sum, n]
     for r in rows:
         if r[col["VISA_CLASS"]] != "H-1B" or not str(r[col["CASE_STATUS"]]).startswith("Certified"):
@@ -78,6 +84,9 @@ def summarize(xlsx):
             continue
         counts[key] += 1
         names[key][name] += 1
+        lvl = str(r[col["PW_WAGE_LEVEL"]] if "PW_WAGE_LEVEL" in col else "").strip().upper()
+        if lvl in ("I", "II"):
+            levels[key][lvl] += 1
         title = " ".join(str(r[col["JOB_TITLE"]] or "").split()).title()[:80]
         if title:
             tkey = key + (title,)
@@ -89,7 +98,7 @@ def summarize(xlsx):
                     wages[tkey][1] += 1
             except (KeyError, ValueError):
                 pass
-    return counts, names, titles, wages
+    return counts, names, titles, wages, levels
 
 
 def load_titles(first_fy):
@@ -132,20 +141,36 @@ def main():
     done = set(open(DONE).read().split()) if os.path.exists(DONE) else set()
     # Rows: norm, state, fy, lcas, name. Drop fiscal years that left the window.
     table, names = Counter(), {}
+    lvl1, lvl2 = Counter(), Counter()
+    has_levels = False
     if os.path.exists(OUT):
         with open(OUT, encoding="utf-8") as f:
-            for r in csv.DictReader(f):
+            reader = csv.DictReader(f)
+            has_levels = "level1" in (reader.fieldnames or [])
+            for r in reader:
                 if int(r["fy"]) >= first_fy:
-                    table[(r["norm"], r["state"], r["fy"])] += int(r["lcas"])
-                    names[(r["norm"], r["state"], r["fy"])] = r["name"]
+                    k = (r["norm"], r["state"], r["fy"])
+                    table[k] += int(r["lcas"])
+                    names[k] = r["name"]
+                    if has_levels:
+                        lvl1[k] += int(r["level1"] or 0)
+                        lvl2[k] += int(r["level2"] or 0)
     done = {q for q in done if int(q[2:6]) >= first_fy}
     todo = [q for q in wanted if q not in done]
     titles_only = [] if os.path.exists(TITLES) else [q for q in wanted if q in done]
     t_table, t_wages = load_titles(first_fy)
+    levels_only = [] if has_levels else [q for q in wanted if q in done]
+    for q in levels_only:   # one-time backfill of wage levels for quarters we already counted
+        print(f"{q}: downloading {links[q]} (wage levels only)")
+        with tempfile.TemporaryDirectory() as tmp:
+            *_, levels = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+        for (norm, state), c in levels.items():
+            lvl1[(norm, state, q[2:6])] += c["I"]
+            lvl2[(norm, state, q[2:6])] += c["II"]
     for q in titles_only:   # one-time backfill of job titles for quarters we already counted
         print(f"{q}: downloading {links[q]} (job titles only)")
         with tempfile.TemporaryDirectory() as tmp:
-            _, _, titles, wages = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+            _, _, titles, wages, _ = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
         for k, n in titles.items():
             t_table[k] += n
             t_wages[k][0] += wages[k][0]
@@ -153,13 +178,13 @@ def main():
     if titles_only:
         os.makedirs(OUT_DIR, exist_ok=True)
         save_titles(t_table, t_wages)
-    if not todo:
+    if not todo and not levels_only:
         print(f"H-1B data up to date ({', '.join(wanted)})")
         return
     for q in todo:
         print(f"{q}: downloading {links[q]}")
         with tempfile.TemporaryDirectory() as tmp:
-            counts, raw, titles, wages = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
+            counts, raw, titles, wages, levels = summarize(get(links[q], os.path.join(tmp, q + ".xlsx")))
         for k, n in titles.items():
             t_table[k] += n
             t_wages[k][0] += wages[k][0]
@@ -168,15 +193,18 @@ def main():
         for (norm, state), n in counts.items():
             table[(norm, state, fy)] += n
             names[(norm, state, fy)] = raw[(norm, state)].most_common(1)[0][0]
+            lvl1[(norm, state, fy)] += levels[(norm, state)]["I"]
+            lvl2[(norm, state, fy)] += levels[(norm, state)]["II"]
         done.add(q)
         print(f"  {sum(counts.values()):,} certified H-1B LCAs from {len(counts):,} employers")
 
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["norm", "state", "fy", "lcas", "name"])
+        w.writerow(["norm", "state", "fy", "lcas", "name", "level1", "level2"])
         for (norm, state, fy), n in sorted(table.items()):
-            w.writerow([norm, state, fy, n, names[(norm, state, fy)]])
+            k = (norm, state, fy)
+            w.writerow([norm, state, fy, n, names[k], lvl1[k], lvl2[k]])
     save_titles(t_table, t_wages)
     with open(DONE, "w") as f:
         f.write("\n".join(sorted(done)) + "\n")

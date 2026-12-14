@@ -127,11 +127,23 @@
           <label id="wrap-hiring" title="Has open US roles on a Greenhouse, Lever or Ashby job board we matched to the company" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-hiring" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Hiring now
           </label>
-          <label id="wrap-entry" title="At least one US role whose title says intern, new grad, junior, entry-level or similar" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
-            <input type="checkbox" id="f-entry" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Entry-level roles
+          <label id="wrap-entry" title="At least one full-time US role whose title says new grad, junior, entry-level, early career or similar (internships don't count)" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-entry" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> New-grad roles
           </label>
-          <label id="wrap-visa" title="Certified H-1B applications under this name and state in the DOL data" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
-            <input type="checkbox" id="f-visa" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Has H-1B history
+          <label id="wrap-intern" title="At least one US internship, co-op or apprenticeship" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-intern" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Internships
+          </label>
+          <label id="wrap-visa" title="Certified H-1B applications under this name and state in the DOL data, last three fiscal years" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface min-h-[36px]">
+            H-1B filings
+            <select id="f-visa" class="fd-select !w-auto !py-1">
+              <option value="">Any or none</option>
+              <option value="1">1+</option>
+              <option value="3">3+</option>
+              <option value="10">10+ (regular sponsor)</option>
+            </select>
+          </label>
+          <label id="wrap-junior" title="Has H-1B filings at wage Level I, the Labor Dept's entry level, in the last three fiscal years" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
+            <input type="checkbox" id="f-junior" class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Sponsored junior hires
           </label>
           <label id="wrap-startup" title="Hides public companies and likely corporate deals" class="inline-flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface cursor-pointer min-h-[36px]">
             <input type="checkbox" id="f-startup" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary"> Startups only
