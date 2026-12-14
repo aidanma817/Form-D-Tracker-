@@ -133,8 +133,14 @@ function filterRows(view, perCompany = true) {
   }
   // Companies: apply the minimum to each raise before keeping one row per company, so a big raise isn't hidden by a later small one
   if (view === 'companies' && min) rows = rows.filter((r) => (r.amount ?? 0) >= min);
-  // Estimated stage depends on the amount, so it is checked after same-day filings are added up
-  if (state.stage && view !== 'funds') rows = rows.filter((r) => r.kind === 'Company' && stageOf(r).name === state.stage);
+  // Estimated stage: one stage per company, from its latest raise in the list (after same-day filings are added up),
+  // so a company that grew from Early to Late this year shows under Late only, not under both
+  if (state.stage && view !== 'funds') {
+    const latestOf = new Map();
+    for (const r of rows) if (r.kind === 'Company' && (!latestOf.has(r.cik) || r.filed > latestOf.get(r.cik).filed)) latestOf.set(r.cik, r);
+    const keep = new Set([...latestOf.values()].filter((r) => stageOf(r).name === state.stage).map((r) => r.cik));
+    rows = rows.filter((r) => r.kind === 'Company' && keep.has(r.cik));
+  }
   if (view === 'companies' && perCompany) {
     // One row per company, at its latest filing
     const seen = new Set();
@@ -213,10 +219,16 @@ function stageOf(r) {
   const total = Math.max(r.total_raised || 0, r.amount || 0);
   const s = STAGES.find((x) => total < x.max);
   const nth = r.past_raises + 1;
-  return { ...s, total, nth,
+  // Form Ds up to this one (the total adds them all up); filings less than 60 days apart count as one raise
+  const forms = new Set([r.accession, ...(r.same_day || []),
+    ...(r.history ? r.history.split(';').map((h) => h.split('|')).filter(([d]) => d <= r.filed).map(([, , acc]) => acc) : [])]).size;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  return { ...s, total, nth, forms,
     text: `${s.name} stage (est.)`,
-    raises: nth === 1 ? 'First raise on record' : `${ordinal(nth)} raise since 2019`,
-    why: `Estimate, not the actual round: ${money(total)} reported raised on Form Ds since 2019 across ${nth} ${nth === 1 ? 'raise' : 'raises'} (${s.about}). Form D does not say Series A, B, etc.` };
+    raises: (nth === 1 ? 'First raise on record' : `${ordinal(nth)} raise since 2019`) + (forms > nth ? ` (${forms} Form Ds)` : ''),
+    why: `Estimate, not the actual round: ${money(total)} reported sold on ${plural(forms, 'Form D')} since 2019 (${s.about})` +
+      (forms > nth ? `, counted as ${plural(nth, 'raise')} because filings less than 60 days apart are usually one round` : '') +
+      '. Form D does not say Series A, B, etc.' };
 }
 const tag = (cls, text, title = '') => `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm ${cls} font-label text-label-sm whitespace-nowrap"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
 // H-1B tiers: 1-2 filings in three years is often one person (a founder), so it gets a lighter, outlined tag
