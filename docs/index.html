@@ -105,7 +105,7 @@
               <option value="30" selected>Last 30 days</option>
               <option value="90">Last 90 days</option>
               <option value="365">Last 12 months</option>
-              <option value="range" id="opt-range" hidden>Custom</option>
+              <option value="range" id="opt-range" hidden>Dates from a link</option>
             </select>
           </label>
           <label id="wrap-min" class="fd-more lg:col-span-2 flex flex-col gap-gutter-xs w-full">
@@ -151,6 +151,7 @@
         </div>
         <div class="fd-sheet-only fd-sheet-foot flex items-center gap-gutter-sm">
           <button id="sheet-reset" type="button" class="fd-btn">Reset</button>
+          <button id="sheet-link" type="button" class="fd-btn" hidden>Link filters</button>
           <button id="sheet-done" type="button" class="fd-btn flex-1 !bg-light-primary !text-light-on-primary">Show results</button>
         </div>
       </section>
@@ -168,7 +169,8 @@
           </div>
           <div class="flex items-center gap-gutter-md pb-gutter-sm">
             <span id="results-summary" class="font-body text-body-sm text-light-on-surface-variant tabular-nums"></span>
-            <button id="reset-btn" type="button" class="hidden fd-btn-sm">Reset filters</button>
+            <button id="link-btn" type="button" class="hidden fd-btn-sm" title="Go back to the filters the link you opened had">Back to link filters</button>
+            <button id="reset-btn" type="button" class="hidden fd-btn-sm" title="Go back to the site defaults: last 30 days, $1M+, startups only">Reset filters</button>
             <button id="download" type="button" class="fd-btn-sm"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>Download CSV</button>
           </div>
         </div>

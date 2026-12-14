@@ -65,3 +65,7 @@ tr[tabindex="0"]:focus-visible, li[tabindex="0"]:focus-visible { outline-offset:
 /* Hiring badge: open roles on the company's job board */
 .fd-hiring { background: #dcfce7; color: #14532d; }
 #drawer-jobs .fd-link { align-self: flex-start; }
+
+/* A tab count that doesn't follow every filter on screen (Funds with a sector or H-1B filter on): dashed outline + hint icon */
+.fd-count.fd-count-skip { background: transparent; outline: 1px dashed #757684; outline-offset: -1px; }
+.fd-count.fd-count-skip::after { content: "*"; margin-left: 1px; }
