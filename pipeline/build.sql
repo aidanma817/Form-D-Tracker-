@@ -128,9 +128,10 @@ keyed AS (
       trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(upper(company),
         '\([^)]*\)', ' ', 'g'),                                   -- drop "(US)", "(Offshore)", "(Lux Feeder)"
         '[,.]', ' ', 'g'),
-        '\b(SICAV-RAIF|SICAV|RAIF|L\s?P|LLC|L\s?L\s?C|LTD|LIMITED|INC|SCSP|SCS|SCA|S C A|SLP|ILP|SPC|PLC)\b', ' ', 'g'),
+        '\b(SICAV-RAIF|SICAV|RAIF|L\s?P|LLC|L\s?L\s?C|LTD|LIMITED|INC|SCSP|SCS|SCA|S C A|SLP|ILP|ELP|SPC|PLC)\b', ' ', 'g'),
         '\b(PARALLEL|OFFSHORE|ONSHORE|FEEDER|NON-?US|CAYMAN|INTERNATIONAL|INSTITUTIONAL|EXECUTIVE|AIV|BLOCKER|EMPLOYEE|QP|LUX)\b', ' ', 'g'),
-        '(\b[IVX]+|\b\d{1,2})\s*(-\s*[A-Z](-[IVX]+)?|\s[A-Z])\s*$', '\1'),   -- "IV-A", "IV B" -> "IV"
+        -- "IV-A", "IV B", "V - BL", "III AI" -> "IV"/"V"/"III"; "III Fund" (left over from "III Parallel Fund") -> "III"
+        '(\b[IVX]+|\b\d{1,2})\s*(-\s*[A-Z]{1,2}(-[IVX]+)?|\s[A-Z]|\s(AI|TE|EF|ER|FF|PV|BL|ND|OV|IS|VC|PE)|\sFUND)\s*$', '\1'),
         '[\s-]+', ' ', 'g'))
     END AS fund_key
   FROM labeled
