@@ -91,11 +91,12 @@
           <label id="wrap-fund" class="fd-more lg:col-span-2 flex flex-col gap-gutter-xs w-full" hidden>
             <span class="font-label text-label-sm text-light-on-surface-variant">Fund type</span>
             <select id="f-fund" class="fd-select">
-              <option value="">All fund types</option>
+              <option value="">VC &amp; PE</option>
               <option value="Venture Capital Fund">Venture capital</option>
               <option value="Private Equity Fund">Private equity</option>
               <option value="Hedge Fund">Hedge fund</option>
               <option value="Other Investment Fund">Other investment fund</option>
+              <option value="all">All fund types</option>
             </select>
           </label>
           <label id="wrap-days" class="fd-more lg:col-span-2 flex flex-col gap-gutter-xs w-full">
@@ -319,10 +320,11 @@
         <summary class="cursor-pointer font-label text-label-lg text-light-on-surface">How this works and what the numbers mean</summary>
         <ul class="list-disc pl-5 mt-gutter-sm flex flex-col gap-gutter-xs">
           <li><b>Form D</b> is the notice a company or fund files with the SEC within 15 days of first selling securities in a private raise. Only first-time filings are shown, not amendments.</li>
-          <li><b>Raised</b> for companies is the amount sold so far, not the round's target. For funds it is the target fund size, because new funds usually report $0 sold at first. "Open-ended" means the fund gave no target.</li>
+          <li><b>Raised</b> for companies is the amount sold so far, not the round's target. For funds it is the target fund size, because new funds usually report $0 sold at first. "Size not disclosed" means the fund gave no target; what it has raised so far shows underneath when it reports any.</li>
           <li><b>Companies</b> shows corporations (Inc., Corp.) only, one row per company, with likely noise hidden. Public companies and likely corporate deals are hidden too unless you untick <b>Startups only</b>.</li>
           <li><b>Likely noise</b> is flagged by simple rules: SPVs, feeder and parallel fund vehicles, "series" vehicles, companies with 10+ filings a year (such as bank structured-note issuers), banking, insurance and investing vehicles, real estate LLCs and LPs, and companies reporting $0 sold. The rules use names and SEC codes, so they make mistakes both ways.</li>
           <li><b>Raised before</b> means the same company filed a new Form D at least 60 days earlier. Click a row to see every earlier Form D back to January 2019.</li>
+          <li><b>New VC &amp; PE funds</b> counts venture capital and private equity funds only. Hedge funds and "other investment funds" (credit, real estate, fund-of-funds and the like) are behind the Fund type filter.</li>
           <li><b>Funds</b> are merged into one row when their names match after removing parallel-vehicle words (Offshore, Feeder, Parallel, IV-A and so on), and ranked by fund number ("Fund IV" is 4).</li>
           <li><b>Named contact</b> is the first executive officer, director or general partner on the filing; click a row to see everyone listed. Form D has names and roles only, so the <b>LinkedIn</b> link is a LinkedIn people search for the name and company, and can land on the wrong person.</li>
           <li><b>Total raised</b> adds up every amount a company reported selling on its new Form Ds since 2019. <b>Investors</b> is the number who had already invested when the form was filed. Two Form Ds filed the same day are shown as one raise.</li>

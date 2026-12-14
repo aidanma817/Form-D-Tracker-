@@ -5,7 +5,7 @@ const SECTORS = ['Technology', 'Health care', 'Aerospace & defense', 'Energy & c
   'Financial services', 'Real estate', 'Agriculture', 'Travel', 'Other'];
 const HINTS = {
   companies: 'One row per company, at its latest raise. Click a row for the named contact and past raises.',
-  funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Amounts are target fund sizes.',
+  funds: 'One row per fund (parallel vehicles merged), ranked by fund number: a Fund IV comes from a more established firm than a Fund I. Venture capital and private equity only; pick Hedge fund or Other in Fund type to see those. Amounts are target fund sizes. Company filters (sector, hiring, H-1B, stage, raised before) don\'t apply here.',
   all: 'Every new Form D, noise included. Flagged rows say why they are probably not hiring.',
   browse: 'The map shows startups raising $1M+ (likely noise, public companies and corporate deals hidden) and follows every filter above, Date filed included. Click a bubble or a row to see the list.',
   saved: 'Companies and funds you saved, kept in this browser only (no account, nothing is sent anywhere). Each shows its latest Form D from the last 12 months, whatever the filters say. "New filing" means it filed again since you saved or last opened it.',
@@ -101,6 +101,11 @@ const linkedinUrl = (name, company) => 'https://www.linkedin.com/search/results/
 const placeName = (code) => PLACES[code] || code;
 
 // ---------- filtering ----------
+// The Funds tab is "New VC & PE funds": hedge and other funds only show when the Fund type filter asks for them
+const VC_PE = ['Venture Capital Fund', 'Private Equity Fund'];
+const FUND_TYPES = ['all', ...VC_PE, 'Hedge Fund', 'Other Investment Fund'];
+const fundTypeOk = (r) => !state.fund ? VC_PE.includes(r.fund_type) : state.fund === 'all' || r.fund_type === state.fund;
+const fundsTabName = () => !state.fund || VC_PE.includes(state.fund) ? 'New VC & PE funds' : 'New funds';
 // perCompany=false keeps every raise (Browse adds them up); the Companies tab shows one row per company
 function filterRows(view, perCompany = true) {
   const min = state.min != null ? Number(state.min) : (view === 'companies' ? 1e6 : 0);
@@ -124,7 +129,7 @@ function filterRows(view, perCompany = true) {
     (!state.startup || view !== 'companies' || !r.established) &&
     (view !== 'companies' || noise || r.entity === 'Corp') &&
     (view === 'funds' || !state.sector || r.sector === state.sector) &&
-    (view !== 'funds' || !state.fund || r.fund_type === state.fund) &&
+    (view !== 'funds' || fundTypeOk(r)) &&
     (!state.state || r.state === state.state) &&
     (!state.metro || r.metro === state.metro) &&
     hit(r))
@@ -151,9 +156,10 @@ function filterRows(view, perCompany = true) {
   if (view === 'funds' && perCompany) {
     // One row per fund family: keep the main (non-parallel) vehicle, count the rest, take the largest target
     rows = Array.from(d3.group(rows, (r) => r.fund_key || r.accession).values(), (g) => {
-      const main = g.slice().sort((a, b) => (!!a.flag - !!b.flag) || d3.ascending(a.filed, b.filed))[0];
+      // Shortest name wins a tie, so "Nebari ... Fund III, LP" stands for its "International" and "(Cayman)" twins
+      const main = g.slice().sort((a, b) => (!!a.flag - !!b.flag) || d3.ascending(a.filed, b.filed) || (a.company.length - b.company.length))[0];
       const amts = g.map((r) => r.amount).filter((a) => a != null);
-      return { ...main, vehicles: g.length, amount: amts.length ? d3.max(amts) : null };
+      return { ...main, vehicles: g.length, amount: amts.length ? d3.max(amts) : null, sold: d3.max(g, (r) => r.sold || 0) };
     });
   }
   // Open-ended funds (no target given) stay in the funds list whatever the minimum
@@ -195,14 +201,18 @@ function sorted(rows) {
   const sort = sortKey();
   const newest = (a, b) => d3.descending(a.filed, b.filed);
   rows = rows.slice();
-  if (sort === 'amount') rows.sort((a, b) => ((b.amount || 0) - (a.amount || 0)) || newest(a, b));
+  const size = (r) => r.amount ?? r.sold ?? 0;   // funds with no target sort by what they've raised so far
+  if (sort === 'amount') rows.sort((a, b) => (size(b) - size(a)) || newest(a, b));
   else if (sort === 'fundno') rows.sort((a, b) => ((b.fund_no ?? -1) - (a.fund_no ?? -1)) || newest(a, b));
   else rows.sort(newest);
   return rows;
 }
 
 // ---------- drawing ----------
-const amountText = (r) => r.amount == null ? 'Open-ended' : money(r.amount);
+// Funds that give no target size: say so, and show what they've raised instead (Blackstone Capital Partners Asia III: $10.3B)
+const amountText = (r) => r.amount == null ? 'Size not disclosed' : money(r.amount);
+const soldLine = (r) => r.kind === 'Fund' && r.sold > 0
+  ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap" title="Amount the fund reports selling to investors so far">${esc(money(r.sold))} raised</span>` : '';
 // Under the amount: running total since 2019, when the company has raised before
 const totalLine = (r) => r.kind === 'Company' && r.total_raised > (r.amount || 0)
   ? `<span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(money(r.total_raised))} since 2019</span>` : '';
@@ -380,7 +390,7 @@ function drawList(rows) {
       </div></td>
       <td class="px-gutter-md py-gutter-md align-top text-right"><div class="flex flex-col gap-gutter-xs items-end">
         <span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>
-        ${totalLine(r)}
+        ${totalLine(r)}${soldLine(r)}
       </div></td>
       <td class="px-gutter-md py-gutter-md align-top"><span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant whitespace-nowrap">${esc(fmtDate(r.filed))}</span></td>
       <td class="px-gutter-md py-gutter-md align-top"><div class="flex flex-col gap-gutter-xs">
@@ -397,7 +407,7 @@ function drawList(rows) {
     return `<li data-i="${i}" tabindex="0" class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs cursor-pointer">
       <div class="flex items-start justify-between gap-gutter-sm">
         <span class="font-title text-title-md text-light-on-surface">${esc(r.company)}</span>
-        <span class="flex flex-col items-end"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>${totalLine(r)}</span>
+        <span class="flex flex-col items-end"><span class="font-mono text-mono-md tabular-nums text-light-on-surface whitespace-nowrap">${esc(amountText(r))}</span>${totalLine(r)}${soldLine(r)}</span>
       </div>
       <span class="font-body text-body-sm text-light-on-surface-variant">${esc([fmtDate(r.filed), r.place, r.kind === 'Fund' ? r.fund_type : label(r)].filter(Boolean).join(' · '))}</span>
       ${r.contact ? `<span class="font-body text-body-sm text-light-on-surface">${esc(name)}${role ? ` <span class="text-light-on-surface-variant">· ${esc(role)}</span>` : ''}</span>` : ''}
@@ -423,7 +433,9 @@ function openDrawer(r) {
   $('drawer-title').textContent = r.company;
   $('drawer-subtitle').textContent = [r.place, fund ? r.fund_type : label(r), !fund && r.industry !== label(r) ? `Form D industry: ${r.industry}` : ''].filter(Boolean).join(' · ');
   $('drawer-cik').textContent = 'SEC CIK ' + r.cik;
-  $('drawer-amount').textContent = amountText(r) + (r.amount == null ? '' : fund ? ' target' : ' sold');
+  $('drawer-amount').textContent = fund
+    ? (r.amount == null ? 'Size not disclosed' : money(r.amount) + ' target') + (r.sold > 0 ? ` · ${money(r.sold)} raised so far` : '')
+    : amountText(r) + ' sold';
   $('drawer-date').textContent = 'Filed ' + fmtDate(r.filed);
   $('drawer-sec').href = secUrl(r.cik, r.accession);
   $('drawer-web').href = r.website_url;
@@ -531,7 +543,11 @@ function render() {
   $('f-fund').value = state.fund; $('f-state').value = state.state;
   $('f-min').value = state.min != null ? state.min : (view === 'companies' ? '1000000' : '0');
   $('min-label').textContent = funds ? 'Target fund size' : 'Amount raised';
-  $('th-amount').textContent = funds ? 'Target' : 'Raised so far';
+  $('th-amount').textContent = funds ? 'Fund size' : 'Raised so far';
+  $('th-amount').title = funds
+    ? 'Target fund size from the Form D. "Size not disclosed" means the fund gave no target; the smaller line is what it reports raising so far.'
+    : 'Amount sold on this Form D so far, not the round\'s target. The smaller line is every new Form D since 2019 added up.';
+  $('tab-funds').firstElementChild.textContent = fundsTabName();
   $('f-sort').value = sortKey();
   $('f-sort').querySelector('[value=fundno]').hidden = !funds;
   $('f-noise').checked = state.noise; $('f-again').checked = state.again;
@@ -683,6 +699,8 @@ function drawBrowse() {
   if (by === 'day') rows = rows.slice(0, 60);
   $('bth-group').textContent = g.label;
   $('bth-funds').hidden = by === 'industry';   // funds have no sector
+  $('bth-funds').textContent = 'New VC & PE funds' + (companyOnly() ? ' *' : '');
+  $('bth-funds').title = companyOnly() ? 'Funds have no sector, hiring, H-1B, stage or "raised before" data, so those filters don\'t apply to this column' : '';
   document.querySelectorAll('[data-by]').forEach((b) => {
     const on = b.dataset.by === by;
     b.setAttribute('aria-pressed', String(on));
@@ -986,7 +1004,7 @@ function drawStats() {
   const c30 = cutoff(30), c7 = cutoff(7);
   const companies = new Set(filings.filter((r) => corp(r) && r.filed > c30).map((r) => r.cik));
   const week = new Set(filings.filter((r) => corp(r) && r.filed > c7).map((r) => r.cik));
-  const funds = new Set(filings.filter((r) => r.kind === 'Fund' && r.filed > c30 && (!r.flag || r.flag === 'Parallel vehicle')).map((r) => r.fund_key || r.accession));
+  const funds = new Set(filings.filter((r) => r.kind === 'Fund' && VC_PE.includes(r.fund_type) && r.filed > c30 && (!r.flag || r.flag === 'Parallel vehicle')).map((r) => r.fund_key || r.accession));
   $('stat-companies').textContent = count(companies.size);
   $('stat-companies-week').textContent = `+${count(week.size)} this week`;
   $('stat-funds').textContent = count(funds.size);
@@ -1041,6 +1059,7 @@ function loadUrl(search = location.search) {
   if (state.min != null && !(Number(state.min) >= 0)) state.min = null;
   if (state.sector && !SECTORS.includes(state.sector)) state.sector = '';
   if (state.stage && !STAGES.some((x) => x.name === state.stage)) state.stage = '';
+  if (state.fund && !FUND_TYPES.includes(state.fund)) state.fund = '';
   if (state.sort && !['date', 'amount', 'fundno'].includes(state.sort)) state.sort = null;
 }
 
@@ -1052,7 +1071,8 @@ function download() {
         kind: p.org.kind, location: p.org.place, filed: p.org.filed, amount: p.org.amount ?? '', sec_filing: secUrl(p.org.cik, p.org.accession),
         also_on: p.orgs.slice(1).map((o) => o.company).join('; ') }))
     : shownRows.map((r) => ({ filed: r.filed, company: r.company, kind: r.kind, location: r.place,
-        industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? 'target size' : 'sold',
+        industry: r.kind === 'Fund' ? r.fund_type : r.industry, amount: r.amount ?? '', amount_is: r.kind === 'Fund' ? (r.amount == null ? 'size not disclosed' : 'target size') : 'sold',
+        fund_raised_so_far: r.kind === 'Fund' ? r.sold : '',
         total_raised_since_2019: r.total_raised ?? '', investors: r.investors ?? '', first_sale: r.first_sale || '', past_raises: r.past_raises,
         stage_estimate: r.kind === 'Company' ? (r.established || stageOf(r).name) : '',
         open_roles: r.jobs ? r.jobs.roles : '', entry_level_roles: r.jobs ? r.jobs.entry : '',
@@ -1208,6 +1228,7 @@ function ingest(rows, meta, extra, places) {
     const x = (!fund && byCik.get(r.cik)) || {};
     const amount = fund ? (r.offering_amt === '' ? null : Number(r.offering_amt)) : (Number(r.amount_sold) || 0);
     const investors = r.investors === '' ? null : Number(r.investors);
+    const sold = fund ? (Number(r.amount_sold) || 0) : null;   // funds: what they report raising so far
     const pastRaises = Number(r.past_raises) || 0;
     // Not a startup round: a listed company, or a big first-time raise spread over hundreds of holders
     // (typical of a carve-out, recapitalization or employee equity plan)
@@ -1236,7 +1257,7 @@ function ingest(rows, meta, extra, places) {
       investors,
       total_raised: r.total_raised === '' ? null : Number(r.total_raised),
       // Companies: amount sold. Funds: target size, since new funds usually report $0 sold.
-      amount,
+      amount, sold,
       past_raises: pastRaises,
       fund_no: r.fund_no === '' ? null : Number(r.fund_no),
       search: [company, r.city, industry, ...people.map((p) => p.name)].join(' ').toLowerCase(),
