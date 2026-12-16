@@ -1,4 +1,8 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+821182,,216,2024:64;2025:69;2026:83,"M. Arthur Gensler Jr. & Associates, Inc. (CA)",name and state,Technical Designer~83~83000;Architect~36~94000;Designer~28~82000,8,161
+2065708,NYSE: ANDG,,,,,,,
+2165715,,1,2026:1,"Acclaim Software, Inc. (TX)",name and state,Site Reliability Engineer~1~205000,0,0
+2169092,,4,2026:4,Forus Inc. (NY),name and state,Growth Product Manager~1~270000;Senior Product Designer~1~205000;Strategic Product Manager~1~270000,0,1
 875729,OTC: BNET,,,,,,,
 1304409,OTC: AHNRF,,,,,,,
 1903508,Nasdaq: PPHC,,,,,,,
@@ -914,7 +918,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1851943,,11,2024:5;2025:1;2026:5,"Alloy Therapeutics, Inc. (MA)",name and state,Principal Research Associate~3~85000;Principal Associate Scientist~2~115000;Associate Scientist~1~86000,6,4
 2128283,,2,2026:2,Wildcat TMS LLC (OH),name and state,Software Developer~2~85000,2,0
 2125374,,3,2026:3,"Sygaldry Technologies, Inc. (MI)",name and state,Staff~3~207000,0,0
-821182,,216,2024:64;2025:69;2026:83,"M. Arthur Gensler Jr. & Associates, Inc. (CA)",name and state,Technical Designer~83~83000;Architect~36~94000;Designer~28~82000,8,161
 1932213,OTC: BCCG,,,,,,,
 1624322,Nasdaq: BFST,,,,,,,
 1741718,,1,2024:1,GreenMark Biomedical Inc. (MI),name and state,Product Engineer~1~58000,1,0
@@ -1363,8 +1366,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1867487,,1,2026:1,"Cord Technologies, Inc. (CA)",name and state,Senior Software Engineer~1~193000,0,0
 1940601,,1,2025:1,Cura Os Inc. (LA),name and state,Software Developer~1~113000,0,1
 1997858,,1,2026:1,Zeno Moto Corporation (MT),name and state,Chief Engineer~1~214000,0,1
-1715444,,3,2024:2;2026:1,DeGirum Corp. (CA),name and state,Machine Learning Engineer~2~145000;Degirum Corp.~1~140000,3,0
-1887184,,3,2025:2;2026:1,Prisidio Inc. (FL),name and state,Senior Software Engineer~2~149000;Lead Engineer~1~127000,0,0
-1973969,,1,2026:1,Nixtla INC (CA),name and state,Data Scientist~1~92000,0,1
-2100275,,1,2026:1,DiligenceSquared Inc. (CA),name and state,Chief Executive Officer~1~144000,1,0
-2101496,,1,2025:1,Danielle Guizio LLC (NY),name and state,Chief Of Staff~1~129000,0,0

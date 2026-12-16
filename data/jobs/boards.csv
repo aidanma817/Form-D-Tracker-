@@ -1,5 +1,6 @@
 cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_intern_roles,us_newgrad_roles,titles,checked
 74751,OPTIONS CLEARING CORP,none,,,,,,,,,,,2026-12-11
+90391,SILVER SCOTT MINES INC,none,,,,,,,,,,,2026-12-16
 317835,TNEMEC CO INC,none,,,,,,,,,,,2026-12-11
 751917,SHAMROCK BANCSHARES INC,none,,,,,,,,,,,2026-12-11
 765243,VALUATION RESEARCH CORP,none,,,,,,,,,,,2026-12-11
@@ -7,6 +8,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 770811,"BUCKEYE CORRUGATED, INC.",none,,,,,,,,,,,2026-12-11
 791835,PERSIS CORP,none,,,,,,,,,,,2026-12-11
 792268,PACIFIC TOXICOLOGY LABORATORIES,none,,,,,,,,,,,2026-12-11
+821182,M ARTHUR GENSLER JR & ASSOCIATES INC,none,,,,,,,,,,,2026-12-16
 850851,BROWNS SHOE FIT CO GENERAL OFFICE INC,none,,,,,,,,,,,2026-12-11
 853789,TEXLARK EXPLORATION CO INC,none,,,,,,,,,,,2026-12-11
 1014687,TIDAL PETROLEUM INC,none,,,,,,,,,,,2026-12-11
@@ -57,7 +59,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1470712,"AMERICAN HALAL COMPANY, PBC",none,,,,,,,,,,,2026-12-11
 1478263,"PT Motion Works, Inc.",none,,,,,,,,,,,2026-12-11
 1478304,"Noveome Biotherapeutics, Inc.",none,,,,,,,,,,,2026-12-11
-1481062,"Nexamp, Inc.",found,greenhouse,nexamp,Greenhouse board name matches,37,0,36,0,0,0,Business Development Representative | Capital Markets Associate | Construction Technology Systems Manager | Energy Storage Business Development Manager | Lead Commissioning Engineer,2026-12-16
+1481062,"Nexamp, Inc.",found,greenhouse,nexamp,Greenhouse board name matches,36,0,35,0,0,0,Business Development Representative | Capital Markets Associate | Construction Technology Systems Manager | Energy Storage Business Development Manager | Lead Commissioning Engineer,2026-12-16
 1484286,Sustainable Beverage Technologies Inc.,none,,,,,,,,,,,2026-12-11
 1488336,"Nanoramic, Inc.",none,,,,,,,,,,,2026-12-11
 1490953,"Immunophotonics, Inc.",none,,,,,,,,,,,2026-12-11
@@ -70,7 +72,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1510013,TriStar Gold Inc.,none,,,,,,,,,,,2026-12-11
 1526054,"Mosaic Biosciences, Inc.",none,,,,,,,,,,,2026-12-11
 1526507,"TransactionTree, Inc",none,,,,,,,,,,,2026-12-11
-1530888,"Sila Nanotechnologies, Inc.",found,greenhouse,silananotechnologies,board name is the company's full name,42,1,41,1,1,0,"Intern - Finance | Chief of Staff | Contractor, Engineering Technician | Director, Battery Engineering | Director, Global Supply Management",2026-12-16
+1530888,"Sila Nanotechnologies, Inc.",found,greenhouse,silananotechnologies,board name is the company's full name,40,1,40,1,1,0,"Intern - Finance | Chief of Staff | Contractor, Engineering Technician | Director, Battery Engineering | Director, Global Supply Management",2026-12-16
 1532395,"Great Oaks Financial Holdings, Inc.",none,,,,,,,,,,,2026-12-11
 1535160,Energy Materials Corp,none,,,,,,,,,,,2026-12-11
 1537696,"Issio Solutions, Inc.",none,,,,,,,,,,,2026-12-11
@@ -101,15 +103,15 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1577329,"CAMBRIDGE INVESTMENT GROUP, INC.",none,,,,,,,,,,,2026-12-11
 1577355,"Coeurative, Inc.",none,,,,,,,,,,,2026-12-11
 1577583,PRECIPITATE GOLD CORP,none,,,,,,,,,,,2026-12-11
-1578117,"Terrestrial Bio, Inc.",found,ashby,terrestrialbio,board name is the company's full name,15,0,15,0,0,0,"QA Operations Specialist | Engineer II/III , Formulation | Sr / Lead QA Specialist, Device Quality | Quality Assurance Specialist II, Device Design Control | Associate Director, Process Engineering",2026-12-16
+1578117,"Terrestrial Bio, Inc.",found,ashby,terrestrialbio,board name is the company's full name,14,0,14,0,0,0,"QA Operations Specialist | Engineer II/III , Formulation | Sr / Lead QA Specialist, Device Quality | Quality Assurance Specialist II, Device Design Control | Associate Director, Process Engineering",2026-12-16
 1579451,"Events.com, Inc.",none,,,,,,,,,,,2026-12-11
 1580276,"Fraud Protection Network, Inc.",none,,,,,,,,,,,2026-12-11
 1582636,"ALZHEON, INC.",none,,,,,,,,,,,2026-12-11
 1583190,Adamera Minerals Corp.,none,,,,,,,,,,,2026-12-11
-1585592,"Gravie, Inc.",found,ashby,gravie,a job is in the company's city,22,0,22,0,0,0,"VP, Sales - Colorado | Sales Executive - SC, GA | Sales Executive - OR, WA | VP, Sales - Texas | Senior Software Engineer, Applied AI",2026-12-16
+1585592,"Gravie, Inc.",found,ashby,gravie,a job is in the company's city,20,0,20,0,0,0,"VP, Sales - Colorado | Sales Executive - SC, GA | Sales Executive - OR, WA | VP, Sales - Texas | Senior Software Engineer, Applied AI",2026-12-16
 1587122,"Heavy Oil Solutions, Inc.",none,,,,,,,,,,,2026-12-11
 1587352,"AtScale, Inc.",none,,,,,,,,,,,2026-12-11
-1587468,"Databricks, Inc.",found,greenhouse,databricks,Greenhouse board name matches,782,18,409,5,4,1,Data Science Intern (2027 Start) | PhD GenAI Research Scientist Intern | Product Design Intern (2027 Start) | Product Design New Grad (2027 Start) | Software Engineering Intern (2027),2026-12-16
+1587468,"Databricks, Inc.",found,greenhouse,databricks,Greenhouse board name matches,780,18,411,5,4,1,Data Science Intern (2027 Start) | PhD GenAI Research Scientist Intern | Product Design Intern (2027 Start) | Product Design New Grad (2027 Start) | Software Engineering Intern (2027),2026-12-16
 1590277,"Ixcela, Inc.",none,,,,,,,,,,,2026-12-11
 1591722,"Focus IP, Inc.",none,,,,,,,,,,,2026-12-11
 1593879,VWR Capital Corp.,none,,,,,,,,,,,2026-12-11
@@ -132,7 +134,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1619825,"ENABLE INJECTIONS, INC",none,,,,,,,,,,,2026-12-11
 1620971,Liqid Inc.,none,,,,,,,,,,,2026-12-11
 1622872,"AKADEUM LIFE SCIENCES, INC.",none,,,,,,,,,,,2026-12-11
-1623326,"Click Therapeutics, Inc.",found,greenhouse,clicktherapeutics,Greenhouse board name matches,6,0,6,0,0,0,"Director, Marketing | Director/Senior Director, Science | Join Our Talent Community | Senior Associate, Business Development | Senior Associate/Manager, Finance",2026-12-16
+1623326,"Click Therapeutics, Inc.",found,greenhouse,clicktherapeutics,Greenhouse board name matches,7,0,7,0,0,0,"Director, Marketing | Director/Senior Director, Science | Join Our Talent Community | Manager/Senior Manager, Accounting | Senior Associate, Business Development",2026-12-16
 1625896,"NECTAR FOODS, INC.",none,,,,,,,,,,,2026-12-11
 1626649,Silicon Ranch Corp,found,greenhouse,siliconranch,Greenhouse board name matches,17,0,13,0,0,0,"Agrivoltaic Technician I (Ranch Hand) | Director, Asset Management | Director, Project Finance | General Interest: Talent Community | Manager, Vegetation Management and Civil Stabilization",2026-12-16
 1628802,Arena Analytics Inc.,none,,,,,,,,,,,2026-12-12
@@ -196,7 +198,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1668283,TRIP CONCIERGE INC.,none,,,,,,,,,,,2026-12-11
 1668370,"Toughbuilt Industries, Inc",none,,,,,,,,,,,2026-12-11
 1668492,CleanFiber Inc.,none,,,,,,,,,,,2026-12-11
-1668653,"Calyxo, Inc.",found,greenhouse,calyxo,Greenhouse board name matches,14,0,14,0,0,0,"Albuquerque, NM based Clinical Specialist - Remote, USA | Data Scientist (Biostatistics) - Remote, USA | Denver, CO based Clinical Specialist - Remote, USA | Detroit, MI based Clinical Specialist - Remote, USA | Director, Software Engineering - Pleasanton, CA",2026-12-16
+1668653,"Calyxo, Inc.",found,greenhouse,calyxo,Greenhouse board name matches,13,0,13,0,0,0,"Data Scientist (Biostatistics) - Remote, USA | Denver, CO based Clinical Specialist - Remote, USA | Detroit, MI based Clinical Specialist - Remote, USA | Director, Software Engineering - Pleasanton, CA | Garden City, NY based Clinical Specialist - Remote, USA",2026-12-16
 1668934,"Opus KSD, Inc.",none,,,,,,,,,,,2026-12-11
 1668962,"Imperative Care, Inc.",found,ashby,imperative-care,board name is the company's full name,0,0,0,0,0,0,,2026-12-16
 1669364,Monetary Metals & Co.,none,,,,,,,,,,,2026-12-11
@@ -297,7 +299,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1710259,MakuSafe Corp.,none,,,,,,,,,,,2026-12-11
 1710373,"Practicing Musician, S.P.C.",none,,,,,,,,,,,2026-12-11
 1710501,"EULERITY, INC.",found,greenhouse,eulerity,Greenhouse board name matches,11,6,11,6,6,0,AI Intern - Office of CEO & Head of Product | Backend Developer Intern | Digital Marketing Intern - Technical AI & Automation | Product Marketing Intern - AI & Automation | Recruiting Intern - AI & Automation,2026-12-16
-1710691,"Chowbus, Inc.",found,greenhouse,chowbus,Greenhouse board name matches,95,0,91,0,0,0,"Bilingual Enterprise Account Executive (Key Accounts-Mandarin, English) | Bilingual Graphic Designer (English, Mandarin) | Bilingual Marketing Campaigns Manager (Mandarin, English) | Director, Support Operations & Customer Experience | Full Stack Engineer, GTM Systems (Built with and powered by AI)",2026-12-16
+1710691,"Chowbus, Inc.",found,greenhouse,chowbus,Greenhouse board name matches,96,0,92,0,0,0,"Bilingual Enterprise Account Executive (Key Accounts-Mandarin, English) | Bilingual Marketing Campaigns Manager (Mandarin, English) | Director, Support Operations & Customer Experience | Full Stack Engineer, GTM Systems (Built with and powered by AI) | Product Manager, Payments Platform (Chicago or Remote, US)",2026-12-16
 1711132,"ORBION SPACE TECHNOLOGY, INC.",none,,,,,,,,,,,2026-12-11
 1711300,Novascan Inc.,none,,,,,,,,,,,2026-12-11
 1711350,"Claria Medical, Inc.",none,,,,,,,,,,,2026-12-11
@@ -308,7 +310,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1713831,"SentiAR, Inc.",none,,,,,,,,,,,2026-12-11
 1713945,"UBIVAC, INC.",none,,,,,,,,,,,2026-12-11
 1714533,StoryMD Inc.,none,,,,,,,,,,,2026-12-11
-1715444,DeGirum Corp.,none,,,,,,,,,,,2026-12-11
 1715630,"Sided, Inc.",none,,,,,,,,,,,2026-12-11
 1716111,"NeuroGeneces, Inc.",none,,,,,,,,,,,2026-12-11
 1716390,"IFS Group, Inc.",none,,,,,,,,,,,2026-12-11
@@ -325,7 +326,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1718943,"Capstone Event Group, Inc.",none,,,,,,,,,,,2026-12-11
 1719326,"Best Food Trucks, Inc.",none,,,,,,,,,,,2026-12-11
 1719555,"Summer, PBC",found,greenhouse,summer,a job is in the company's city,2,0,1,0,0,0,Additional Roles (Resume Drop) | B2C Marketing Lead,2026-12-16
-1719932,"Mercury Technologies, Inc.",found,greenhouse,mercury,a job is in the company's city,63,0,63,0,0,0,Art Director - Stories | Corporate Development Lead | Customer Support Manager | Data Science Manager - GTM | Emerging Talent & Onboarding Program Manager,2026-12-16
+1719932,"Mercury Technologies, Inc.",found,greenhouse,mercury,a job is in the company's city,64,0,64,0,0,0,Art Director - Stories | Corporate Development Lead | Customer Support Manager | Customer Support Specialist | Data Science Manager - GTM,2026-12-16
 1720581,"Preply, Inc.",none,,,,,,,,,,,2026-12-11
 1720840,"FinCo Services, Inc.",none,,,,,,,,,,,2026-12-11
 1720966,BluStream Corp,none,,,,,,,,,,,2026-12-11
@@ -363,6 +364,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1734734,"VenoStent, Inc.",none,,,,,,,,,,,2026-12-11
 1734892,"Atrility Medical, Inc.",none,,,,,,,,,,,2026-12-11
 1734989,Ecovia Renewables Inc.,none,,,,,,,,,,,2026-12-11
+1735056,"Pacifoco, Inc.",none,,,,,,,,,,,2026-12-16
 1735677,Blink Technologies Inc.,none,,,,,,,,,,,2026-12-11
 1735726,"OncoNano Medicine, Inc.",none,,,,,,,,,,,2026-12-11
 1736000,"GenoPalate, Inc.",none,,,,,,,,,,,2026-12-11
@@ -463,7 +465,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1765349,"Vita Inclinata Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1765366,"Kimle Aquaculture, Inc.",none,,,,,,,,,,,2026-12-11
 1765530,"Helios Sports, Inc.",none,,,,,,,,,,,2026-12-11
-1765647,"Beacon Biosignals, Inc.",found,greenhouse,beaconbiosignals,Greenhouse board name matches,15,0,15,0,0,0,"Academic Partnerships Director | Business Development Associate | Corporate Controller | Customer Experience Specialist | Director, Alliance Management",2026-12-16
+1765647,"Beacon Biosignals, Inc.",found,greenhouse,beaconbiosignals,Greenhouse board name matches,16,0,16,0,0,0,"Academic Partnerships Director | Business Development Associate | Corporate Controller | Customer Experience Specialist | Director, Alliance Management",2026-12-16
 1766410,"artius.iD, Inc.",none,,,,,,,,,,,2026-12-11
 1766429,"SMART BARREL, INC.",none,,,,,,,,,,,2026-12-11
 1766518,"LULA SMARTER PROPERTY MAINTENANCE, INC.",none,,,,,,,,,,,2026-12-11
@@ -473,8 +475,9 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1767658,"Point Wild Holdings, Inc.",none,,,,,,,,,,,2026-12-11
 1768103,"XTIUM HOLDINGS, INC.",none,,,,,,,,,,,2026-12-11
 1768946,Biophytis SA,none,,,,,,,,,,,2026-12-11
-1769765,"Rightway Healthcare, Inc.",found,greenhouse,rightwayhealthcare,board name is the company's full name,29,0,29,0,0,0,"Account Executive | Account Manager | Analyst, Underwriting | Claims and Billing Specialist | Client Success Associate, Navigation",2026-12-16
+1769765,"Rightway Healthcare, Inc.",found,greenhouse,rightwayhealthcare,board name is the company's full name,30,0,30,0,0,0,"Account Executive | Account Manager | Analyst, Underwriting | Claims and Billing Specialist | Client Success Associate, Navigation",2026-12-16
 1770334,Inseer Inc.,none,,,,,,,,,,,2026-12-11
+1770569,Arieca Inc.,none,,,,,,,,,,,2026-12-16
 1770727,"Live Data Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1770944,"Nested Knowledge, Inc.",none,,,,,,,,,,,2026-12-11
 1771472,"C-Motive Technologies, Inc.",none,,,,,,,,,,,2026-12-11
@@ -493,7 +496,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1778010,Kenorland Minerals Ltd.,none,,,,,,,,,,,2026-12-11
 1778032,"Twin City Island Spirits, Inc.",none,,,,,,,,,,,2026-12-11
 1778397,"Cloud Concinnity, Inc.",none,,,,,,,,,,,2026-12-11
-1778475,Strand Therapeutics Inc.,found,greenhouse,strandtherapeutics,Greenhouse board name matches,8,3,8,3,3,0,"Co-op, Advanced Cell Engineering | Co-op, LNP Discovery | Co-op, mRNA Process Development | Associate Scientist II, Analytical Development & Operations | Principal Associate Scientist, Analytical Development & Operations",2026-12-16
+1778475,Strand Therapeutics Inc.,found,greenhouse,strandtherapeutics,Greenhouse board name matches,5,0,5,0,0,0,"Associate Scientist II, Analytical Development & Operations | Principal Associate Scientist, Analytical Development & Operations | Senior Scientist, Protein Sciences | Senior Scientist, RNA Process Sciences and Innovation | Senior Vice President of Regulatory Sciences",2026-12-16
 1778510,"Lumoptik, Inc.",none,,,,,,,,,,,2026-12-11
 1778614,Infinite Cooling Inc.,none,,,,,,,,,,,2026-12-11
 1778615,Freeform Future Corp.,none,,,,,,,,,,,2026-12-11
@@ -509,11 +512,10 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1783735,"Delfi Diagnostics, Inc.",found,lever,delfidiagnostics,board name is the company's full name,8,0,7,0,0,0,"Clinical Laboratory Scientist - PM Shift  (Contract) | Clinical Laboratory Scientist (Contract) | Design Quality Manager | IVD Documentation Scientist, Manufacturing and Medical Device (Contract) | Senior Equipment Engineer (IVD)",2026-12-16
 1783828,"NexEos Diagnostics, Inc.",none,,,,,,,,,,,2026-12-11
 1783845,"Visana Health, Inc.",none,,,,,,,,,,,2026-12-11
-1784241,Databento Inc.,found,greenhouse,databento,Greenhouse board name matches,16,0,12,0,0,0,Events Manager | Quantitative Sales Associate | Senior Design Engineer | Senior Product Designer | Site Reliability Engineer,2026-12-16
+1784241,Databento Inc.,found,greenhouse,databento,Greenhouse board name matches,18,0,14,0,0,0,Content Engineer | Events Manager | Lead Developer Advocate | Quantitative Sales Associate | Senior Design Engineer,2026-12-16
 1784580,Boost Innovations Inc.,none,,,,,,,,,,,2026-12-11
 1784826,"Culture Fresh Foods, Inc.",none,,,,,,,,,,,2026-12-11
 1784891,"LUXY TECHNOLOGIES, INC.",none,,,,,,,,,,,2026-12-11
-1784960,"BluePath Finance, Inc.",none,,,,,,,,,,,2026-12-11
 1784997,"AIQ Global, Inc.",none,,,,,,,,,,,2026-12-11
 1785128,AMIRA LEARNING INC,found,greenhouse,amiralearning,Greenhouse board name matches,4,0,4,0,0,0,Impact Director -  Mountain States Region | Regional Manager | Success Manager - Southeast Region | Success Operations Engineer,2026-12-16
 1785156,"Enhancio, Inc.",none,,,,,,,,,,,2026-12-11
@@ -631,7 +633,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1813993,"Quaise Energy, Inc.",found,greenhouse,quaise,Greenhouse board name matches,10,1,10,1,1,0,Future Internship Opportunities | Electromagnetics Engineer | Executive Assistant to the CEO | Lead Reservoir Engineer | Mechanical Engineer II,2026-12-16
 1814194,Neuro-Kinesis Corp,none,,,,,,,,,,,2026-12-11
 1814511,"OceanTailer, Inc.",none,,,,,,,,,,,2026-12-11
-1815159,Blank Street Inc.,found,greenhouse,blankstreet,Greenhouse board name matches,112,1,43,0,0,0,"Junior Brand Designer, UK | Barista / Boston | Barista / Brooklyn | Barista / Los Angeles | Barista / Manhattan",2026-12-16
+1815159,Blank Street Inc.,found,greenhouse,blankstreet,Greenhouse board name matches,111,1,42,0,0,0,"Junior Brand Designer, UK | Barista / Boston | Barista / Brooklyn | Barista / Los Angeles | Barista / Manhattan",2026-12-16
 1815181,"Cellphire, Inc.",none,,,,,,,,,,,2026-12-11
 1815663,Eloro Resources Ltd.,none,,,,,,,,,,,2026-12-11
 1815944,"Launchpoint Electric Propulsion Solutions, Inc.",none,,,,,,,,,,,2026-12-11
@@ -651,7 +653,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1818752,"Contraline, Inc.",none,,,,,,,,,,,2026-12-11
 1818777,"Pixxel Space Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1818808,"Robot.com Holdings, Inc.",none,,,,,,,,,,,2026-12-11
-1818923,"Utility Global, Inc.",found,lever,utilityglobal,board name is the company's full name,4,0,4,0,0,0,"Conceptual Design Chief Engineer | Program Manager, Technology | Proposals Engineer | Talent Acquisition Leader",2026-12-16
+1818923,"Utility Global, Inc.",found,lever,utilityglobal,board name is the company's full name,4,0,4,0,0,0,Conceptual Design Chief Engineer | Project Manager | Proposals Engineer | Talent Acquisition Leader,2026-12-16
 1819114,"Optimeos Life Sciences, Inc.",none,,,,,,,,,,,2026-12-11
 1819153,"Blue Stripes, Inc.",none,,,,,,,,,,,2026-12-11
 1819160,AEMS Corp.,none,,,,,,,,,,,2026-12-11
@@ -669,7 +671,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1822352,1844 Resources Inc,none,,,,,,,,,,,2026-12-11
 1822415,BLACK UNICORN FACTORY,none,,,,,,,,,,,2026-12-11
 1822447,Natrion Inc.,none,,,,,,,,,,,2026-12-11
-1822521,"Glydways, Inc.",found,greenhouse,glydways,Greenhouse board name matches,12,0,12,0,0,0,Electronics Assembly Technician | Executive Assistant | HIL Test Engineer - System Test | Localization Systems Engineer | Partner Marketing Manager,2026-12-16
+1822521,"Glydways, Inc.",found,greenhouse,glydways,Greenhouse board name matches,14,0,14,0,0,0,Automotive Thermal and HVAC Control Engineer | Electronics Assembly Technician | Executive Assistant | HIL Test Engineer - System Test | Localization Systems Engineer,2026-12-16
 1822585,"ClearPrice Networks, Inc.",none,,,,,,,,,,,2026-12-11
 1822863,Halfdays Apparel Corp.,none,,,,,,,,,,,2026-12-11
 1823195,"CoapTech, Inc.",none,,,,,,,,,,,2026-12-11
@@ -756,7 +758,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1844936,"AUXILIOR CAPITAL PARTNERS, INC.",none,,,,,,,,,,,2026-12-11
 1845486,"Seraxis Holdings, Inc.",none,,,,,,,,,,,2026-12-11
 1845561,Bloom Stack Corp.,none,,,,,,,,,,,2026-12-11
-1845848,LivFul Inc.,none,,,,,,,,,,,2026-12-11
 1845891,Telshur Inc.,none,,,,,,,,,,,2026-12-11
 1846016,"Trillium Renewable Chemicals, Inc.",none,,,,,,,,,,,2026-12-11
 1846954,"Eat the Change, Inc.",none,,,,,,,,,,,2026-12-11
@@ -781,7 +782,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1852760,"UpsideHom, Inc.",none,,,,,,,,,,,2026-12-11
 1853519,"KLOWEN BRACES, INC.",none,,,,,,,,,,,2026-12-11
 1853679,Fatigue Science Technologies International Ltd.,none,,,,,,,,,,,2026-12-11
-1853685,"Incode Technologies, Inc.",found,greenhouse,incode,Greenhouse board name matches,15,0,6,0,0,0,"Account Executive | Senior Commercial Counsel - North America | Senior Product Manager | Senior Technical Account Manager | Vice President, Total Rewards",2026-12-16
+1853685,"Incode Technologies, Inc.",found,greenhouse,incode,Greenhouse board name matches,15,0,7,0,0,0,Account Executive | Business Development Representative NAM | Senior Commercial Counsel - North America | Senior Product Manager | Senior Technical Account Manager,2026-12-16
 1854256,"C-Combinator, A Public Benefit Corp",none,,,,,,,,,,,2026-12-11
 1854480,DevvStream Corp.,none,,,,,,,,,,,2026-12-11
 1854862,Caribbean Water Technologies Inc.,none,,,,,,,,,,,2026-12-11
@@ -806,14 +807,14 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1860560,Benefitbay Inc.,none,,,,,,,,,,,2026-12-11
 1860674,"Bluetail, Inc.",none,,,,,,,,,,,2026-12-11
 1861219,SCOUT Space Inc.,found,greenhouse,scoutspace,Greenhouse board name matches,10,1,10,1,1,0,GNC and Astrodynamics Engineering Intern (Summer 2027) | Capture Manager | Director of Engineering | Future Scout Team Members! | Government Partnership Lead,2026-12-16
-1861415,"Stoke Space Technologies, Inc.",found,greenhouse,stokespacetechnologies,Greenhouse board name matches,69,4,69,4,3,1,Engine Test Engineer (Level 1 - Early Career) | Summer 2027 Internship - Engineering | Summer 2027 Internship - Operations | Summer 2027 Internship - Software | Accounts Payable Manager,2026-12-16
+1861415,"Stoke Space Technologies, Inc.",found,greenhouse,stokespacetechnologies,Greenhouse board name matches,71,4,71,4,3,1,Engine Test Engineer (Level 1 - Early Career) | Summer 2027 Internship - Engineering | Summer 2027 Internship - Operations | Summer 2027 Internship - Software | Accounts Payable Manager,2026-12-16
 1861430,Linq App Inc,found,ashby,linqapp,board name is the company's full name,12,0,12,0,0,0,General Application | Developer Relations | Member of Technical Staff | Senior Product Designer | Business Development Representative,2026-12-16
 1861491,Curio Wellness Corp,none,,,,,,,,,,,2026-12-11
 1862084,WELLOCUTION INC.,none,,,,,,,,,,,2026-12-11
 1862424,"FOCAL POINT PROCUREMENT SOLUTIONS, INC.",none,,,,,,,,,,,2026-12-11
 1863004,9AMHEALTH INC.,none,,,,,,,,,,,2026-12-11
 1863131,JMD INC.,none,,,,,,,,,,,2026-12-11
-1863211,"Hadrian Automation, Inc.",found,ashby,hadrian-automation,board name is the company's full name,202,3,202,3,3,0,Software Engineer Intern | Robotics Engineer Intern | Data Science/ Data Engineer Intern | R&D Welding Technician | Quality Systems Engineer,2026-12-16
+1863211,"Hadrian Automation, Inc.",found,ashby,hadrian-automation,board name is the company's full name,203,3,203,3,3,0,Software Engineer Intern | Robotics Engineer Intern | Data Science/ Data Engineer Intern | R&D Welding Technician | Quality Systems Engineer,2026-12-16
 1863228,"RocketTrader, Inc.",none,,,,,,,,,,,2026-12-11
 1863359,"Lumen Energy, Inc.",none,,,,,,,,,,,2026-12-11
 1863911,PYURE Co INC.,none,,,,,,,,,,,2026-12-11
@@ -878,7 +879,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1880163,Hitch Fire Inc.,none,,,,,,,,,,,2026-12-11
 1880406,M2X Energy Inc.,none,,,,,,,,,,,2026-12-11
 1881524,Kitchen Market Corp.,none,,,,,,,,,,,2026-12-11
-1882212,Two Six Technologies Holdings Inc.,found,greenhouse,twosixtechnologies,Greenhouse board name matches,84,7,84,7,6,1,Junior Software Developer | Security Operations Intern | Summer Research Intern | Systems Software Engineering Intern | Active Clearance Only-CipherSIM Account Executive: Remote + Commission,2026-12-16
+1882212,Two Six Technologies Holdings Inc.,found,greenhouse,twosixtechnologies,Greenhouse board name matches,82,8,82,8,6,2,Jr. Network Administrator | Junior Software Developer | Security Operations Intern | Summer Research Intern | Systems Software Engineering Intern,2026-12-16
 1882325,"Naborforce, Inc.",none,,,,,,,,,,,2026-12-11
 1882357,Hypercell Technologies Inc.,none,,,,,,,,,,,2026-12-11
 1882821,Kappa Pay Inc.,none,,,,,,,,,,,2026-12-11
@@ -899,12 +900,11 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1885740,Precision Medical Ventures Inc.,none,,,,,,,,,,,2026-12-11
 1885962,"Nanochon, Inc.",none,,,,,,,,,,,2026-12-11
 1886318,Starfish Space Inc.,none,,,,,,,,,,,2026-12-11
-1886462,"Cellanome, Inc.",found,greenhouse,cellanome,Greenhouse board name matches,6,0,6,0,0,0,Don't see a perfect role listed for you? We'd love to hear from you! | Manufacturing Technician II | People Operations & Culture Generalist | Senior Field Service Engineer | Senior Staff Manufacturing Process Engineer,2026-12-16
+1886462,"Cellanome, Inc.",found,greenhouse,cellanome,Greenhouse board name matches,7,0,7,0,0,0,Don't see a perfect role listed for you? We'd love to hear from you! | Manufacturing Technician II | People Operations & Culture Generalist | Senior Field Service Engineer | Senior Staff Manufacturing Process Engineer,2026-12-16
 1886670,"Ennabl, Inc.",none,,,,,,,,,,,2026-12-11
 1886786,"Zippy, Inc. /DE",none,,,,,,,,,,,2026-12-11
 1887135,"Pharma Solutions USA, Inc. DBA LighthouseAI",none,,,,,,,,,,,2026-12-11
 1887183,Source Donor Inc.,none,,,,,,,,,,,2026-12-11
-1887184,Prisidio Inc.,none,,,,,,,,,,,2026-12-11
 1887568,"Spotnana Technology, Inc.",none,,,,,,,,,,,2026-12-11
 1887783,"Sapphire Technologies, Inc.",found,lever,sapphiretechnologies,board name is the company's full name,0,0,0,0,0,0,,2026-12-16
 1887812,Liquet Medical Inc.,none,,,,,,,,,,,2026-12-11
@@ -912,7 +912,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1888581,"DADoES, Inc.",none,,,,,,,,,,,2026-12-11
 1888692,NeuroFine Corp.,none,,,,,,,,,,,2026-12-11
 1888693,DegreeSight Inc,none,,,,,,,,,,,2026-12-11
-1888809,"Onebrief, Inc.",found,ashby,onebrief,a job is in the company's city,47,0,41,0,0,0,"Partner Engagement Manager, Air Combat Command | Business Development Executive, Navy | Partner Engagement Manager, U.S. Pacific Fleet | Platform Engineer | Partner Engagement Manager, V Corps",2026-12-16
+1888809,"Onebrief, Inc.",found,ashby,onebrief,a job is in the company's city,48,0,42,0,0,0,"Partner Engagement Manager, Air Combat Command | Business Development Executive, Navy | Partner Engagement Manager, U.S. Pacific Fleet | Platform Engineer | Partner Engagement Manager, V Corps",2026-12-16
 1889145,"Nirrin Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1889403,"Wheelhouse Games, Inc.",none,,,,,,,,,,,2026-12-11
 1889418,Lift Aircraft Inc.,none,,,,,,,,,,,2026-12-11
@@ -986,7 +986,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1908717,Koxa Corp.,none,,,,,,,,,,,2026-12-11
 1909462,"StataDx, Inc.",none,,,,,,,,,,,2026-12-11
 1909649,"EnviroSpark Holdings, Inc.",none,,,,,,,,,,,2026-12-11
-1910602,"WHEELHOUSE HOLDING COMPANY, INC.",none,,,,,,,,,,,2026-12-11
 1911356,"EarliTec Diagnostics, Inc.",none,,,,,,,,,,,2026-12-11
 1911387,"OUR SPHERE, INC.",none,,,,,,,,,,,2026-12-11
 1911389,Levita Magnetics International Corp.,none,,,,,,,,,,,2026-12-11
@@ -998,7 +997,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1913514,Sigo Technologies Inc.,none,,,,,,,,,,,2026-12-11
 1913669,"Lone Gull Holdings, Ltd.",none,,,,,,,,,,,2026-12-11
 1914060,Biolexis Therapeutics Inc.,none,,,,,,,,,,,2026-12-11
-1914078,"Radiant Industries, Inc",found,ashby,radiant-industries,board name is the company's full name,128,0,128,0,0,0,"Senior Fluid Systems Engineer | Accounts Payable Manager | Staff Fluid Systems Engineer | Buyer, Direct Commodities | Direct Procurement Manager",2026-12-16
+1914078,"Radiant Industries, Inc",found,ashby,radiant-industries,board name is the company's full name,127,0,127,0,0,0,"Senior Fluid Systems Engineer | Accounts Payable Manager | Staff Fluid Systems Engineer | Buyer, Direct Commodities | Direct Procurement Manager",2026-12-16
 1914272,"ImmunoVec, Inc.",none,,,,,,,,,,,2026-12-11
 1914365,"Gradient Health, Inc.",none,,,,,,,,,,,2026-12-11
 1914516,"Avantstay, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1009,7 +1008,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1915752,Karousels Inc.,none,,,,,,,,,,,2026-12-11
 1915801,beyondGREEN biotech Inc.,none,,,,,,,,,,,2026-12-11
 1916127,MARS Markets Corp.,none,,,,,,,,,,,2026-12-11
-1916136,"Xcimer Energy, Inc.",found,lever,xcimer,a job is in the company's city,85,11,85,11,11,0,Summer 2027 Internship - Computational and Software Engineering | Summer 2027 Internship - Controls Systems Engineering | Summer 2027 Internship - Electrical Engineering | Summer 2027 Internship - Experimental Lasers (Graduate) | Summer 2027 Internship - Experimental Lasers (Undergraduate),2026-12-16
+1916136,"Xcimer Energy, Inc.",found,lever,xcimer,a job is in the company's city,86,11,86,11,11,0,Summer 2027 Internship - Computational and Software Engineering | Summer 2027 Internship - Controls Systems Engineering | Summer 2027 Internship - Electrical Engineering | Summer 2027 Internship - Experimental Lasers (Graduate) | Summer 2027 Internship - Experimental Lasers (Undergraduate),2026-12-16
 1916162,"Horne Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1916324,LGX Energy Corp.,none,,,,,,,,,,,2026-12-11
 1916502,"Legion Health, Inc.",found,ashby,legionhealth,board name is the company's full name,156,0,150,0,0,0,"Consumer AI Lifecycle Product and Marketing Lead (backed by Y Combinator, $5M+ ARR, $23M+ raised) | Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote / Telehealth / Full-Time or Part-Time / Multiple States | Collaborating Psychiatrist / Supervising Physician (MD or DO) — Remote / Telehealth / Part-Time / Multiple States | Product Engineer, Care Loop (backed by Y Combinator, $5M+ ARR, $23M+ raised) | Go-to-Market (GTM) Engineer (backed by Y Combinator, $5M+ ARR, $23M+ raised)",2026-12-16
@@ -1038,7 +1037,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1923092,"RunBuggy OMI, Inc.",none,,,,,,,,,,,2026-12-11
 1923178,"Syrcuit Energy Solutions, Inc.",none,,,,,,,,,,,2026-12-11
 1923665,Allocortech Inc.,none,,,,,,,,,,,2026-12-11
-1924674,Crusoe Inc.,found,ashby,crusoe,a job is in the company's city,251,6,237,6,6,0,"Content and Social Media Marketing Intern | Legal Intern | AI Applied Research PhD Intern, Summer 2027 | Marketing Events Intern | Digital Design Intern",2026-12-16
+1924674,Crusoe Inc.,found,ashby,crusoe,a job is in the company's city,248,6,234,6,6,0,"Content and Social Media Marketing Intern | Legal Intern | AI Applied Research PhD Intern, Summer 2027 | Marketing Events Intern | Digital Design Intern",2026-12-16
 1924725,"Myris Therapeutics, Inc.",none,,,,,,,,,,,2026-12-11
 1924727,ARTBnk Inc.,none,,,,,,,,,,,2026-12-11
 1924821,Maxwell Labs Inc.,none,,,,,,,,,,,2026-12-11
@@ -1161,7 +1160,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1952008,Westwin Elements Inc,none,,,,,,,,,,,2026-12-11
 1952065,"Apex Technology, Inc.",none,,,,,,,,,,,2026-12-11
 1952070,Salus Scientific Corp.,none,,,,,,,,,,,2026-12-11
-1952265,AFFERENCE INC.,found,ashby,afference,a job is in the company's city,4,0,4,0,0,0,ASIC Engineer | Electrical Engineer | General Application | Hardware Test Engineer,2026-12-16
 1952394,Djamo Inc.,none,,,,,,,,,,,2026-12-11
 1952808,"Avana Health, Inc.",none,,,,,,,,,,,2026-12-11
 1952927,"Mercury Bio, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1212,7 +1210,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1960087,"Vertical Insure, Inc.",none,,,,,,,,,,,2026-12-11
 1960098,Captura Corp.,found,greenhouse,captura,Greenhouse board name matches,3,0,3,0,0,0,"Production Quality Control Chemist | R & D Technician, Electrodialysis Membrane | Senior Mechanical Engineer, Electrochemical Stack Design",2026-12-16
 1960125,NoHo APC Inc.,none,,,,,,,,,,,2026-12-11
-1960490,"Prospyr Medical, Inc.",none,,,,,,,,,,,2026-12-11
 1960557,"EV Life, Inc.",none,,,,,,,,,,,2026-12-11
 1960618,"Altesa BioSciences, Inc.",none,,,,,,,,,,,2026-12-11
 1960651,"Project-Mongoose, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1298,11 +1295,10 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1973867,"oneNav, Inc.",none,,,,,,,,,,,2026-12-11
 1973954,Kaida BioPharma Inc.,none,,,,,,,,,,,2026-12-11
 1973963,Accipiter Biosciences Inc.,none,,,,,,,,,,,2026-12-11
-1973969,Nixtla Inc.,none,,,,,,,,,,,2026-12-11
 1974016,"SCIENCE LAB 3, INC.",none,,,,,,,,,,,2026-12-11
 1974436,"Piermont Brands, Inc.",none,,,,,,,,,,,2026-12-11
 1974508,Scout Discoveries Corp.,none,,,,,,,,,,,2026-12-11
-1974654,Harvey AI Corp,found,ashby,harvey,a job is in the company's city,341,0,236,0,0,0,"Enterprise Customer Success Manager | Legal Product Architect | Senior Product Security Engineer | Senior Product Operations Manager | Account Executive, Mid-Market",2026-12-16
+1974654,Harvey AI Corp,found,ashby,harvey,a job is in the company's city,338,0,235,0,0,0,"Enterprise Customer Success Manager | Legal Product Architect | Senior Product Security Engineer | Senior Product Operations Manager | Account Executive, Mid-Market",2026-12-16
 1974825,"BRIUS Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 1975014,Araceli Biosciences Inc.,none,,,,,,,,,,,2026-12-11
 1975192,"Praxis Campus Management Software, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1342,7 +1338,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 1980350,"Raymond Thomas Holdings, Inc.",none,,,,,,,,,,,2026-12-11
 1980455,RIME LABS INC.,found,ashby,rime,a job is in the company's city,3,0,2,0,0,0,"Machine Learning Scientist | Founding Account Executive | Member of Technical Staff, ML Infrastructure",2026-12-16
 1980518,HYKU BIOSCIENCES INC.,none,,,,,,,,,,,2026-12-11
-1980558,Contoro Inc.,found,ashby,contoro,a job is in the company's city,17,4,17,4,3,1,"Jr./Sr.  level Robotics Engineer, Perception | Robotics Engineer Intern, Mechanical | Robotics Engineer Intern - Test & Validation (Fall 2026) | Robotics Software Engineer Intern, Autonomy [Automation] | Business Development Manager",2026-12-16
+1980558,Contoro Inc.,found,ashby,contoro,a job is in the company's city,16,4,16,4,3,1,"Jr./Sr.  level Robotics Engineer, Perception | Robotics Engineer Intern, Mechanical | Robotics Engineer Intern - Test & Validation (Fall 2026) | Robotics Software Engineer Intern, Autonomy [Automation] | Business Development Manager",2026-12-16
 1980576,Buzze Inc.,none,,,,,,,,,,,2026-12-11
 1980705,"TETmedical, Inc.",none,,,,,,,,,,,2026-12-11
 1980743,"Birdstop, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1576,8 +1572,9 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2014313,"Sentrimed, Inc.",none,,,,,,,,,,,2026-12-11
 2014349,"FORAY bioscience, Inc.",none,,,,,,,,,,,2026-12-15
 2014351,"AXOFT, INC.",none,,,,,,,,,,,2026-12-11
-2014393,CodeRabbit Inc.,found,ashby,coderabbit,a job is in the company's city,58,1,43,1,1,0,Software Engineer - Intern | Staff GTM Systems Engineer | Senior Software Engineer - Backend | Senior Applied AI Engineer | Enterprise Field Engineer - Pre-sales,2026-12-16
+2014393,CodeRabbit Inc.,found,ashby,coderabbit,a job is in the company's city,57,1,43,1,1,0,Software Engineer - Intern | Staff GTM Systems Engineer | Senior Software Engineer - Backend | Senior Applied AI Engineer | Enterprise Field Engineer - Pre-sales,2026-12-16
 2014480,Sora Fuel Corp,none,,,,,,,,,,,2026-12-11
+2014531,Petfive Brands Global Holding Inc.,none,,,,,,,,,,,2026-12-16
 2014714,"Meduloc, Inc.",none,,,,,,,,,,,2026-12-11
 2014788,Magic Potion Games Inc.,none,,,,,,,,,,,2026-12-11
 2014901,L9 Labs Inc.,none,,,,,,,,,,,2026-12-11
@@ -1659,7 +1656,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2024697,"Atym, Inc.",none,,,,,,,,,,,2026-12-11
 2024725,"Zigguratum, Inc.",none,,,,,,,,,,,2026-12-11
 2024844,Peninsula Capital Corp.,none,,,,,,,,,,,2026-12-11
-2024864,Exa Labs Inc.,found,ashby,exa,a job is in the company's city,73,1,57,1,1,0,"Software Engineer, Intern | Technical Recruiter | Account Executive | Brand Designer | Software Engineer, Backend",2026-12-16
+2024864,Exa Labs Inc.,found,ashby,exa,a job is in the company's city,74,1,58,1,1,0,"Software Engineer, Intern | Technical Recruiter | Account Executive | Brand Designer | Software Engineer, Backend",2026-12-16
 2024970,"Chad & Barney's HPF, Inc.",none,,,,,,,,,,,2026-12-11
 2024991,"forml, Inc.",none,,,,,,,,,,,2026-12-11
 2025033,Prophetic Technologies Inc.,found,ashby,prophetic-technologies,board name is the company's full name,1,0,1,0,0,0,Vice President of Sales,2026-12-16
@@ -1725,7 +1722,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2031505,"Starling Medical, Inc.",none,,,,,,,,,,,2026-12-11
 2031605,Greyridge Exploration Corp,none,,,,,,,,,,,2026-12-11
 2031706,BrightAI Corp,found,greenhouse,brightai,Greenhouse board name matches,1,0,1,0,0,0,Growth Marketing Lead,2026-12-16
-2031944,Tenstorrent Holdings Inc.,found,greenhouse,tenstorrent,Greenhouse board name matches,140,0,86,0,0,0,Accounting Lead - Cost | Accounting Manager | AI Accelerator Architect | Americas Regional Logistics Manager | ATE Test Development Engineer,2026-12-16
+2031944,Tenstorrent Holdings Inc.,found,greenhouse,tenstorrent,Greenhouse board name matches,144,0,88,0,0,0,Accounting Lead - Cost | Accounting Manager | AI Accelerator Architect | Americas Regional Logistics Manager | ATE Test Development Engineer,2026-12-16
 2031988,Amlogenyx Inc.,none,,,,,,,,,,,2026-12-11
 2032146,"ProvenAir Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2032246,Wave Bye Inc.,none,,,,,,,,,,,2026-12-11
@@ -1743,7 +1740,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2032880,Switched Source Inc.,none,,,,,,,,,,,2026-12-11
 2033020,"Unspun, PBC",none,,,,,,,,,,,2026-12-11
 2033038,ONOW Ascent Inc,none,,,,,,,,,,,2026-12-11
-2033142,"Saronic Technologies, Inc.",found,ashby,saronic,a job is in the company's city,320,11,318,11,10,1,Associate Product Manager | Information Technology Intern (Summer 2027) | Electrical Engineer Intern (Summer 2027) | Naval Architect Intern (Summer 2027) | Mechanical Engineer Intern (Summer 2027),2026-12-16
+2033142,"Saronic Technologies, Inc.",found,ashby,saronic,a job is in the company's city,316,9,314,9,8,1,Associate Product Manager | Information Technology Intern (Summer 2027) | Electrical Engineer Intern (Summer 2027) | Naval Architect Intern (Summer 2027) | Mechanical Engineer Intern (Summer 2027),2026-12-16
 2033311,Octaris Technologies Inc.,none,,,,,,,,,,,2026-12-11
 2033518,Devenue Inc.,none,,,,,,,,,,,2026-12-11
 2033619,"Onsetto, Inc.",none,,,,,,,,,,,2026-12-11
@@ -1800,7 +1797,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2040064,Magic Cactus Co Inc.,none,,,,,,,,,,,2026-12-11
 2040228,Clarity Cosmetics Inc.,none,,,,,,,,,,,2026-12-11
 2040275,"RIIG Technology, Inc.",none,,,,,,,,,,,2026-12-11
-2040352,"Scribl, Inc.",none,,,,,,,,,,,2026-12-11
 2040534,GROUNDED RVS INC.,none,,,,,,,,,,,2026-12-11
 2040548,"Alderbuck Energy, Inc.",none,,,,,,,,,,,2026-12-11
 2040587,Trexity Inc.,none,,,,,,,,,,,2026-12-11
@@ -1897,7 +1893,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2050868,"Azra AI Holdings, Inc.",none,,,,,,,,,,,2026-12-11
 2051111,Western CAM Inc.,none,,,,,,,,,,,2026-12-11
 2051184,Qumis Inc.,found,ashby,qumis,a job is in the company's city,5,0,5,0,0,0,Founding Staff AI Engineer | Director of Strategic Accounts | Account Executive | Head of Growth | Director of Partnerships,2026-12-16
-2051258,"Patlytics, Inc.",found,ashby,patlytics,a job is in the company's city,11,0,10,0,0,0,"AI Engineer | Legal Engineer | Senior Product Designer | Staff Product Manager | Senior Technical Sales Lead, Life Sciences",2026-12-16
+2051258,"Patlytics, Inc.",found,ashby,patlytics,a job is in the company's city,9,0,8,0,0,0,"AI Engineer | Legal Engineer | Senior Product Designer | Staff Product Manager | Senior Technical Sales Lead, Life Sciences",2026-12-16
 2051333,"CorVita, Inc.",none,,,,,,,,,,,2026-12-11
 2051342,King Global Critical Minerals Inc.,none,,,,,,,,,,,2026-12-11
 2051403,"Elligint Health, Inc.",found,greenhouse,elliginthealth,Greenhouse board name matches,1,0,1,0,0,0,Senior DevOps/Site Reliability Engineer (SRE),2026-12-16
@@ -1952,7 +1948,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2057312,"Magnus Medical, Inc.",none,,,,,,,,,,,2026-12-11
 2057325,"SponsorCX, Inc.",none,,,,,,,,,,,2026-12-11
 2057359,"Spearhead Bio, Inc.",none,,,,,,,,,,,2026-12-11
-2057534,"Cofertility, Inc.",found,greenhouse,cofertility,Greenhouse board name matches,8,0,7,0,0,0,Growth Experimentation - Contractor | Head of Brand | Head of Growth | Head of Product | Member Advocate (Manager Level) - Intended Parents,2026-12-16
+2057534,"Cofertility, Inc.",found,greenhouse,cofertility,Greenhouse board name matches,9,0,8,0,0,0,Growth Experimentation - Contractor | Head of Brand | Head of Growth | Head of Product | Member Advocate (Manager Level) - Intended Parents,2026-12-16
 2057538,Audivi AI Inc.,none,,,,,,,,,,,2026-12-11
 2057780,Treysta Medical Technologies Inc.,none,,,,,,,,,,,2026-12-11
 2058020,Robotic Actuators Co,none,,,,,,,,,,,2026-12-11
@@ -2062,7 +2058,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2069744,Powerlattice Technologies Inc,found,ashby,powerlattice,a job is in the company's city,7,0,7,0,0,0,Lead Design Verification Engineer | Senior/Staff Analog IC Design Engineer | Sr. Field Applications Engineer - Power Delivery | Applications Engineer | Senior or Staff Embedded Software Engineer,2026-12-16
 2069936,"Caldera Therapeutics, Inc.",none,,,,,,,,,,,2026-12-11
 2069950,"Rythm Health, Inc.",none,,,,,,,,,,,2026-12-11
-2070089,"Piston Technologies, Inc.",found,greenhouse,pistontechnologies,Greenhouse board name matches,3,0,2,0,0,0,Account Executive | Sales Development Representative | Backend Developer,2026-12-16
+2070089,"Piston Technologies, Inc.",found,greenhouse,pistontechnologies,Greenhouse board name matches,4,0,3,0,0,0,Account Executive | Fleet Customer Success Manager | Sales Development Representative | Backend Developer,2026-12-16
 2070094,Sky Bite Corp,none,,,,,,,,,,,2026-12-11
 2070269,"DataBahn, Inc. \DE",none,,,,,,,,,,,2026-12-11
 2070435,"Talk Dog, Inc.",none,,,,,,,,,,,2026-12-11
@@ -2072,7 +2068,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2070798,Pawsitive Inc.,none,,,,,,,,,,,2026-12-11
 2070813,"Goodfire AI, Inc.",found,greenhouse,goodfire,Greenhouse board name matches,17,0,17,0,0,0,Chief of Staff | Compute Lead | Executive Assistant | General Interest | General Interest (Senior Leadership),2026-12-16
 2071082,Paulex Bio Inc.,none,,,,,,,,,,,2026-12-11
-2071091,Enhanced Ultrasound Inc,none,,,,,,,,,,,2026-12-11
 2071232,"OpsMate AI, Inc.",none,,,,,,,,,,,2026-12-11
 2071590,"NightVision Security, Inc.",none,,,,,,,,,,,2026-12-11
 2071663,"Legora, Inc.",none,,,,,,,,,,,2026-12-11
@@ -2122,6 +2117,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2076901,Travel Curious Group Inc.,none,,,,,,,,,,,2026-12-11
 2077128,ShiftUp Inc.,none,,,,,,,,,,,2026-12-11
 2077151,"Bayezon AI, Inc.",none,,,,,,,,,,,2026-12-11
+2077236,"Conduit Security, Inc.",none,,,,,,,,,,,2026-12-16
 2077245,Drone Volt S.A.,none,,,,,,,,,,,2026-12-11
 2077314,"Aline Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2077445,Capturely Inc.,none,,,,,,,,,,,2026-12-11
@@ -2221,7 +2217,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2087846,"Vertical Longevity Pharmaceuticals, Inc.",none,,,,,,,,,,,2026-12-11
 2087848,Zydro Marine Technologies Inc,none,,,,,,,,,,,2026-12-11
 2088076,HighTechLending Inc.,none,,,,,,,,,,,2026-12-11
-2088132,"Modal Labs, Inc.",found,ashby,modal,a job is in the company's city,64,1,46,1,1,0,ML Research Intern | Member of Technical Staff - Systems | Forward Deployed Engineer - ML | Business Operations Manager | Member of Technical Staff - ML Performance,2026-12-16
+2088132,"Modal Labs, Inc.",found,ashby,modal,a job is in the company's city,65,1,47,1,1,0,ML Research Intern | Member of Technical Staff - Systems | Forward Deployed Engineer - ML | Business Operations Manager | Member of Technical Staff - ML Performance,2026-12-16
 2088265,"Bridge Purchasing Solutions, Inc.",none,,,,,,,,,,,2026-12-11
 2088271,"Black Rhino Companies, Inc.",none,,,,,,,,,,,2026-12-11
 2088359,Notable Finance Inc,none,,,,,,,,,,,2026-12-11
@@ -2332,7 +2328,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2097989,Paperstack Inc.,none,,,,,,,,,,,2026-12-11
 2097993,Seaboard Assets Corp.,none,,,,,,,,,,,2026-12-11
 2098137,Xlue Inc.,none,,,,,,,,,,,2026-12-11
-2098167,Finsibility Inc.,none,,,,,,,,,,,2026-12-11
 2098194,"Etra Health, Inc.",none,,,,,,,,,,,2026-12-11
 2098252,InfiniteWatch Inc.,none,,,,,,,,,,,2026-12-11
 2098269,"Vero AI, Inc.",none,,,,,,,,,,,2026-12-11
@@ -2341,20 +2336,16 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2098446,"Mercuria Health, INC",none,,,,,,,,,,,2026-12-11
 2098499,"Plurawl, Inc.",none,,,,,,,,,,,2026-12-11
 2098588,Relief AI Inc.,none,,,,,,,,,,,2026-12-11
-2098664,"Ivo, Ltd.",none,,,,,,,,,,,2026-12-11
 2098692,Bubble Bud Inc.,none,,,,,,,,,,,2026-12-11
-2098699,CrossCourt Coastal Connections PC Inc.,none,,,,,,,,,,,2026-12-11
 2098701,"SHzoom Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2098725,"Deep Sea Rare Minerals, Inc.",none,,,,,,,,,,,2026-12-11
 2098726,Varda Fusion Systems Inc.,none,,,,,,,,,,,2026-12-11
 2098755,Hero's Journey Fitness Inc.,none,,,,,,,,,,,2026-12-11
 2098855,"Otonomi, Inc.",none,,,,,,,,,,,2026-12-11
 2099261,SiteVue AI Inc.,none,,,,,,,,,,,2026-12-11
-2099287,"BlueSky At-Home Veterinary Care, Inc.",none,,,,,,,,,,,2026-12-11
 2099413,Material Hybrid Manufacturing Inc,none,,,,,,,,,,,2026-12-11
 2099444,AMBAR MEMORIES INC.,none,,,,,,,,,,,2026-12-11
 2099448,"Consigliere Labs, Inc.",none,,,,,,,,,,,2026-12-11
-2099520,Soar Technologies Inc.,none,,,,,,,,,,,2026-12-11
 2099634,Chinook High Speed Rail Transit Corp.,none,,,,,,,,,,,2026-12-11
 2099691,"Phygitals, Inc.",none,,,,,,,,,,,2026-12-11
 2099701,Graton Station,none,,,,,,,,,,,2026-12-11
@@ -2372,10 +2363,8 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2100245,1PRCT Labs Inc.,none,,,,,,,,,,,2026-12-11
 2100250,Kirkland Lake Discoveries Corp.,none,,,,,,,,,,,2026-12-11
 2100254,WELLSTAR Technologies Corp.,none,,,,,,,,,,,2026-12-11
-2100275,DiligenceSquared Inc.,none,,,,,,,,,,,2026-12-11
 2100330,Lady Liberty Contracting Corp.,none,,,,,,,,,,,2026-12-11
 2100351,"Ordo Sports, Inc.",none,,,,,,,,,,,2026-12-11
-2100463,Carbonova Corp.,none,,,,,,,,,,,2026-12-11
 2100474,"MemComputing, Inc.",none,,,,,,,,,,,2026-12-11
 2100500,"Leadership Connect, Inc.",found,lever,leadershipconnect,board name is the company's full name,4,0,3,0,0,0,Account Executive (SaaS New Business Growth) | Account Sales Manager/Senior Account Sales Manager (SaaS Renewals & Expansion) | Outreach Associate | Software Engineer / Senior Software Engineer,2026-12-16
 2100543,"Faeth Therapeutics, Inc.",found,greenhouse,faeththerapeutics,Greenhouse board name matches,3,0,3,0,0,0,Contracts Manager/Senior Contracts Manager | HR Associate | Regulatory Program Director,2026-12-16
@@ -2393,7 +2382,6 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2100899,"Veritwin, Inc",none,,,,,,,,,,,2026-12-11
 2100905,"Oscar AI, Inc.",none,,,,,,,,,,,2026-12-11
 2100907,Bitcoin Culture Hub Inc.,none,,,,,,,,,,,2026-12-11
-2100921,TIFIN Axis Inc.,none,,,,,,,,,,,2026-12-11
 2100956,"Capitan Orthopedics, Inc.",none,,,,,,,,,,,2026-12-11
 2100969,"Stable Conference, Inc.",none,,,,,,,,,,,2026-12-11
 2100980,Bri Beauty Inc.,none,,,,,,,,,,,2026-12-11
@@ -2804,7 +2792,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2109679,Fengda Wealth LLC,none,,,,,,,,,,,2026-12-11
 2109696,"ParFour, Inc.",none,,,,,,,,,,,2026-12-11
 2109704,"Ventaris Surgical, Inc.",none,,,,,,,,,,,2026-12-11
-2109710,Black Forest Labs Inc.,found,ashby,black-forest-labs,board name is the company's full name,15,0,9,0,0,0,"Solutions Engineer | Member of Technical Staff - Research Engineer | Member of Technical Staff - Model Serving / API Backend Engineer | Research Lead, Evaluations | Field Marketing Manager",2026-12-16
+2109710,Black Forest Labs Inc.,found,ashby,black-forest-labs,board name is the company's full name,14,0,8,0,0,0,"Solutions Engineer | Member of Technical Staff - Research Engineer | Member of Technical Staff - Model Serving / API Backend Engineer | Research Lead, Evaluations | Senior Partnerships Manager",2026-12-16
 2109716,MergeIt AI Corp.,none,,,,,,,,,,,2026-12-11
 2109717,GreenLIB Materials Inc.,none,,,,,,,,,,,2026-12-11
 2109735,Condor Energies Inc.,none,,,,,,,,,,,2026-12-11
@@ -3078,7 +3066,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2118084,VISINT INC.,none,,,,,,,,,,,2026-12-11
 2118102,"Attendly, Inc.",none,,,,,,,,,,,2026-12-11
 2118108,PingPod Inc,none,,,,,,,,,,,2026-12-11
-2118171,Portal Space Systems Inc.,found,greenhouse,portalspacesystems,Greenhouse board name matches,22,0,22,0,0,0,Build Specialist | Corporate Communications Manager | Flight Software Engineer II / III | IT Support Engineer | Mechanism Engineer,2026-12-16
+2118171,Portal Space Systems Inc.,found,greenhouse,portalspacesystems,Greenhouse board name matches,25,0,25,0,0,0,Build Specialist | Corporate Communications Manager | Flight Software Engineer II / III | IT Support Engineer | Mechanism Engineer,2026-12-16
 2118265,"TargetCath, Inc.",none,,,,,,,,,,,2026-12-11
 2118358,"Halcyon Carbon, Inc.",none,,,,,,,,,,,2026-12-11
 2118379,"Crunchy Hydration, Inc.",none,,,,,,,,,,,2026-12-11
@@ -3093,7 +3081,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2118849,TOPAS Solutions Inc.,none,,,,,,,,,,,2026-12-11
 2118870,"Ohana Way, Inc.",none,,,,,,,,,,,2026-12-11
 2118871,"Wonder Dog Health, Inc.",none,,,,,,,,,,,2026-12-11
-2119031,Neurophos Inc.,found,ashby,neurophos,a job is in the company's city,35,0,34,0,0,0,"Principal Analog Design Engineer | General Application | Staff Silicon Photonics Engineer, Transmitter (Tx) | Senior/Staff Applied Scientist, Numerical Optimization & Quantization | Senior Modeling Architect, Performance Benchmarking",2026-12-16
+2119031,Neurophos Inc.,found,ashby,neurophos,a job is in the company's city,40,0,39,0,0,0,"Principal Analog Design Engineer | General Application | Staff Silicon Photonics Engineer, Transmitter (Tx) | Senior/Staff Applied Scientist, Numerical Optimization & Quantization | Senior Modeling Architect, Performance Benchmarking",2026-12-16
 2119174,Odynn Corp,none,,,,,,,,,,,2026-12-11
 2119281,Aluula Composites Inc.,none,,,,,,,,,,,2026-12-11
 2120054,Kaliber Labs Inc.,none,,,,,,,,,,,2026-12-11
@@ -3243,7 +3231,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2125729,Ammortal Inc.,none,,,,,,,,,,,2026-12-11
 2125730,"Haus Team Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2125751,"ElevenTwo, Inc.",none,,,,,,,,,,,2026-12-11
-2125775,Vulcan Elements Holdings Corp.,found,greenhouse,vulcanelements,Greenhouse board name matches,47,0,46,0,0,0,Account Manager | Applications Engineer - Magnetics | Business Systems Engineer | Capital Projects Engineer | Construction Safety Specialist,2026-12-16
+2125775,Vulcan Elements Holdings Corp.,found,greenhouse,vulcanelements,Greenhouse board name matches,51,3,51,3,3,0,Graduate Intern - Metallization | Materials & Process Intern | MBA Intern | Account Manager | Applications Engineer - Magnetics,2026-12-16
 2125789,"PANGIA BIOTECH, INC.",none,,,,,,,,,,,2026-12-11
 2125813,Azarga Metals Corp.,none,,,,,,,,,,,2026-12-11
 2125838,"Algaenite, Inc.",none,,,,,,,,,,,2026-12-11
@@ -3253,7 +3241,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2125875,"23 Broadway Marketing, Inc.",none,,,,,,,,,,,2026-12-11
 2125878,"CardioNexa, Inc.",none,,,,,,,,,,,2026-12-11
 2125889,San Lorenzo Gold Corp.,none,,,,,,,,,,,2026-12-11
-2125928,"BlueCore Energy, Inc.",found,lever,bluecore-energy,board name is the company's full name,9,0,9,0,0,0,General Application | Grid Interconnection & Permitting Lead | Hardware Program Manager - Steam Generator | Lead Probabilistic Risk Assessment (PRA) Engineer | Mechanical Engineer - Steam Generator,2026-12-16
+2125928,"BlueCore Energy, Inc.",found,lever,bluecore-energy,board name is the company's full name,8,0,8,0,0,0,General Application | Grid Interconnection & Permitting Lead | Hardware Program Manager - Steam Generator | Lead Probabilistic Risk Assessment (PRA) Engineer | Mechanical Engineer - Steam Generator,2026-12-16
 2125931,Corerunway Inc,none,,,,,,,,,,,2026-12-11
 2125936,Corsac Technologies Inc.,none,,,,,,,,,,,2026-12-11
 2125937,"K & Soda, Inc.",none,,,,,,,,,,,2026-12-11
@@ -3814,7 +3802,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2136217,"DEPTH Health, Inc.",none,,,,,,,,,,,2026-12-11
 2136265,"Water Timer, Inc.",none,,,,,,,,,,,2026-12-11
 2136290,Los Angeles Project Inc,none,,,,,,,,,,,2026-12-11
-2136299,Star Catcher Industries Inc.,found,greenhouse,star-catcher,Greenhouse board name matches,44,0,44,0,0,0,"Director of Business Development, Commercial Space | Director of Supply Chain | Electrical Engineer | Electrical Engineer - Digital Hardware | Electrical Engineer - FPGA Firmware",2026-12-16
+2136299,Star Catcher Industries Inc.,found,greenhouse,star-catcher,Greenhouse board name matches,45,0,45,0,0,0,"Director of Business Development, Commercial Space | Director of Supply Chain | Electrical Engineer | Electrical Engineer - Digital Hardware | Electrical Engineer - FPGA Firmware",2026-12-16
 2136309,"Haystack Collective, Inc.",none,,,,,,,,,,,2026-12-11
 2136322,Coulair Inc.,none,,,,,,,,,,,2026-12-11
 2136333,"Anchor Innovation, Inc.",none,,,,,,,,,,,2026-12-11
@@ -3879,7 +3867,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2137742,Jals Inc.,none,,,,,,,,,,,2026-12-11
 2137776,"Health for Everyone, Inc.",none,,,,,,,,,,,2026-12-11
 2137785,"Strucvue Medical, Inc.",none,,,,,,,,,,,2026-12-11
-2137787,"AMPeers, Inc.",found,ashby,ampeers,a job is in the company's city,4,1,4,1,1,0,Summer 2027 Engineering Internship | Lead Equipment Engineer | Equipment Engineer | Manufacturing Operations Manager,2026-12-16
+2137787,"AMPeers, Inc.",found,ashby,ampeers,a job is in the company's city,5,1,5,1,1,0,Summer 2027 Engineering Internship | Lead Equipment Engineer | Equipment Engineer | Manufacturing Operations Manager | Director of Equipment Engineering,2026-12-16
 2137818,"Upstart Power Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2137839,"Pasena, Inc.",none,,,,,,,,,,,2026-12-11
 2137857,"Dexterity, Inc.",found,lever,dexterity,a job is in the company's city,6,0,6,0,0,0,"Electrical Engineer III - Robotics Hardware | Lead Functional Safety Engineer | Sr. Electrical Engineer - Robotics Hardware | Sr. Manager, Field Service Operations | Sr. Manufacturing Operations Accountant",2026-12-16
@@ -4117,6 +4105,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2142142,"Magni, Inc.",none,,,,,,,,,,,2026-12-11
 2142221,"Weatherwave Space, Inc.",none,,,,,,,,,,,2026-12-11
 2142240,PATHWAIZE INC.,none,,,,,,,,,,,2026-12-11
+2142268,TopCar Media LLC,none,,,,,,,,,,,2026-12-16
 2142328,"Humanos Labs, Inc.",none,,,,,,,,,,,2026-12-11
 2142358,"Uncovr, Inc.",none,,,,,,,,,,,2026-12-11
 2142440,"Cardinal Action Cams, Inc",none,,,,,,,,,,,2026-12-11
@@ -4372,7 +4361,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2147250,"Alethia Vitality, Inc.",none,,,,,,,,,,,2026-12-11
 2147273,"Easy Trader App, Inc.",none,,,,,,,,,,,2026-12-11
 2147274,Auxesys Inc.,none,,,,,,,,,,,2026-12-11
-2147281,"MeridianMade, Inc.",found,greenhouse,meridianmade,Greenhouse board name matches,5,0,3,0,0,0,"Food Manufacturing Sanitation Lead | Recruiting Manager | Sr. Director, Quality Compliance & Systems | Food Manufacturing Sanitation Operator | Food Safety Manager",2026-12-16
+2147281,"MeridianMade, Inc.",found,greenhouse,meridianmade,Greenhouse board name matches,6,0,3,0,0,0,Executive Assistant | Food Manufacturing Sanitation Lead | Recruiting Manager | Food Manufacturing Sanitation Operator | Food Safety Manager,2026-12-16
 2147298,"UDM Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2147312,"ClearWorks Manufacturing, Inc.",none,,,,,,,,,,,2026-12-11
 2147318,"TrayVerify AI, Inc.",none,,,,,,,,,,,2026-12-11
@@ -4428,7 +4417,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2147938,"Circularity Fuels, Inc.",none,,,,,,,,,,,2026-12-11
 2147960,Caryatid Inc.,none,,,,,,,,,,,2026-12-11
 2147994,"Dot Game Holdings, Inc.",none,,,,,,,,,,,2026-12-11
-2148004,"Critical Materials Group, Inc.",found,ashby,criticalmaterialsgroup,board name is the company's full name,15,1,9,1,1,0,"CMG Internship | Senior Process Engineer, Plant Design | Director of Engineering | Mechanical Design Engineer | General inquiry",2026-12-16
+2148004,"Critical Materials Group, Inc.",found,ashby,criticalmaterialsgroup,board name is the company's full name,18,1,12,1,1,0,"CMG Internship | Senior Process Engineer, Plant Design | Director of Engineering | Mechanical Design Engineer | General inquiry",2026-12-16
 2148006,"Mixel Studio, Inc.",none,,,,,,,,,,,2026-12-11
 2148010,Skouria Inc.,none,,,,,,,,,,,2026-12-11
 2148053,Seen Partners Inc.,none,,,,,,,,,,,2026-12-11
@@ -4565,7 +4554,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2149896,"Shift Capital, Inc.",none,,,,,,,,,,,2026-12-11
 2149911,"Tympanum, Inc.",none,,,,,,,,,,,2026-12-11
 2149912,Lumoza Inc.,none,,,,,,,,,,,2026-12-11
-2149921,"Hawthorne Health, Inc.",found,lever,hawthorne-health,board name is the company's full name,40,0,39,0,0,0,"Clinical Research Coordinator (CRC) | Clinical Research Nurse - Home Visits (RN, Per Diem) | Logistics Admin Assistant (Temporary) | MD/DO Consultant - Principal Investigator, Clinical Trials | Mobile Cardiac & Vascular Sonographer (Per Diem)",2026-12-16
+2149921,"Hawthorne Health, Inc.",found,lever,hawthorne-health,board name is the company's full name,38,0,37,0,0,0,"Clinical Research Coordinator (CRC) | Clinical Research Nurse - Home Visits (RN, Per Diem) | Logistics Admin Assistant (Temporary) | MD/DO Consultant - Principal Investigator, Clinical Trials | Mobile Cardiac & Vascular Sonographer (Per Diem)",2026-12-16
 2149947,"HeyHuddl, Inc.",none,,,,,,,,,,,2026-12-11
 2149977,Florence Corp.,none,,,,,,,,,,,2026-12-11
 2150061,Skin Union Group Inc.,none,,,,,,,,,,,2026-12-11
@@ -4608,7 +4597,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2150612,Asterism Books & Distribution Co,none,,,,,,,,,,,2026-12-11
 2150625,North Sky Metals Corp.,none,,,,,,,,,,,2026-12-11
 2150629,"BZAR Technologies, Inc.",none,,,,,,,,,,,2026-12-11
-2150632,"Qualitate, Inc.",found,ashby,qualitate,a job is in the company's city,25,0,25,0,0,0,Account Executive - Credit Funds | Intelligence Operations Associate | Account Executive - Healthcare | Account Executive - Public Equity | Account Executive - Growth Equity & Venture Capital,2026-12-16
+2150632,"Qualitate, Inc.",found,ashby,qualitate,a job is in the company's city,24,0,24,0,0,0,Account Executive - Credit Funds | Intelligence Operations Associate | Account Executive - Healthcare | Account Executive - Public Equity | Account Executive - Growth Equity & Venture Capital,2026-12-16
 2150636,"Psio, Inc.",none,,,,,,,,,,,2026-12-11
 2150651,"Mendara Energy, Inc.",none,,,,,,,,,,,2026-12-11
 2150700,Super Nice Corp,none,,,,,,,,,,,2026-12-11
@@ -5448,6 +5437,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2165267,"Keyholdr, Inc.",none,,,,,,,,,,,2026-12-11
 2165285,"NVI Therapeutics, Inc.",none,,,,,,,,,,,2026-12-11
 2165307,Intrafield Inc.,none,,,,,,,,,,,2026-12-11
+2165334,"Tinfoil, Inc.",found,greenhouse,tinfoil,a job is in the company's city,3,0,3,0,0,0,Applied AI Security Engineer | Founding Account Executive | Open Application,2026-12-16
 2165419,"Pickup Health, Inc.",none,,,,,,,,,,,2026-12-11
 2165456,Mise Inc.,none,,,,,,,,,,,2026-12-11
 2165459,OnRails Technologies Inc.,none,,,,,,,,,,,2026-12-11
@@ -5468,6 +5458,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2165676,"KURD, Inc.",none,,,,,,,,,,,2026-12-11
 2165684,Zamorak Inc.,none,,,,,,,,,,,2026-12-11
 2165713,"Thinking Schematics, Inc.",none,,,,,,,,,,,2026-12-11
+2165715,"Acclaim Software, Inc.",none,,,,,,,,,,,2026-12-16
 2165732,"Transit Fortress, Inc.",none,,,,,,,,,,,2026-12-11
 2165748,"Omniloy, Inc.",none,,,,,,,,,,,2026-12-11
 2165752,"Drink Spiritual, Inc.",none,,,,,,,,,,,2026-12-11
@@ -5486,7 +5477,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2166007,Maine Advanced Systems Group Inc.,none,,,,,,,,,,,2026-12-11
 2166010,"XaTek, Inc.",none,,,,,,,,,,,2026-12-11
 2166021,"InferenceMD, Inc.",none,,,,,,,,,,,2026-12-11
-2166029,"Alljoined, Inc.",found,ashby,alljoined,a job is in the company's city,8,0,8,0,0,0,Computational Neuroscientist | Machine Learning Researcher | Software Engineer | Shoot Your Shot | Research Technician (Nights / Weekends),2026-12-16
+2166029,"Alljoined, Inc.",found,ashby,alljoined,a job is in the company's city,9,0,9,0,0,0,Computational Neuroscientist | Machine Learning Researcher | Software Engineer | Shoot Your Shot | Research Technician (Nights / Weekends),2026-12-16
 2166051,"SABER Chemical, Inc.",none,,,,,,,,,,,2026-12-11
 2166074,"US Strategic Resources, Inc.",none,,,,,,,,,,,2026-12-11
 2166080,"Catalog Solutions, Inc.",none,,,,,,,,,,,2026-12-11
@@ -5536,6 +5527,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2166996,"Brine AI, Inc.",none,,,,,,,,,,,2026-12-11
 2167001,"AgnitioAI Technologies, Inc.",none,,,,,,,,,,,2026-12-11
 2167019,Exponential Platform Inc.,none,,,,,,,,,,,2026-12-11
+2167049,"Untrivial, Inc.",none,,,,,,,,,,,2026-12-16
 2167050,Cocos Holding Ltd,none,,,,,,,,,,,2026-12-11
 2167095,Western Dakota Infrastructure Corp,none,,,,,,,,,,,2026-12-11
 2167107,DeepSigma Inc.,none,,,,,,,,,,,2026-12-11
@@ -5573,6 +5565,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2167668,"Sierra Madre Systems, Inc.",none,,,,,,,,,,,2026-12-11
 2167670,"Sivotec, Inc.",none,,,,,,,,,,,2026-12-11
 2167671,Recast Systems Inc.,none,,,,,,,,,,,2026-12-11
+2167701,Interactive Media Inc,none,,,,,,,,,,,2026-12-16
 2167745,BLINKTV INC,none,,,,,,,,,,,2026-12-11
 2167774,SOULIX,none,,,,,,,,,,,2026-12-11
 2167777,"Aethera House, Inc.",none,,,,,,,,,,,2026-12-11
@@ -5622,18 +5615,20 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2168837,Bevrly Inc.,none,,,,,,,,,,,2026-12-11
 2168863,Ossura Medical Device Co.,none,,,,,,,,,,,2026-12-11
 2168866,"True North 450, Inc.",none,,,,,,,,,,,2026-12-11
+2168884,SYNRG.AI Inc.,none,,,,,,,,,,,2026-12-16
 2168893,14N Origins Ltd,none,,,,,,,,,,,2026-12-15
 2168898,"Vinetic, Inc.",none,,,,,,,,,,,2026-12-11
 2168920,"Copal, Inc.",none,,,,,,,,,,,2026-12-16
 2168928,"Wild Fig, Inc.",none,,,,,,,,,,,2026-12-16
 2168949,SynaptixSchedule INC,none,,,,,,,,,,,2026-12-11
 2168951,"Khora Audio, Inc.",none,,,,,,,,,,,2026-12-11
-2168958,"New Lantern, Inc.",found,ashby,newlantern,board name is the company's full name,4,0,4,0,0,0,Infrastructure / Platform Engineer | Executive Assistant & Office Coordinator | Customer Success Trainer | Clinical AI Researcher,2026-12-16
+2168958,"New Lantern, Inc.",found,ashby,newlantern,board name is the company's full name,3,0,3,0,0,0,Infrastructure / Platform Engineer | Executive Assistant & Office Coordinator | Clinical Customer Success Partner,2026-12-16
 2168981,"Deterministic Machines, Inc.",none,,,,,,,,,,,2026-12-11
 2169009,Velatur Inc.,none,,,,,,,,,,,2026-12-11
 2169040,"Rhetoric Intelligence, Inc.",none,,,,,,,,,,,2026-12-11
 2169048,SemGrav Inc.,none,,,,,,,,,,,2026-12-11
 2169083,"Dotly, Inc.",none,,,,,,,,,,,2026-12-11
+2169092,Forus Inc.,found,ashby,forus,a job is in the company's city,53,1,53,1,1,0,Engineering Intern  (Spring/Summer '27) | Software Engineer | Product Designer | Strategy & Operations | Executive Assistant,2026-12-16
 2169194,"Wear Kinn, Inc.",none,,,,,,,,,,,2026-12-11
 2169222,Cimpleit Technologies Inc.,none,,,,,,,,,,,2026-12-11
 2169294,"Apateu, Inc.",none,,,,,,,,,,,2026-12-11
@@ -5643,6 +5638,7 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2169542,"Atropos composites, Inc",none,,,,,,,,,,,2026-12-11
 2169641,"I BUILD X, INC.",none,,,,,,,,,,,2026-12-11
 2169651,Vasco HQ Inc.,found,ashby,vasco,a job is in the company's city,3,0,0,0,0,0,Account Manager (First AM) | Account Executive | RevOps Partner,2026-12-16
+2169681,"Wictory, Inc.",none,,,,,,,,,,,2026-12-16
 2169698,"Archimedes Vascular, Inc.",none,,,,,,,,,,,2026-12-15
 2169731,"Convrsy, Inc.",none,,,,,,,,,,,2026-12-12
 2169732,Praeverus Corp,none,,,,,,,,,,,2026-12-11
@@ -5656,8 +5652,14 @@ cik,company,status,ats,slug,how,roles,entry_roles,us_roles,us_entry_roles,us_int
 2169995,Huaxia Shares Ltd.,none,,,,,,,,,,,2026-12-16
 2170027,"Bolton Septic Parent, Inc.",none,,,,,,,,,,,2026-12-16
 2170043,Ability.AI Inc.,none,,,,,,,,,,,2026-12-16
+2170122,"Advisar, Inc.",none,,,,,,,,,,,2026-12-16
 2170163,"Travina, Co.",none,,,,,,,,,,,2026-12-16
+2170175,"Farm Profit Manager, Inc.",none,,,,,,,,,,,2026-12-16
+2170191,"Expora Therapeutics, Inc.",none,,,,,,,,,,,2026-12-16
 2170280,Lometrics Inc,none,,,,,,,,,,,2026-12-16
 2170334,Batch Buddy Inc.,none,,,,,,,,,,,2026-12-16
+2170341,"Cauldrant, Inc.",none,,,,,,,,,,,2026-12-16
+2170372,Anyo Robotics Inc.,none,,,,,,,,,,,2026-12-16
 2170397,"OpenMotion AI, Inc",none,,,,,,,,,,,2026-12-16
 2170404,SafeLife Inc.,none,,,,,,,,,,,2026-12-16
+2170726,"SOVRA AI, Inc.",none,,,,,,,,,,,2026-12-16
