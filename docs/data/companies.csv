@@ -1,4 +1,7 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+875729,OTC: BNET,,,,,,,
+1304409,OTC: AHNRF,,,,,,,
+1903508,Nasdaq: PPHC,,,,,,,
 1089815,OTC: EHSI,,,,,,,
 1872292,OTC: RAKR,,,,,,,
 2014349,,1,2025:1,"Foray Bioscience, Inc. (MA)",name and state,Principal Scientist~1~145000,0,0
@@ -121,7 +124,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1001601,OTC: MGTI,,,,,,,
 1819304,,4,2024:2;2025:2,GALY CO. (MA),name and state,Project Manager~1~98000;Scientist~1~134000;Senior Manager (Process Development)~1~163000,1,1
 1867515,,1,2026:1,"Adaptive Investment Solutions, LLC (MA)",name and state,Financial Quantitative Analyst~1~82000,0,1
-1903508,Nasdaq: PPHC,,,,,,,
 1940981,,1,2026:1,Nanopath Inc. (MA),name and state,"Associate Scientist, Assay Integration~1~102000",1,0
 1952927,,1,2024:1,"Mercury Bio, Inc. (NM)",name and state,Bioprocess Research Associate~1~75000,0,1
 1296484,NYSE: TOPS,,,,,,,
@@ -1194,7 +1196,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2068670,,1,2025:1,HYPRLABS Inc. (CA),name and state,Studio Engineering Manager~1~150000,0,0
 2107885,,14,2024:4;2025:5;2026:5,"Findem, Inc. (CA)",name and state,Software Engineer Frontend~4~140000;Forward Deployed Engineer~2~174000;Product Expert~2~141000,4,5
 2106970,,1,2026:1,Tonbo IO Inc. (WA),name only (Form D gives a Delaware address),Software Engineer~1~128000,1,0
-875729,OTC: BNET,,,,,,,
 2019793,OTC: SAFX,,,,,,,
 2108653,,1,2024:1,Sorella Labs Inc. (NY),name and state,Business Intelligence Analyst~1~200000,0,0
 2108671,OTC: RDEV,,,,,,,
@@ -1333,7 +1334,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2102714,,1,2026:1,"SelectDr., Inc. (GA)",name and state,Machine Learning Engineer~1~135000,0,0
 882291,Nasdaq: AEMD,,,,,,,
 70145,NYSE: NFG,,,,,,,
-1304409,OTC: AHNRF,,,,,,,
 1685012,,106,2024:29;2025:44;2026:33,"Ripple Labs, Inc. (CA)",name and state,Senior Software Engineer~29~199000;Software Engineer Ii~11~157000;Staff Software Engineer~10~243000,1,31
 1791109,,5,2024:3;2025:1;2026:1,"Square Robot, Inc. (MA)",name and state,Roboticist~2~102000;Api Inspector - Reporting~1~125000;Electrical Engineer~1~105000,3,2
 1798793,,1,2025:1,"Nature's Toolbox, Inc. (NTx) (NM)",name and state,Instrumentation Software Engineer~1~160000,0,0
@@ -1368,7 +1368,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1973969,,1,2026:1,Nixtla INC (CA),name and state,Data Scientist~1~92000,0,1
 2100275,,1,2026:1,DiligenceSquared Inc. (CA),name and state,Chief Executive Officer~1~144000,1,0
 2101496,,1,2025:1,Danielle Guizio LLC (NY),name and state,Chief Of Staff~1~129000,0,0
-2099735,,2,2025:1;2026:1,FormX Inc. (CA),name and state,Project Designer~2~87000,2,0
-1288268,OTC: IMTCF,,,,,,,
-1872964,Nasdaq: MTEK,,,,,,,
-1722907,,1,2025:1,"Proof Technology, Inc. (CO)",name and state,Principal Solutions Architect~1~152000,0,0
