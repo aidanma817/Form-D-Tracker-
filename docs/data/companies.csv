@@ -1,5 +1,11 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+1934145,,52,2024:6;2025:23;2026:23,Vanta Inc. (CA),name and state,Senior Software Engineer~25~198000;Software Engineer~13~163000;Senior Data Engineer~2~185000,3,12
+1970743,OTC: RMXI,,,,,,,
+2075652,,1,2024:1,Nowcasting.ai INC (CA),name and state,Marketing Specialist~1~64000,1,0
+2170440,,10,2025:6;2026:4,Trulogik Inc (MD),name and state,Software Engineer~3~98000;Associate Product Manager~1~75000;Data Scientist~1~104000,5,1
 821182,,216,2024:64;2025:69;2026:83,"M. Arthur Gensler Jr. & Associates, Inc. (CA)",name and state,Technical Designer~83~83000;Architect~36~94000;Designer~28~82000,8,161
+880242,OTC: BLGO,,,,,,,
+1962568,,2,2024:1;2025:1,"Novineer, Inc. (FL)",name and state,Cloud Software Engineer~1~70000;Research And Development Director~1~100000,2,0
 2065708,NYSE: ANDG,,,,,,,
 2165715,,1,2026:1,"Acclaim Software, Inc. (TX)",name and state,Site Reliability Engineer~1~205000,0,0
 2169092,,4,2026:4,Forus Inc. (NY),name and state,Growth Product Manager~1~270000;Senior Product Designer~1~205000;Strategic Product Manager~1~270000,0,1
@@ -184,7 +190,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2103406,,1,2026:1,Serval (CA),name and state,Founding Product Designer~1~210000,0,0
 2161913,,1,2026:1,"Panacea Financial Holdings, Inc. (AR)",name and state,Senior Software Engineer~1~155000,0,0
 1956955,NYSE: UMAC,,,,,,,
-1970743,OTC: RMXI,,,,,,,
 1691710,OTC: CPPKF,,,,,,,
 1892390,,1,2024:1,"Portage Technologies, Inc. (NY)",name and state,Chief Strategy Officer~1~125000,0,1
 2069744,,5,2025:2;2026:3,PowerLattice Technologies Inc. (WA),name and state,Member Of Technical Staff~2~150000;Head Of Systems And Application Engineering~1~180000;Member Of Technical Staff - Analog Design Engineer~1~120000,0,1
@@ -994,7 +999,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2126127,,4,2026:4,Solidroad Inc. (CA),name only (Form D gives a Delaware address),Ai Software Development Engineer~2~200000;Business Operations Lead~1~123000;Founder'S Associate~1~140000,1,0
 1842939,OTC: XAGE,,,,,,,
 1971026,,1,2025:1,Lucem Health Inc (NC),name and state,Data Scientist~1~140000,0,1
-1973276,OTC: LIS,,,,,,,
+1973276,Nasdaq: LIS,,,,,,,
 2125423,,1,2026:1,"Next TFX, Inc. (CA)",name and state,Lead Membrane Scientist~1~130000,0,0
 2125729,,1,2025:1,Ammortal Inc. (NC),name and state,Manufacturing Quality Engineer~1~92000,0,0
 1866034,OTC: AWLIF,,,,,,,
@@ -1276,7 +1281,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2101357,,2,2026:2,"Lightning AI, Inc. (CA)",name and state,Software Engineer~2~165000,2,0
 27093,Nasdaq: USAU,,,,,,,
 1449250,,3,2025:3,"Ventiva, Inc. (CA)",name and state,Applied Physicist~1~148000;Mechanical Reliability Development Engineer~1~143000;Test Engineer~1~162000,0,2
-1853816,Nasdaq: DRMA,,,,,,,
+1853816,OTC: DRMAQ,,,,,,,
 1580968,,8,2024:3;2025:1;2026:4,Syntax LLC (NY),name and state,Index Operations Analyst~3~103000;Index Development Analyst~2~94000;Research And Development Associate~1~95000,7,1
 1867964,,2,2025:2,Avalanche Energy Designs Inc. (WA),name and state,Computational Physicist~1~150000;Senior Electrical And Instrumentation Engineer~1~140000,0,0
 1903784,Nasdaq: VOGX,,,,,,,
@@ -1359,10 +1364,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1650196,OTC: VCGMF,,,,,,,
 1835770,,6,2026:6,"Human AI Labs, Inc. (CA)",name and state,Software Engineer~3~137000;Ai Engineer~2~135000;Devops Engineer~1~150000,0,5
 1844853,,1,2024:1,Voyage Foods Inc. (CA),name and state,Associate Scientist~1~80000,1,0
-862831,Nasdaq: FISI,,,,,,,
-1075822,OTC: NHFLF,,,,,,,
-1921050,OTC: TDRRF,,,,,,,
-1862084,,2,2026:2,Wellocution Inc. (NY),name and state,Chief Of Staff~1~132000;Senior Growth Creative Marketing Specialist~1~103000,0,1
-1867487,,1,2026:1,"Cord Technologies, Inc. (CA)",name and state,Senior Software Engineer~1~193000,0,0
-1940601,,1,2025:1,Cura Os Inc. (LA),name and state,Software Developer~1~113000,0,1
-1997858,,1,2026:1,Zeno Moto Corporation (MT),name and state,Chief Engineer~1~214000,0,1
