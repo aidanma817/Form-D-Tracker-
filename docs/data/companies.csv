@@ -1,7 +1,10 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+2171043,,1,2026:1,"Mundane Systems, Inc. (CA)",name and state,Robotics Engineer~1~130000,0,1
+1796949,OTC: GFLT,,,,,,,
 1934145,,52,2024:6;2025:23;2026:23,Vanta Inc. (CA),name and state,Senior Software Engineer~25~198000;Software Engineer~13~163000;Senior Data Engineer~2~185000,3,12
 1970743,OTC: RMXI,,,,,,,
 2075652,,1,2024:1,Nowcasting.ai INC (CA),name and state,Marketing Specialist~1~64000,1,0
+2092565,,1,2025:1,"TreadStone Technologies, Inc. (NJ)",name and state,Research Scientist~1~98000,1,0
 2170440,,10,2025:6;2026:4,Trulogik Inc (MD),name and state,Software Engineer~3~98000;Associate Product Manager~1~75000;Data Scientist~1~104000,5,1
 821182,,216,2024:64;2025:69;2026:83,"M. Arthur Gensler Jr. & Associates, Inc. (CA)",name and state,Technical Designer~83~83000;Architect~36~94000;Designer~28~82000,8,161
 880242,OTC: BLGO,,,,,,,
@@ -1358,9 +1361,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1694304,,1,2025:1,"OXOS Medical, Inc. (GA)",name and state,C Plus Plus Device Engineer~1~88000,1,0
 1824134,,6,2024:4;2025:2,"BioIntelliSense, Inc. (CO)",name and state,Data Engineer~1~116000;Quality Assurance / Quality Engineering Specialist~1~93000;Quality Assurance/ Quality Engineering Specialist~1~90000,2,3
 1873364,,10,2025:6;2026:4,SKIMS BODY INC (CA),name and state,Data Science Lead~2~250000;Product Manager – Planning Systems~2~180000;Data Analyst~1~187000,0,5
-1885827,Nasdaq: VRAX,,,,,,,
-1075880,Nasdaq: KZIA,,,,,,,
-1886894,Nasdaq: SNAL,,,,,,,
-1650196,OTC: VCGMF,,,,,,,
-1835770,,6,2026:6,"Human AI Labs, Inc. (CA)",name and state,Software Engineer~3~137000;Ai Engineer~2~135000;Devops Engineer~1~150000,0,5
-1844853,,1,2024:1,Voyage Foods Inc. (CA),name and state,Associate Scientist~1~80000,1,0
