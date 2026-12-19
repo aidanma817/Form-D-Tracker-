@@ -1,4 +1,8 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+1304409,OTC: AHNRF,,,,,,,
+1813783,Nasdaq: VMAR,,,,,,,
+1638287,Nasdaq: MTVA,,,,,,,
+2088806,,1,2026:1,"Electroflow Technologies, Inc. (CA)",name and state,Cell Stack Engineer~1~105000,1,0
 2171043,,1,2026:1,"Mundane Systems, Inc. (CA)",name and state,Robotics Engineer~1~130000,0,1
 1796949,OTC: GFLT,,,,,,,
 1934145,,52,2024:6;2025:23;2026:23,Vanta Inc. (CA),name and state,Senior Software Engineer~25~198000;Software Engineer~13~163000;Senior Data Engineer~2~185000,3,12
@@ -6,6 +10,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2075652,,1,2024:1,Nowcasting.ai INC (CA),name and state,Marketing Specialist~1~64000,1,0
 2092565,,1,2025:1,"TreadStone Technologies, Inc. (NJ)",name and state,Research Scientist~1~98000,1,0
 2170440,,10,2025:6;2026:4,Trulogik Inc (MD),name and state,Software Engineer~3~98000;Associate Product Manager~1~75000;Data Scientist~1~104000,5,1
+90391,OTC: SILS,,,,,,,
 821182,,216,2024:64;2025:69;2026:83,"M. Arthur Gensler Jr. & Associates, Inc. (CA)",name and state,Technical Designer~83~83000;Architect~36~94000;Designer~28~82000,8,161
 880242,OTC: BLGO,,,,,,,
 1962568,,2,2024:1;2025:1,"Novineer, Inc. (FL)",name and state,Cloud Software Engineer~1~70000;Research And Development Director~1~100000,2,0
@@ -13,12 +18,10 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2165715,,1,2026:1,"Acclaim Software, Inc. (TX)",name and state,Site Reliability Engineer~1~205000,0,0
 2169092,,4,2026:4,Forus Inc. (NY),name and state,Growth Product Manager~1~270000;Senior Product Designer~1~205000;Strategic Product Manager~1~270000,0,1
 875729,OTC: BNET,,,,,,,
-1304409,OTC: AHNRF,,,,,,,
 1903508,Nasdaq: PPHC,,,,,,,
 1089815,OTC: EHSI,,,,,,,
 1872292,OTC: RAKR,,,,,,,
 2014349,,1,2025:1,"Foray Bioscience, Inc. (MA)",name and state,Principal Scientist~1~145000,0,0
-1813783,Nasdaq: VMAR,,,,,,,
 2168958,,1,2025:1,"New Lantern, Inc. (CA)",name and state,Software Engineer~1~195000,0,1
 1411690,Nasdaq: BNGO,3,2024:2;2025:1,"Bionano Genomics, Inc. (CA)",name and state,Data Analyst~1~95000;Mechanical Engineer~1~117000;Staff Software Engineer~1~205000,0,1
 2033264,OTC: VDTA,,,,,,,
