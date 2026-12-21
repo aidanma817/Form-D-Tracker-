@@ -1,4 +1,9 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+2088360,,1,2025:1,HYFIX Spatial Intelligence Incorporated (CA),name and state,Business Solutions Manager~1~109000,1,0
+1493130,OTC: MAPPF,,,,,,,
+2024864,,11,2024:2;2025:1;2026:8,Exa Labs Inc. (CA),name and state,Software Engineer~4~194000;Research Scientist~2~209000;Forward Deployed Engineer~1~126000,2,5
+2080584,,1,2026:1,"Arrellio, Inc. (TX)",name and state,Senior Backend Engineer~1~140000,0,0
+2171180,,1,2026:1,"Grace Care Navigation Services, Inc (CA)",name only (Form D gives a Delaware address),Founding Lead Engineer~1~180000,0,0
 1304409,OTC: AHNRF,,,,,,,
 1813783,Nasdaq: VMAR,,,,,,,
 1638287,Nasdaq: MTVA,,,,,,,
@@ -331,7 +336,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2156252,,4,2025:2;2026:2,"Alpfa Medical, Inc. (CA)",name and state,Principal Quality Engineer~1~190000;Principal Software Quality Engineer~1~220000;Senior Quality Engineer~1~155000,0,1
 1816133,OTC: FRECF,,,,,,,
 1852354,OTC: ARLSF,,,,,,,
-2024864,,11,2024:2;2025:1;2026:8,Exa Labs Inc. (CA),name and state,Software Engineer~4~194000;Research Scientist~2~209000;Forward Deployed Engineer~1~126000,2,5
 2157283,,1,2026:1,Astramir Inc (NV),name and state,Head Of Evaluation And Quality~1~150000,0,0
 1938570,,1,2026:1,"Blue Laser Fusion, Inc. (CA)",name and state,Senior Staff Scientist~1~159000,0,0
 2012096,Nasdaq: PMAX,,,,,,,
@@ -1132,7 +1136,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2113350,,1,2026:1,"Chariot Defense, Inc. (CA)",name and state,Vp Of Engineering~1~375000,0,0
 936801,OTC: FEOVF,,,,,,,
 1989815,OTC: TRGEF,,,,,,,
-1493130,OTC: MAPPF,,,,,,,
 2053365,OTC: BCRP,,,,,,,
 1925511,OTC: NZAUF,,,,,,,
 2109371,,3,2026:3,"Flapping Airplanes, Inc. (CA)",name and state,Researcher~2~402000;Ai Researcher~1~285000,1,0
@@ -1359,8 +1362,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1956491,,1,2026:1,"ZICO RISING, INC (CA)",name and state,Strategic Finance & Business Operations Analyst~1~80000,0,1
 1976287,,1,2026:1,Monument Software Inc. (TX),name and state,Senior Product Manager~1~130000,0,0
 2102340,,4,2025:1;2026:3,"Addition Therapeutics, Inc. (CA)",name and state,"Scientist Ii Therapeutic Retro Transposase Engineering~2~129000;Senior Research Associate Ii~1~99000;Senior Research Associate, Rna Services~1~94000",2,1
-1397616,OTC: SSVFF,,,,,,,
-2102185,,1,2025:1,"Altitude Cares, Inc. (IN)",name and state,Founding Machine Learning Engineer~1~240000,0,0
-1694304,,1,2025:1,"OXOS Medical, Inc. (GA)",name and state,C Plus Plus Device Engineer~1~88000,1,0
-1824134,,6,2024:4;2025:2,"BioIntelliSense, Inc. (CO)",name and state,Data Engineer~1~116000;Quality Assurance / Quality Engineering Specialist~1~93000;Quality Assurance/ Quality Engineering Specialist~1~90000,2,3
-1873364,,10,2025:6;2026:4,SKIMS BODY INC (CA),name and state,Data Science Lead~2~250000;Product Manager – Planning Systems~2~180000;Data Analyst~1~187000,0,5
