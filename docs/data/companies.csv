@@ -1,6 +1,10 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+2066836,Nasdaq: CNXU,,,,,,,
+2170570,,1,2025:1,"BioSkryb Genomics, Inc. (NC)",name and state,Molecular Biologist~1~68000,1,0
 2088360,,1,2025:1,HYFIX Spatial Intelligence Incorporated (CA),name and state,Business Solutions Manager~1~109000,1,0
 1493130,OTC: MAPPF,,,,,,,
+1893758,,5,2024:1;2025:1;2026:3,Tutor Intelligence Inc. (MA),name and state,Motion Planning And Controls Engineer (Robotics)~1~113000;Robot Applications Engineer~1~96000;Robot Software Engineer~1~90000,2,3
+1955347,,1,2026:1,"Nyra Medical, Inc. (GA)",name and state,Senior Clinical Development Engineer~1~120000,0,0
 2024864,,11,2024:2;2025:1;2026:8,Exa Labs Inc. (CA),name and state,Software Engineer~4~194000;Research Scientist~2~209000;Forward Deployed Engineer~1~126000,2,5
 2080584,,1,2026:1,"Arrellio, Inc. (TX)",name and state,Senior Backend Engineer~1~140000,0,0
 2171180,,1,2026:1,"Grace Care Navigation Services, Inc (CA)",name only (Form D gives a Delaware address),Founding Lead Engineer~1~180000,0,0
@@ -44,6 +48,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2095109,,1,2026:1,"MODAL MOTORS, INC. (MI)",name and state,Mechanical Engineer~1~95000,0,1
 2034520,Nasdaq: GIBO,,,,,,,
 1832917,,1,2024:1,Phlow Corporation (VA),name and state,"Senior Scientist (Senior Chemist, Process Chemistry)~1~100000",0,0
+2168192,OTC: BPGLF,,,,,,,
 1534866,,1,2024:1,Boston Trust Walden Company (MA),name and state,Senior Investment Analyst~1~129000,0,0
 1746125,,1,2024:1,"MedRhythms, Inc. (ME)",name and state,Neurologic Music Therapist~1~45000,1,0
 1918153,,2,2025:1;2026:1,Linus Biotechnology Inc. (NJ),name and state,Co-Director Of Data Science~2~288000,0,2
@@ -83,7 +88,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1817417,,4,2024:2;2026:2,"Immersed, Inc. (TX)",name and state,Computer Vision Engineer~1~120000;Senior Mechanical Engineer~1~132000;Senior Software Engineer~1~96000,1,2
 1859835,,4,2024:1;2025:1;2026:2,Hylio Inc. (TX),name and state,Uas Systems Engineer~2~95000;Film And Video Editor~1~84000;Production Logistics Engineer~1~95000,0,1
 1983869,,3,2026:3,"Seek Laboratories, Inc. (UT)",name and state,"Principal Scientist, Delivery Lead~2~150000;Senior Scientist~1~99000",0,0
-2066836,Nasdaq: CNXU,,,,,,,
 1866460,OTC: MILIF,,,,,,,
 2106292,,2,2025:1;2026:1,ModelML Inc. (CA),name and state,Engagement Manager~1~200000;Product Growth Lead~1~160000,0,1
 1996586,OTC: CNRCF,,,,,,,
@@ -123,7 +127,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1816722,,2,2024:1;2026:1,"Ansa Biotechnologies, Inc. (CA)",name and state,Associate Automation Engineer~1~106000;Strategic Account Executive~1~185000,0,2
 1422143,Nasdaq: KURA,,,,,,,
 1818808,,1,2024:1,Kiwi Campus Inc. (CA),name and state,Design And Marketing Project Manager~1~91000,0,1
-1518561,OTC: EWGFF,,,,,,,
+1518561,OTC: AGRNF,,,,,,,
 2073379,,6,2025:2;2026:4,Finch Legal (NY),name and state,Software Engineer~2~225000;Chief Of Staff - Growth Strategy And Operations Research~1~160000;Machine Learning Engineer~1~190000,1,0
 1994140,,2,2026:2,Lyzr Inc. (NJ),name and state,Generative Ai Associate~2~140000,0,1
 2159328,,1,2026:1,Sensetics Inc. (NJ),name and state,Robotics Engineer~1~116000,0,0
@@ -235,7 +239,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2042126,,5,2025:1;2026:4,NOCTURNAL INC. (MA),name and state,Lead Software Developer~2~133000;Lead Data Program Developer~1~135000;Lead Developer~1~135000,0,1
 2088132,,16,2024:2;2025:3;2026:11,"Modal Labs, Inc. (NY)",name and state,Member Of Technical Staff~9~182000;Forward Deployed Engineer~2~160000;Forward Deployed Engineer - Systems~1~188000,7,9
 2137291,OTC: KRITF,,,,,,,
-1019742,OTC: BRKCF,,,,,,,
+1019742,OTC: BRKCD,,,,,,,
 1620971,,1,2026:1,"Liqid, Inc. (CO)",name and state,Senior Software Engineer In Test Iv~1~140000,0,1
 1665933,,3,2024:1;2025:1;2026:1,Sensydia Corporation (CA),name and state,Biomedical Research Engineer~1~178000;President~1~235000;Product Development Engineer~1~130000,0,2
 1725446,,4,2024:1;2025:2;2026:1,"Martin-Martin, Inc. (CO)",name and state,Engineer-In-Training Ii~2~80000;Professional Engineer~2~96000,2,1
@@ -1356,9 +1360,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1798793,,1,2025:1,"Nature's Toolbox, Inc. (NTx) (NM)",name and state,Instrumentation Software Engineer~1~160000,0,0
 1861430,,6,2025:1;2026:5,"Linq App, Inc. (AL)",name and state,Software Engineer~2~135000;Devops Engineer~1~115000;Operations Engineer~1~85000,3,1
 1865694,,1,2026:1,"uLink Labs, Inc. (CA)",name and state,Chief Technology Officer~1~290000,0,0
-1481857,OTC: ORESF,,,,,,,
-1437479,OTC: ENBP,,,,,,,
-1949035,,1,2025:1,Badwater Alchemy Technologies Inc. (WA),name and state,Materials Science Associate Engineer~1~82000,1,0
-1956491,,1,2026:1,"ZICO RISING, INC (CA)",name and state,Strategic Finance & Business Operations Analyst~1~80000,0,1
-1976287,,1,2026:1,Monument Software Inc. (TX),name and state,Senior Product Manager~1~130000,0,0
-2102340,,4,2025:1;2026:3,"Addition Therapeutics, Inc. (CA)",name and state,"Scientist Ii Therapeutic Retro Transposase Engineering~2~129000;Senior Research Associate Ii~1~99000;Senior Research Associate, Rna Services~1~94000",2,1
