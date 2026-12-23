@@ -1,5 +1,11 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+847538,OTC: CPKF,,,,,,,
+1770882,,2,2024:1;2026:1,"BERT THIN FILMS, LLC (KY)",name and state,Research Engineer~2~72000,1,0
+2023300,,2,2025:2,Socradar Cyber Intelligence Inc (DE),name and state,Executive Vice President Of Sales~1~266000;Lead Solutions Engineer~1~160000,0,0
+1799788,Nasdaq: GLSI,,,,,,,
+1676896,,3,2024:1;2025:1;2026:1,"Dronebase, Inc. (CA)",name and state,Perception Engineer~1~200000;Perception Engineer Ii~1~135000;Sr. Ai/Ml Scientist I~1~195000,0,0
 2066836,Nasdaq: CNXU,,,,,,,
+2082802,,1,2026:1,"Thrive Health Tech, Inc. (TN)",name and state,"Manager, Ai Product Innovation~1~144000",0,0
 2170570,,1,2025:1,"BioSkryb Genomics, Inc. (NC)",name and state,Molecular Biologist~1~68000,1,0
 2088360,,1,2025:1,HYFIX Spatial Intelligence Incorporated (CA),name and state,Business Solutions Manager~1~109000,1,0
 1493130,OTC: MAPPF,,,,,,,
@@ -1162,7 +1168,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2101329,,2,2026:2,SB Advisory Partners LLC (NY),name and state,Analyst~2~117000,2,0
 2106025,,1,2024:1,Eve Nexus Inc. (NJ),name and state,Head Of Systems Engineering And Next-Gen Technology~1~220000,0,0
 1737319,OTC: CUAUF,,,,,,,
-1676896,,3,2024:1;2025:1;2026:1,"Dronebase, Inc. (CA)",name and state,Perception Engineer~1~200000;Perception Engineer Ii~1~135000;Sr. Ai/Ml Scientist I~1~195000,0,0
 1764162,,15,2024:2;2025:4;2026:9,"Gather AI, Inc. (PA)",name and state,Chief Executive Officer~2~172000;Chief Systems Officer~2~172000;Machine Learning Engineer~2~165000,0,3
 1918102,Nasdaq: FISN,,,,,,,
 2028130,,17,2024:2;2025:6;2026:9,"Caspia Technologies, Inc. (FL)",name and state,R&D Engineer~4~89000;Senior R&D Engineer~4~118000;Lead Software Qa~2~110000,1,6
@@ -1353,10 +1358,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2027910,,1,2026:1,Struction Incorporated (CO),name and state,Software Engineer~1~150000,0,0
 1527038,OTC: BZDLF,,,,,,,
 2102714,,1,2026:1,"SelectDr., Inc. (GA)",name and state,Machine Learning Engineer~1~135000,0,0
-882291,Nasdaq: AEMD,,,,,,,
-70145,NYSE: NFG,,,,,,,
-1685012,,106,2024:29;2025:44;2026:33,"Ripple Labs, Inc. (CA)",name and state,Senior Software Engineer~29~199000;Software Engineer Ii~11~157000;Staff Software Engineer~10~243000,1,31
-1791109,,5,2024:3;2025:1;2026:1,"Square Robot, Inc. (MA)",name and state,Roboticist~2~102000;Api Inspector - Reporting~1~125000;Electrical Engineer~1~105000,3,2
-1798793,,1,2025:1,"Nature's Toolbox, Inc. (NTx) (NM)",name and state,Instrumentation Software Engineer~1~160000,0,0
-1861430,,6,2025:1;2026:5,"Linq App, Inc. (AL)",name and state,Software Engineer~2~135000;Devops Engineer~1~115000;Operations Engineer~1~85000,3,1
-1865694,,1,2026:1,"uLink Labs, Inc. (CA)",name and state,Chief Technology Officer~1~290000,0,0
