@@ -1,6 +1,9 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
 847538,OTC: CPKF,,,,,,,
+1679315,,1,2026:1,"Teamworks Innovations, Inc. (NC)",name and state,Software Engineer Ii~1~169000,1,0
+1766293,,10,2024:3;2025:5;2026:2,Ocient Inc. (IL),name and state,Director Of Quality Assurance~2~236000;Senior Qa Software Engineer~2~163000;Customer Database Support Specialist Ii~1~120000,2,4
 1770882,,2,2024:1;2026:1,"BERT THIN FILMS, LLC (KY)",name and state,Research Engineer~2~72000,1,0
+2129401,,13,2024:4;2025:2;2026:7,HyperLight Corporation (MA),name and state,Senior Engineer~2~125000;Integrated Photonics Customer Support Engineer~1~96000;Photonics Engineer~1~90000,2,3
 2023300,,2,2025:2,Socradar Cyber Intelligence Inc (DE),name and state,Executive Vice President Of Sales~1~266000;Lead Solutions Engineer~1~160000,0,0
 1799788,Nasdaq: GLSI,,,,,,,
 1676896,,3,2024:1;2025:1;2026:1,"Dronebase, Inc. (CA)",name and state,Perception Engineer~1~200000;Perception Engineer Ii~1~135000;Sr. Ai/Ml Scientist I~1~195000,0,0
@@ -722,7 +725,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2141633,,1,2025:1,"BlueFletch, LLC (GA)",name and state,Hardware/Software Integration Engineer~1~80000,1,0
 1971387,Nasdaq: LIMN,,,,,,,
 1336364,OTC: GIGGF,,,,,,,
-1766293,,10,2024:3;2025:5;2026:2,Ocient Inc. (IL),name and state,Director Of Quality Assurance~2~236000;Senior Qa Software Engineer~2~163000;Customer Database Support Specialist Ii~1~120000,2,4
 1835304,,1,2025:1,Griffin Highline Capital LLC (TX),name and state,Financial Analyst~1~85000,0,1
 2001638,,4,2025:1;2026:3,Panorama Artificial Intelligence Corp. (WA),name and state,Software Engineer~2~155000;Product Engineer (Ux/Ui)~1~140000;Product Specialist~1~130000,0,4
 1981792,NYSE: HHH,,,,,,,
@@ -925,7 +927,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1816017,NYSE: SPIR,,,,,,,
 2003836,,3,2024:2;2026:1,Ulysses Ecosystem Engineering Inc. (CA),name and state,Robotics Engineer~2~130000;Founding Mechatronic Engineer~1~225000,2,0
 1481062,,5,2024:2;2025:3,"Nexamp, Inc. (MA)",name and state,"Manager, Grid Interconnection Engineering~2~150000;Director, Grid Interconnection Engineering - West~1~195000;Director, M&A~1~194000",0,0
-2129401,,13,2024:4;2025:2;2026:7,HyperLight Corporation (MA),name and state,Senior Engineer~2~125000;Integrated Photonics Customer Support Engineer~1~96000;Photonics Engineer~1~90000,2,3
 803578,Nasdaq: AIFF,,,,,,,
 1782339,,1,2026:1,HUMANLYHR INC. (WA),name and state,Software Engineer - Post-Hire Engagement Platform~1~136000,0,1
 1668653,,5,2025:1;2026:4,"Calyxo, Inc. (CA)",name and state,Senior Business Intelligence Engineer~1~162000;Senior Process Development Engineer~1~140000;Staff Mechanical Engineer~1~180000,0,1
