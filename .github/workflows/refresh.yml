@@ -35,6 +35,8 @@ jobs:
       - name: Check public job boards for open roles
         run: python pipeline/fetch_jobs.py
         continue-on-error: true   # a job-board outage shouldn't stop the filing data from publishing
+      - name: Check filings.csv before publishing (stops the commit if it looks broken)
+        run: python pipeline/check_data.py
       - name: Commit if anything changed
         run: |
           git config user.name "form-d-tracker bot"
