@@ -1,4 +1,20 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+1622629,OTC: SXGCF,,,,,,,
+1736289,OTC: ROIUF,,,,,,,
+2050210,,1,2026:1,"Artificial Generalized Intelligence Solutions, Inc. (FL)",name and state,Ai Engineer Ii~1~123000,0,0
+1407973,OTC: SONX,1,2025:1,"Sonendo, Inc. (CA)",name and state,Area Sales Manager~1~85000,1,0
+1771995,OTC: APHP,,,,,,,
+1652335,,2,2026:2,FinLocker Inc (MO),name and state,Head Of Engineering & Data/Ai~1~139000;Senior Machine Learning Engineer~1~139000,0,0
+1777613,,11,2024:4;2025:6;2026:1,Conversight.ai (IN),name and state,Solutions Engineer~3~87000;Junior Ux Designer~1~70000;Lead Product Engineer~1~80000,7,2
+1804972,,1,2026:1,The Better Meat Co. (CA),name and state,Director Of Food Science~1~110000,0,0
+1978130,,2,2026:2,BusRight Inc. (NY),name and state,Senior Full Stack Hardware Engineer~1~190000;Senior Technical Support Engineer~1~120000,0,0
+2071855,,1,2026:1,"Coverd, Inc. (NY)",name and state,Founder And Co-Ceo~1~132000,0,1
+2172433,,7,2024:2;2025:3;2026:2,"Inception Robotics, LLC (MD)",name and state,Founding Software Engineer - Product~2~137000;Robotics Software Engineer~2~100000;Engineering Lead - Robotics~1~140000,2,2
+1585608,Nasdaq: JAGX,,,,,,,
+1017655,OTC: PAYD,,,,,,,
+1803782,,112,2024:24;2025:29;2026:59,Ramp Business Corporation (NY),name and state,"Software Engineer, Backend L4~10~168000;Senior Software Engineer~9~191000;Software Engineer~9~153000",8,60
+1872372,,1,2026:1,"Crytica Security, Inc. (NV)",name and state,Member Technology Staff~1~89000,0,0
+2069649,,2,2024:1;2026:1,"Rasa World Group, Inc. (CA)",name and state,Senior Growth Manager~2~129000,0,1
 797564,OTC: HSTC,,,,,,,
 1680126,,2,2024:1;2025:1,Sonomotion Inc. (CA),name and state,R&D Engineer~1~95000;Ultrasound Therapy Probe Engineer~1~120000,1,1
 1749043,,20,2024:10;2025:2;2026:8,"Xage Security, Inc. (CA)",name and state,Senior Software Engineer~6~148000;Software Engineer~5~116000;Principal Software Engineer~4~210000,4,12
@@ -266,7 +282,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1563190,NYSE: COMP,,,,,,,
 1703590,OTC: FGFI,,,,,,,
 1716410,OTC: GLATF,,,,,,,
-1803782,,112,2024:24;2025:29;2026:59,Ramp Business Corporation (NY),name and state,"Software Engineer, Backend L4~10~168000;Senior Software Engineer~9~191000;Software Engineer~9~153000",8,60
 1809267,OTC: DGCOF,,,,,,,
 1820832,,1,2026:1,"AeroShield Materials, Inc. (MA)",name and state,Sales Engineer~1~125000,0,1
 2094470,,12,2026:12,"Armadin, Inc. (CA)",name and state,"Software Engineer~10~203000;Senior Software Engineer~1~265000;Software Engineer (Devops, Infrastructure & Automation)~1~188000",0,8
@@ -543,7 +558,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1926293,OTC: GCDTF,,,,,,,
 1832497,,2,2024:1;2025:1,"Arthur AI, Inc. (NY)",name and state,Machine Learning Engineer~1~200000;Senior Site Reliability Engineer~1~220000,0,0
 1918687,,1,2025:1,EarthGrid PBC dba EarthGrid (CA),name and state,Vp Of Engineering~1~225000,0,1
-1867834,Nasdaq: BRAG,,,,,,,
+1867834,OTC: BRGGF,,,,,,,
 1744729,,1,2026:1,FLORA COATINGS INC. (AZ),name and state,General Operations Manager-Specialtyhealthcarecoatings Divis~1~88000,0,1
 1109242,Nasdaq: HAFC,,,,,,,
 1482981,Nasdaq: COCO,2,2025:2,"The Vita Coco Company, Inc. (NY)",name and state,Marketing And Business Development Specialist~1~60000;Senior Business Insights Analyst~1~70000,2,0
@@ -674,7 +689,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1854526,OTC: BRQL,,,,,,,
 2077135,OTC: CYCL,,,,,,,
 1701794,,1,2026:1,"Pneuma Respiratory, Inc. (NC)",name and state,Project Manager~1~127000,0,0
-1585608,Nasdaq: JAGX,,,,,,,
 2103990,,4,2026:4,"Prime Intellect, Inc. (DE)",name and state,Member Of Technical Staff - Gpu Infrastructure~2~142000;Applied Researcher~1~195000;Member Of Technical Staff - Inference~1~112000,3,0
 1603978,Nasdaq: AQB,,,,,,,
 2033737,,1,2026:1,"Discern Science International, Inc. (AZ)",name and state,Technical Project Manager~1~121000,0,0
@@ -942,7 +956,7 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1236275,NYSE: QXO,,,,,,,
 1861657,Nasdaq: CNTN,,,,,,,
 1560258,Nasdaq: ECOR,,,,,,,
-1574235,Nasdaq: PULM,,,,,,,
+1574235,Nasdaq: MTXL,,,,,,,
 1583962,OTC: KTGDF,,,,,,,
 1641961,,2,2026:2,Trayt Health Inc. (CA),name and state,Director Of Engineering~2~264000,0,1
 1765647,,2,2025:1;2026:1,"Beacon Biosignals, Inc. (MA)",name and state,"Director, Quality Control~1~195000;Quality Engineer Iv~1~150000",0,0
@@ -1275,7 +1289,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2046202,,3,2024:1;2025:1;2026:1,"National Quality Systems, Inc. (FL)",name and state,Full Stack Engineer~2~109000;Senior Integrations Engineer 2~1~120000,1,2
 2102067,,1,2024:1,SNOChip Inc. (NJ),name and state,Opto-Mechanical Engineer~1~104000,0,0
 2099818,OTC: YARRF,,,,,,,
-1736289,OTC: ROIUF,,,,,,,
 2034700,,5,2024:3;2025:2,"PrognomIQ, Inc. (CA)",name and state,Clinical Trial Assistant Ii~1~98000;Research Associate - Metabolomics~1~100000;Research Associate Ii~1~85000,2,1
 2105435,,1,2026:1,"MAV Unlimited, Inc. (OR)",name and state,Principal Materials Scientist~1~140000,0,0
 2105777,,2,2026:2,"US PHARMATECH, INC. (CA)",name and state,Market Research Analyst~1~53000;Public Relations Specialist~1~57000,1,1
@@ -1334,31 +1347,3 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 1788124,,4,2024:1;2026:3,Agile Space Industries Inc. (CO),name and state,Director Of Corporate Strategy And Development~1~180000;Lead Propulsion Analyst~1~150000;Senior Analysis Enginer Ii~1~155000,0,0
 1825079,Nasdaq: VELO,10,2024:6;2025:3;2026:1,"Velo3D, Inc. (CA)",name and state,Manufacturing Quality Engineer~2~98000;Senior Python Developer~2~147000;Data Scientist~1~130000,0,7
 1943281,,3,2025:1;2026:2,BoxPower Inc. (CA),name and state,Product Engineer~2~75000;Applications Engineer~1~125000,2,0
-1814215,OTC: BURU,,,,,,,
-1616262,Nasdaq: RMCF,,,,,,,
-1830072,Nasdaq: IPW,1,2024:1,iPower Inc. (CA),name and state,Market Research Analyst~1~47000,1,0
-1713780,,1,2026:1,"Flywheel Exchange, Inc (MN)",name and state,Software Engineer~1~87000,1,0
-1743235,OTC: RIOYY,,,,,,,
-1959835,,2,2024:1;2026:1,"Rembrand, Inc (CA)",name and state,Head Of Finance & Accounting~2~170000,2,0
-2102575,,1,2026:1,Macrocosm Inc. (NY),name and state,Data Engineer~1~135000,0,0
-1095565,Nasdaq: HSTM,77,2024:26;2025:34;2026:17,"HealthStream, Inc. (TN)",name and state,Software Developer~12~88000;Associate Team Lead~6~114000;Senior Quality Assurance Analyst~6~98000,30,12
-2025945,,3,2025:1;2026:2,Posh Group Inc. (NY),name and state,Senior Data Scientist~1~220000;Senior Partnerships Manager~1~90000;Senior Software Engineer~1~220000,1,0
-1728411,,1,2025:1,"DMC Biotechnologies, Inc. (CO)",name and state,"Scientist, Metabolic Engineering~1~115000",1,0
-1740279,Nasdaq: INAB,,,,,,,
-1874280,,1,2025:1,Pontoro Inc. (CA),name and state,Principal Product Manager~1~211000,0,0
-1901931,OTC: KLGDF,,,,,,,
-1684662,OTC: VIPRF,,,,,,,
-2085546,,1,2026:1,Data Squared USA Inc. (WA),name and state,Lead Data Scientist~1~163000,0,0
-2100074,,1,2026:1,Croux Inc. (AL),name and state,Software Engineer~1~80000,1,0
-1787740,Nasdaq: VBIO,,,,,,,
-1717867,,15,2024:3;2025:9;2026:3,Project Applecart LLC (NY),name and state,Senior Software Engineer~5~154000;Machine Learning Engineer (Data Science)~2~112000;Reporting And Insights Lead~2~72000,4,4
-1752886,,1,2025:1,GEn1E Lifesciences Inc. (CA),name and state,Business Development And Partnerships Analyst~1~60000,1,0
-1781983,Nasdaq: APRE,,,,,,,
-1809302,,22,2024:7;2025:7;2026:8,"Overjet, Inc. (MA)",name and state,Senior Software Engineer~4~181000;Director Of Strategy And Operations~2~206000;Senior Machine Learning Scientist~2~212000,0,2
-1896752,OTC: SABOF,,,,,,,
-1898157,,1,2026:1,"Phinite, Inc. (NC)",name and state,R&D Lead Engineer~1~150000,0,0
-1931489,,1,2024:1,"LuxWall, Inc. (MI)",name and state,Senior Sealing Glass Scientist~1~94000,0,0
-1966746,,2,2024:1;2026:1,"Phenomix Sciences, Inc. (CA)",name and state,Director Of Software Development~2~162000,0,0
-2027910,,1,2026:1,Struction Incorporated (CO),name and state,Software Engineer~1~150000,0,0
-1527038,OTC: BZDLF,,,,,,,
-2102714,,1,2026:1,"SelectDr., Inc. (GA)",name and state,Machine Learning Engineer~1~135000,0,0
