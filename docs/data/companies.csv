@@ -1,4 +1,6 @@
 cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b_level2
+1716621,NYSE: VJET,,,,,,,
+1587468,,1356,2024:323;2025:385;2026:648,"Databricks, Inc. (CA)",name and state,Software Engineer~366~149000;Sr. Software Engineer~150~189000;Staff Software Engineer~71~214000,80,344
 1622629,OTC: SXGCF,,,,,,,
 1736289,OTC: ROIUF,,,,,,,
 2050210,,1,2026:1,"Artificial Generalized Intelligence Solutions, Inc. (FL)",name and state,Ai Engineer Ii~1~123000,0,0
@@ -482,7 +484,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2058367,,1,2025:1,"Swissclear Global, Inc. (NY)",name and state,Program Manager & Analyst~1~150000,0,1
 1912884,Nasdaq: RPGL,,,,,,,
 1584547,Nasdaq: GP,,,,,,,
-1587468,,1356,2024:323;2025:385;2026:648,"Databricks, Inc. (CA)",name and state,Software Engineer~366~149000;Sr. Software Engineer~150~189000;Staff Software Engineer~71~214000,80,344
 2151627,,5,2024:3;2025:2,"HummingbirdEV, Inc. (CA)",name and state,Chief Executive Officer~1~235000;Chief Technology Officer~1~255000;Vehicle Control System Manager~1~235000,1,2
 1817004,OTC: NXXT,,,,,,,
 1581760,Nasdaq: LIF,52,2024:22;2025:15;2026:15,"Life360, Inc. (CA)",name and state,Sr. Software Engineer Ii~7~207000;Sr. Software Engineer~4~199000;Sr. Data Engineer Ii~3~178000,0,4
@@ -631,7 +632,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2146499,,2,2026:2,Mentium Technologies Inc (CA),name and state,Staff Physical Engineer~2~152000,0,2
 2032341,Nasdaq: CYAB,,,,,,,
 1563568,Nasdaq: AZIO,,,,,,,
-1630745,OTC: DCFBS,,,,,,,
 1921865,Nasdaq: ASPI,,,,,,,
 1778614,,1,2024:1,"Infinite Cooling, Inc. (MA)",name and state,Senior Structural Engineer~1~105000,0,1
 1855743,OTC: ARRKF,,,,,,,
@@ -1307,7 +1307,6 @@ cik,ticker,h1b_lcas,h1b_by_year,h1b_employer,h1b_match,h1b_titles,h1b_level1,h1b
 2016761,,10,2024:3;2025:4;2026:3,Molg Inc. (VA),name and state,Robotics Engineer~3~122000;Computer Vision Engineer~1~115000;Controls Engineer~1~115000,4,6
 2105009,,2,2026:2,"Vasona Technologies, Inc. (CA)",name and state,Member Of The Technical Staff~2~180000,2,0
 2105148,,1,2024:1,MASC Inc. (NY),name and state,Head Of Production And Sustainable Sourcing~1~100000,0,0
-1377167,OTC: FGCO,,,,,,,
 1425627,OTC: SOBR,,,,,,,
 1790415,,11,2024:4;2025:5;2026:2,"Vizgen, Inc. (MA)",name and state,Associate Scientist [00062802]~1~93000;Research Scientist [00062801]~1~131000;Research Scientist [00078376]~1~125000,1,6
 2100474,,1,2026:1,"MemComputing, Inc. (CA)",name and state,Senior Fpga Design Engineer~1~215000,0,0
